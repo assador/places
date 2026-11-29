@@ -20,7 +20,7 @@
 				}"
 			/>
 
-<!-- SEC Markers: Center Marker  -->
+<!-- SEC Markers: Center Marker -->
 
 			<yandex-map-marker
 				v-model="markerCenter"
@@ -37,7 +37,7 @@
 				/>
 			</yandex-map-marker>
 
-<!-- SEC Markers: Place Markers  -->
+<!-- SEC Markers: Place Markers -->
 
 			<template v-if="
 				mainStore.placesShow.show &&
@@ -93,7 +93,7 @@
 					/>
 				</yandex-map-marker>
 
-<!-- SEC Markers: Common Place Markers  -->
+<!-- SEC Markers: Common Place Markers -->
 
 				<yandex-map-marker
 					v-for="place in computedCommonPlaces"
@@ -133,7 +133,7 @@
 				</yandex-map-marker>
 			</template>
 
-<!-- SEC Markers: Route Points  -->
+<!-- SEC Markers: Route Points -->
 
 			<template v-if="
 				mainStore.routesShow.show &&
@@ -257,7 +257,7 @@
 				</template>
 			</template>
 
-<!-- SEC Markers: Measure  -->
+<!-- SEC Markers: Measure -->
 
 			<template v-if="
 				mainStore.markersShow &&
@@ -364,7 +364,7 @@
 				</template>
 			</template>
 
-<!-- SEC Markers: Temps  -->
+<!-- SEC Markers: Temps -->
 
 			<template v-if="
 				mainStore.markersShow &&

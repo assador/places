@@ -43,12 +43,194 @@
 				</button>
 			</h3>
 		</div>
+
+
+
+		<template
+			v-for="n in rowsArray.length"
+			:key="n"
+		>
+			<template v-for="object in [getRow(n)]" :key="object.id">
+				<div
+					:id="'setting-' + object.id"
+					:type="object.type"
+					:srt="object.srt"
+					class="table-item formed"
+					:class="{
+						active: object.checked,
+						chosen: false,
+						back_added: object.added,
+						back_updated: object.updated,
+						back_deleted: object.deleted,
+						back_error: !isValidSettingsEnum(object),
+						draggable: true,
+						dragging: dragging,
+					}"
+					:data-entity-id="object.id"
+					:data-entity-type="object.type"
+					:data-entity-context="'enums'"
+				>
+					<div
+						class="setting-drag dragging-area icon icon-expand"
+						@pointerdown.stop="e => onPointerDown(e, {
+							id: object.id,
+							type: object.type,
+							context: props.what,
+						})"
+					    @pointermove.stop="onPointerMove"
+					    @pointerup.stop="e => onPointerUp(e, () => {})"
+						@pointercancel.stop="onPointerUp"
+					/>
+					<div
+						class="setting-menu icon icon-menu"
+						@click.stop.prevent="e => common.toggleEntityMenuPopup(
+							e,
+							object,
+							props.what,
+						)"
+					/>
+					<div class="setting-actions">
+						<input
+							type="checkbox"
+							v-model="object.checked"
+						/>
+					</div>
+					<div class="setting-status">
+						<span v-if="object.added">A</span>
+						<span v-if="object.updated">U</span>
+						<span v-if="object.deleted">D</span>
+					</div>
+					<template
+						v-for="key in keysArray"
+						:key="key"
+					>
+						<div
+							v-if="key === 'id'"
+							class="table-item__id"
+						>
+							{{ object.id }}
+						</div>
+						<div
+							v-else-if="key === 'baseval'"
+							class="table-item__baseval"
+						>
+							<select
+								v-if="object.enumid !== undefined"
+								class="fieldwidth_100"
+								:class="{ focused: key === adminStore.settingsSortBy }"
+								:value="object.baseval"
+								@change="changeValue(object, 'baseval', $event)"
+							>
+								<option
+									v-for="(o, i) in adminStore.getOptionsForEnumId(object.enumid)"
+									:key="i"
+									:value="o.val"
+								>
+									{{ o.val }}
+								</option>
+							</select>
+							<input
+								v-else-if="object.valtype === 1"
+								type="checkbox"
+								:checked="object.baseval === true"
+								.indeterminate="object.baseval === null"
+								:class="{ focused: key === adminStore.settingsSortBy }"
+								@change="changeValue(
+									object,
+									'baseval',
+									$event,
+									($event.target as HTMLInputElement).checked,
+								)"
+							/>
+							<span v-else-if="object.valtype === 0" />
+							<span v-else>
+								<input
+									type="text"
+									:class="{ focused: key === adminStore.settingsSortBy }"
+									:value="object.baseval"
+									@change="changeValue(object, 'baseval', $event)"
+								/>
+							</span>
+						</div>
+						<div v-else-if="key === 'valtype'">
+							<select
+								:class="{ focused: key === adminStore.settingsSortBy }"
+								:value="object.valtype"
+								@change="changeValue(object, 'valtype', $event)"
+							>
+								<option
+									v-for="(t, k) in types"
+									:key="k"
+									:value="k"
+								>
+									{{ t }}
+								</option>
+							</select>
+						</div>
+						<div
+							v-else-if="key === 'enumid'"
+							class="table-item__enumid"
+						>
+							<select
+								v-if="Object.keys(adminStore.settings.enums).length"
+								class="fieldwidth_100"
+								:class="{ focused: key === adminStore.settingsSortBy }"
+								:value="object.enumid"
+								@change="changeValue(object, 'enumid', $event)"
+							>
+								<option
+									v-for="e in adminStore.settings.enums"
+									:key="e.id"
+									:value="e.id"
+								>
+									{{ e.name ? e.name : e.description ? e.id : e.id }}
+								</option>
+							</select>
+						</div>
+						<div v-else-if="key === 'srt' || key === 'folderid'">
+							<input
+								type="number"
+								:class="{ focused: key === adminStore.settingsSortBy }"
+								:value="object[key]"
+								@change="changeValue(object, key, $event)"
+							/>
+						</div>
+						<div v-else-if="key === 'public'">
+							<input
+								type="checkbox"
+								:checked="object.public"
+								@change="changeValue(
+									object,
+									'public',
+									$event,
+									($event.target as HTMLInputElement).checked
+								)"
+							/>
+						</div>
+						<div v-else>
+							<input
+								type="text"
+								:class="{ focused: key === adminStore.settingsSortBy }"
+								:value="object[key]"
+								@change="changeValue(object, key, $event)"
+							/>
+						</div>
+					</template>
+				</div>
+			</template>
+		</template>
+
+
+
+
+
 	</div>
 </template>
 
 <script setup lang="ts">
 import { ref, Ref, computed, inject } from 'vue';
 import { SettingsEnum } from '@/types/settings';
+import { isValidSettingsEnum } from '@/guards';
 import { SettingsEnumFields, useSettingsEnumFields } from '@/shared/settings';
 import { usePointerDnD } from '@/services/dnd';
 import { useMainStore } from '@/stores/main';
@@ -172,7 +354,7 @@ const dnd = computed(() => {
 		overrides: {
 			changeFolder: adminStore.changeFolder,
 			changeSettingsVocRec: adminStore.changeSettingsVocRec,
-			getSrts: adminStore.getSrts,
+			getDict: adminStore.getDict,
 			treeParams: adminStore.treeParams,
 		}
 	});
@@ -187,5 +369,5 @@ const onPointerUp = computed(() => {
 </script>
 
 <style lang="scss" scoped>
-@use '@/assets/styles/settings/table';
+@use '@/assets/styles/table';
 </style>

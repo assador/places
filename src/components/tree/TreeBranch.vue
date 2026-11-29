@@ -91,7 +91,7 @@
 				/>
 			</div>
 
-<!-- SEC Folder  -->
+<!-- SEC Folder -->
 
 			<div
 				v-if="!common.folderEditability"
@@ -210,7 +210,7 @@
 			}"
 		>
 
-<!-- SEC Place/Route  -->
+<!-- SEC Place/Route -->
 
 			<label
 				v-for="object in entities"

@@ -112,7 +112,7 @@
 					].join(' '),
 				}"
 			>
-				<div class="tree-item formed">
+				<div class="table-item formed">
 					<div /><div />
 					<div>
 						<input
@@ -127,7 +127,7 @@
 						v-for="key in keysArray"
 						:key="key"
 						class="table-column-caption margin_bottom_0"
-						:class="'tree-item__' + key"
+						:class="'table-item__' + key"
 						@click="sortBy(key)"
 					>
 						<div
@@ -325,7 +325,7 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
-@use '@/assets/styles/tree/settingsvoc';
+@use '@/assets/styles/table';
 .admin-settings {
 	&__header {
 		display: grid;

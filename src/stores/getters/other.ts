@@ -20,7 +20,6 @@ import {
 	PointInfoContext,
 	TreeItemType,
 } from '@/types';
-import { useGettersCommon } from '@/stores/getters/common';
 
 import { constants } from '@/shared/constants';
 import { distanceOnSphere } from '@/shared/common';
@@ -44,8 +43,6 @@ export function useGettersOther(
 			default: return undefined;
 		}
 	};
-	const gettersCommon = useGettersCommon(getDict);
-
 	const descriptionFields = computed((): Record<string, string> => {
 		const descriptionFields = {
 			name               : state.t.value.i.captions.name,
@@ -201,15 +198,15 @@ export function useGettersOther(
 	});
 
 	return {
-		descriptionFields,
 		busy,
+		descriptionFields,
 		distanceBetweenPoints,
-		getPointCoords,
-		getPointsCoords,
-		getDistance,
-		getPointInfo,
 		getAllImages,
-		...gettersCommon,
+		getDict,
+		getDistance,
+		getPointCoords,
+		getPointInfo,
+		getPointsCoords,
 	};
 }
 
@@ -225,9 +222,8 @@ export function useGettersOtherAdmin(
 			default: return undefined;
 		}
 	};
-	const gettersCommon = useGettersCommon(getDict);
 
 	return {
-		...gettersCommon,
+		getDict,
 	};
 }

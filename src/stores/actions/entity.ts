@@ -22,7 +22,7 @@ import {
 
 import { isPoint, isPlace, isRoute, isMeasure } from '@/guards';
 import { useGeolocation } from '@/services/geolocation';
-import { findInDictByMinMaxKey } from '@/shared/common';
+import { findInDictByMinMaxKey, getSrts } from '@/shared/common';
 
 // SEC Factories
 
@@ -458,7 +458,7 @@ export function useActionsEntity(
 		if (!entity) {
 			return upsertPlace({ ...params, props: { ...params.props } });
 		}
-		const srts = store.getSrts(entity.id, 'place', 'places');
+		const srts = getSrts(entity.id, 'place', store.getDict('place', 'places'));
 		const callParams: UpsertPlaceParams = {
 			...params,
 			props: {
@@ -565,7 +565,7 @@ export function useActionsEntity(
 		if (!entity) {
 			return upsertRoute({ ...params, props: { ...params.props } });
 		}
-		const srts = store.getSrts(entity.id, 'route', 'routes');
+		const srts = getSrts(entity.id, 'route', store.getDict('route', 'routes'));
 		const callParams: BaseUpsertParams<Route> = {
 			...params,
 			props: {

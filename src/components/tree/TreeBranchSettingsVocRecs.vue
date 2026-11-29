@@ -15,7 +15,7 @@
 							'\n' + mainStore.t.m.errors.other.incorrectFields
 						) : '')
 				"
-				class="tree-item formed"
+				class="table-item formed"
 				:class="{
 					active: object.checked,
 					chosen: false,
@@ -67,13 +67,13 @@
 				>
 					<div
 						v-if="key === 'id'"
-						class="tree-item__id"
+						class="table-item__id"
 					>
 						{{ object.id }}
 					</div>
 					<div
 						v-else-if="key === 'baseval'"
-						class="tree-item__baseval"
+						class="table-item__baseval"
 					>
 						<select
 							v-if="object.enumid !== undefined"
@@ -130,7 +130,7 @@
 					</div>
 					<div
 						v-else-if="key === 'enumid'"
-						class="tree-item__enumid"
+						class="table-item__enumid"
 					>
 						<select
 							v-if="Object.keys(adminStore.settings.enums).length"
@@ -282,7 +282,7 @@ const dnd = computed(() => {
 		overrides: {
 			changeFolder: adminStore.changeFolder,
 			changeSettingsVocRec: adminStore.changeSettingsVocRec,
-			getSrts: adminStore.getSrts,
+			getDict: adminStore.getDict,
 			treeParams: adminStore.treeParams,
 		}
 	});
@@ -297,5 +297,5 @@ const onPointerUp = computed(() => {
 </script>
 
 <style lang="scss" scoped>
-@use '@/assets/styles/tree/settingsvoc';
+@use '@/assets/styles/table';
 </style>

@@ -28,7 +28,7 @@
 			}"
 		>
 
-<!-- SEC Folder  -->
+<!-- SEC Folder -->
 
 			<div
 				class="tree-folder sorting-area-onto"
@@ -172,7 +172,7 @@
 			</ul>
 		</div>
 
-<!-- SEC SettingsVoc  -->
+<!-- SEC SettingsVoc -->
 
 		<div
 			v-if="rowsArray.length"
@@ -189,7 +189,7 @@
 				].join(' '),
 			}"
 		>
-			<div class="tree-item formed">
+			<div class="tree-item table-item formed">
 				<div />
 				<div />
 				<div>
@@ -206,7 +206,7 @@
 					v-for="key in keysArray"
 					:key="key"
 					class="table-column-caption margin_bottom_0"
-					:class="'tree-item__' + key"
+					:class="'table-item__' + key"
 					@click="sortBy(key)"
 				>
 					<div
@@ -228,7 +228,7 @@
 				</h3>
 			</div>
 
-<!-- SEC SettingsVocRec  -->
+<!-- SEC SettingsVocRec -->
 
 			<TreeBranchSettingsVocRecs
 				:what="props.what"
@@ -410,7 +410,7 @@ const dnd = computed(() => {
 		overrides: {
 			changeFolder: adminStore.changeFolder,
 			changeSettingsVocRec: adminStore.changeSettingsVocRec,
-			getSrts: adminStore.getSrts,
+			getDict: adminStore.getDict,
 			treeParams: adminStore.treeParams,
 		}
 	});
@@ -425,7 +425,7 @@ const onPointerUp = computed(() => {
 </script>
 
 <style lang="scss" scoped>
-@use '@/assets/styles/tree/settingsvoc';
+@use '@/assets/styles/table';
 ul {
 	padding-left: 0;
 }

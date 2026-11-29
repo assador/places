@@ -88,7 +88,7 @@
 				/>
 			</div>
 
-<!-- SEC Folder  -->
+<!-- SEC Folder -->
 
 			<div
 				v-if="!common.folderEditability"
@@ -173,7 +173,7 @@
 			}"
 		>
 
-<!-- SEC Setting  -->
+<!-- SEC Setting -->
 
 			<template
 				v-for="object in entities"

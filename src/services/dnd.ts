@@ -13,6 +13,7 @@ import {
 } from '@/types';
 import { SettingsVocRec } from '@/types/settings';
 import { isTreeItemType } from '@/guards';
+import { getSrts } from '@/shared/common';
 import { isAncestorOf } from '@/shared/checkers';
 import { moveInArray, moveInObject } from '@/shared/sorting';
 import { useMainStore } from '@/stores/main';
@@ -26,7 +27,7 @@ type AdminStore = ReturnType<typeof useAdminStore>;
 type DnDStoreOverrides = Partial<Pick<
 	MainStore,
 	| 'treeParams'
-	| 'getSrts'
+	| 'getDict'
 	| 'changeFolder'
 	| 'changePlace'
 	| 'changeRoute'
@@ -42,7 +43,7 @@ type DnDStoreOverrides = Partial<Pick<
 type DnDStore = Pick<
 	MainStore,
 	| 'treeParams'
-	| 'getSrts'
+	| 'getDict'
 	| 'changeFolder'
 	| 'changePlace'
 	| 'changeRoute'
@@ -60,7 +61,7 @@ const getStore = (
 	overrides?: DnDStoreOverrides,
 ): DnDStore => ({
 	treeParams: overrides?.treeParams ?? mainStore.treeParams,
-	getSrts: overrides?.getSrts ?? mainStore.getSrts,
+	getDict: overrides?.getDict ?? mainStore.getDict,
 	changeFolder: overrides?.changeFolder ?? mainStore.changeFolder,
 	changePlace: overrides?.changePlace ?? mainStore.changePlace,
 	changeRoute: overrides?.changeRoute ?? mainStore.changeRoute,
@@ -99,7 +100,7 @@ const handleFolderDropped = (
 	let parentId: string | null = targetId;
 	let srt: number;
 	const srts = targetId
-		? store.getSrts(targetId, targetType, payload.context)
+		? getSrts(targetId, targetType, store.getDict(targetType, payload.context))
 		: undefined
 	;
 	switch (payload.position) {
@@ -160,7 +161,7 @@ const handleEntityDropped = (
 	let srt: number;
 	const entity = entities[payload.id];
 	const srts = targetId
-		? store.getSrts(targetId, targetType, payload.context)
+		? getSrts(targetId, targetType, store.getDict(targetType, payload.context))
 		: undefined
 	;
 	switch (payload.position) {

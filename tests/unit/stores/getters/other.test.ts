@@ -4,6 +4,7 @@ import { useGettersOther } from '@/stores/getters/other';
 import { useGettersEntity } from '@/stores/getters/entity';
 import { useGettersSettings } from '@/stores/getters/settings';
 import { useGettersTree } from '@/stores/getters/tree';
+import { getNeighbourIds, getSrts } from '@/shared/common';
 
 const folders = ref({
 	'f-root': { id: 'f-root', parent: null, srt: 10 },
@@ -44,7 +45,7 @@ const state = {
 const gettersEntity = useGettersEntity(state);
 const gettersSettings = useGettersSettings(state);
 const gettersTree = useGettersTree(state);
-const { getNeighbourIds, getSrts } = useGettersOther(
+const gettersOther = useGettersOther(
 	state,
 	gettersEntity,
 	gettersSettings,
@@ -54,23 +55,23 @@ const { getNeighbourIds, getSrts } = useGettersOther(
 describe('Neighbours (for srt)', () => {
 	describe('getNeighbourIds', () => {
 		it('should return undefined if the entity is not found', () => {
-			expect(getNeighbourIds('ghost-id', 'folder', 'places')).toBeUndefined();
+			expect(getNeighbourIds('ghost-id', 'folder', gettersOther.getDict('folder', 'places'))).toBeUndefined();
 		});
 		it('should return a sorted array of IDs of all neighbours in the same folder', () => {
-			const res = getNeighbourIds('f-child-2', 'folder', 'places');
+			const res = getNeighbourIds('f-child-2', 'folder', gettersOther.getDict('folder', 'places'));
 			expect(res).toEqual(['f-child-1', 'f-child-2', 'f-child-3', 'f-child-4', 'f-child-5']);
 		});
 		it('should work correctly for a single element', () => {
-			const res = getNeighbourIds('f-lonely', 'folder', 'places');
+			const res = getNeighbourIds('f-lonely', 'folder', gettersOther.getDict('folder', 'places'));
 			expect(res).toEqual(['f-lonely']);
 		});
 	});
 	describe('getSrts', () => {
 		it('should return undefined if the entity does not exist', () => {
-			expect(getSrts('ghost-id', 'place', 'places')).toBeUndefined();
+			expect(getSrts('ghost-id', 'place', gettersOther.getDict('place', 'places'))).toBeUndefined();
 		});
 		it('element is located in the middle of the list', () => {
-			const res = getSrts('f-child-4', 'folder', 'places');
+			const res = getSrts('f-child-4', 'folder', gettersOther.getDict('folder', 'places'));
 			expect(res).toEqual({
 				previous: 3,
 				next: 5,
@@ -81,7 +82,7 @@ describe('Neighbours (for srt)', () => {
 			});
 		});
 		it('element is the first in the list of neighbors', () => {
-			const res = getSrts('f-child-1', 'folder', 'places');
+			const res = getSrts('f-child-1', 'folder', gettersOther.getDict('folder', 'places'));
 			expect(res).toEqual({
 				previous: undefined,
 				next: 2,
@@ -92,7 +93,7 @@ describe('Neighbours (for srt)', () => {
 			});
 		});
 		it('element is the last in the list of neighbors', () => {
-			const res = getSrts('f-child-5', 'folder', 'places');
+			const res = getSrts('f-child-5', 'folder', gettersOther.getDict('folder', 'places'));
 			expect(res).toEqual({
 				previous: 4,
 				next: undefined,
@@ -103,7 +104,7 @@ describe('Neighbours (for srt)', () => {
 			});
 		});
 		it('element is the only one in the folder', () => {
-			const res = getSrts('f-lonely', 'folder', 'places');
+			const res = getSrts('f-lonely', 'folder', gettersOther.getDict('folder', 'places'));
 			expect(res).toEqual({
 				previous: undefined,
 				next: undefined,
@@ -114,7 +115,7 @@ describe('Neighbours (for srt)', () => {
 			});
 		});
 		it('check for places with a parent field folderid', () => {
-			const res = getSrts('p-1', 'place', 'places');
+			const res = getSrts('p-1', 'place', gettersOther.getDict('place', 'places'));
 			expect(res).toEqual({
 				previous: undefined,
 				next: 30,

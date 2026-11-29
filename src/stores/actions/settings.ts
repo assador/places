@@ -29,7 +29,11 @@ import {
 	StoreMain,
 } from '@/stores/types';
 import { useMainStore } from '@/stores/main';
-import { findInDictByMinMaxKey, nextStringedNumericKey } from '@/shared/common';
+import {
+	findInDictByMinMaxKey,
+	getSrts,
+	nextStringedNumericKey,
+} from '@/shared/common';
 
 // SEC Factories
 
@@ -774,7 +778,7 @@ export function useActionsSettingsAdmin(
 		if (!entity) {
 			return upsertSettingsVocRec({ ...params, props: { ...params.props } });
 		}
-		const srts = store.getSrts(entity.id, 'settingsvocrec', 'settingsvoc');
+		const srts = getSrts(entity.id, 'settingsvocrec', store.getDict('settingsvocrec'));
 		const callParams: BaseUpsertParams<SettingsVocRec> = {
 			...params,
 			props: {

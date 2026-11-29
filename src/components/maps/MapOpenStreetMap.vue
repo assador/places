@@ -21,7 +21,7 @@
 			</template>
 			<l-tile-layer v-else url="" />
 
-<!-- SEC Markers: Center Marker  -->
+<!-- SEC Markers: Center Marker -->
 
 			<l-marker
 				:lat-lng="mapCenter.coords as LatLngExpression"
@@ -37,7 +37,7 @@
 				<l-icon v-bind="icon_center as {}" />
 			</l-marker>
 
-<!-- SEC Markers: Place Markers  -->
+<!-- SEC Markers: Place Markers -->
 
 			<l-layer-group v-if="
 				mainStore.placesShow.show &&
@@ -88,7 +88,7 @@
 					/>
 				</l-marker>
 
-<!-- SEC Markers: Common Place Markers  -->
+<!-- SEC Markers: Common Place Markers -->
 
 				<l-layer-group v-if="mainStore.commonMarkersShow">
 					<l-marker
@@ -125,7 +125,7 @@
 				</l-layer-group>
 			</l-layer-group>
 
-<!-- SEC Markers: Route Points  -->
+<!-- SEC Markers: Route Points -->
 
 			<l-layer-group v-if="
 				mainStore.routesShow.show &&
@@ -235,7 +235,7 @@
 				</template>
 			</l-layer-group>
 
-<!-- SEC Markers: Measure  -->
+<!-- SEC Markers: Measure -->
 
 			<l-layer-group v-if="
 				mainStore.markersShow &&
@@ -337,7 +337,7 @@
 				/>
 			</l-layer-group>
 
-<!-- SEC Markers: Temps  -->
+<!-- SEC Markers: Temps -->
 
 			<l-layer-group v-if="
 				mainStore.markersShow &&
