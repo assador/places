@@ -280,8 +280,10 @@ const dnd = computed(() => {
 	    updateHighlights,
 	    onDragStateChange: (value) => { dragging.value = value; },
 		overrides: {
-			treeParams: adminStore.treeParams,
 			changeFolder: adminStore.changeFolder,
+			changeSettingsVocRec: adminStore.changeSettingsVocRec,
+			getSrts: adminStore.getSrts,
+			treeParams: adminStore.treeParams,
 		}
 	});
 });

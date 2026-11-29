@@ -79,7 +79,7 @@ export const useMainStore = defineStore('main', () => {
 			context: 'settings',
 			open: false,
 			get folders() { return settings.value.groups; },
-			get entities() { return settings.value.user; },
+			get entities() { return settings.value.usersvoc; },
 		},
 	});
 	const currentLang = computed(() => {

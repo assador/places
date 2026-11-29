@@ -1,25 +1,38 @@
 <template>
 	<div class="admin-settings__header">
 		<h1 class="margin_bottom_0">{{ mainStore.t.i.captions.settings }}</h1>
-	</div>
-	<div class="admin-settings__warnings">
-		<div v-if="
-			!adminStore.isValidSettingsEnums ||
-			!adminStore.isValidSettingsOptions ||
-			!adminStore.isValidSettingsVoc
-		">
-			{{ mainStore.t.m.errors.other.incorrectFields }}
+		<div class="admin-settings__warnings">
+			<div v-if="
+				!adminStore.isValidSettingsEnums ||
+				!adminStore.isValidSettingsOptions ||
+				!adminStore.isValidSettingsVoc
+			">
+				{{ mainStore.t.m.errors.other.incorrectFields }}
+			</div>
+			<div v-if="
+				Object.keys(adminStore.getAllModifiedSettingsEnums).length > 0 ||
+				Object.keys(adminStore.getAllModifiedSettingsOptions).length > 0 ||
+				Object.keys(adminStore.getAllModifiedUsersSettingsVoc).length > 0
+			">
+				{{ mainStore.t.i.text.notSaved }}
+			</div>
 		</div>
-		<div v-if="
-			Object.keys(adminStore.getAllModifiedSettingsEnums).length > 0 ||
-			Object.keys(adminStore.getAllModifiedSettingsOptions).length > 0 ||
-			Object.keys(adminStore.getAllModifiedUsersSettingsVoc).length > 0
-		">
-			{{ mainStore.t.i.text.notSaved }}
-		</div>
 	</div>
-	<div class="admin-settings__enums">
-		<AdminSettingsEnums />
+	<h2
+		class="admin-settings__section-header"
+		@pointerup.stop.prevent="sections.enums.open = !sections.enums.open"
+	>
+		<span
+			class="icon icon-triangle"
+			:class="sections.enums.open ? 'icon-triangle_down' : 'icon-triangle_right'"
+		/>
+		<span>{{ mainStore.t.i.captions.enums }}</span>
+	</h2>
+	<div
+		class="admin-settings__enums"
+		:style="`display: ${sections.enums.open ? 'block' : 'none'};`"
+	>
+		<!--<AdminSettingsEnums />-->
 		<div v-if="!adminStore.isValidSettingsEnums">
 			{{ mainStore.t.m.errors.other.incorrectFields }}
 		</div>
@@ -41,7 +54,20 @@
 			</button>
 		</div>
 	</div>
-	<div class="admin-settings__options">
+	<h2
+		class="admin-settings__section-header"
+		@pointerup.stop.prevent="sections.options.open = !sections.options.open"
+	>
+		<span
+			class="icon icon-triangle"
+			:class="sections.options.open ? 'icon-triangle_down' : 'icon-triangle_right'"
+		/>
+		<span>{{ mainStore.t.i.captions.enumvalues }}</span>
+	</h2>
+	<div
+		class="admin-settings__options"
+		:style="`display: ${sections.options.open ? 'block' : 'none'};`"
+	>
 		<AdminSettingsOptions />
 		<div v-if="!adminStore.isValidSettingsOptions">
 			{{ mainStore.t.m.errors.other.incorrectFields }}
@@ -173,6 +199,11 @@ const adminStore = useAdminStore();
 
 const isReverse = ref(false);
 
+const sections = ref({
+	enums: { open: false },
+	options: { open: false },
+});
+
 const settingsVocRecFields = useSettingsVocRecFields();
 const hiddenFields = ref<Partial<Record<keyof SettingsVocRecFields, boolean>>>({
 });
@@ -300,7 +331,14 @@ onMounted(async () => {
 		display: grid;
 		grid-template-columns: 1fr auto;
 		gap: 12px;
-		align-items: center;
+		align-items: start;
+	}
+	&__warnings {
+		display: flex;
+		flex-flow: column nowrap;
+		> * {
+			text-align: right;
+		}
 	}
 	&__buttons {
 		display: flex;
@@ -311,6 +349,14 @@ onMounted(async () => {
 		display: flex;
 		flex-direction: column;
 		gap: 20px;
+	}
+	&__section-header {
+		display: flex;
+		gap: 8px;
+		min-height: 1lh;
+		margin: 0 !important;
+		align-items: center;
+		cursor: pointer;
 	}
 }
 .control-panel {

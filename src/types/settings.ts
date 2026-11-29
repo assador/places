@@ -45,6 +45,7 @@ export interface SettingsEnum {
 	srt: number;
 	name?: string;
 	description?: string;
+	checked?: boolean;
 	added?: boolean;
 	deleted?: boolean;
 	updated?: boolean;
@@ -57,6 +58,7 @@ export interface SettingsOption {
 	srt: number;
 	enabled: boolean;
 	extra?: string;
+	checked?: boolean;
 	added?: boolean;
 	deleted?: boolean;
 	updated?: boolean;
@@ -129,6 +131,8 @@ export interface DBSettingsUser {
 }
 
 export type SettingKey = keyof Setting;
+export type SettingsEnumKey = keyof SettingsEnum;
+export type SettingsOptionKey = keyof SettingsOption;
 export type SettingsVocRecKey = keyof SettingsVocRec;
 
 export const SETTING_COLLECTION_KEYS = ['enums', 'groups', 'options', 'usersvoc', 'user'] as const;

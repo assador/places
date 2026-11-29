@@ -47,8 +47,11 @@ const folders = ref<Record<string, Folder>>({});
 const places = ref<Record<string, Place>>({});
 const routes = ref<Record<string, Route>>({});
 const settings = ref<SettingsMain>({
-	user: {},
+	enums: {},
 	groups: {},
+	options: {},
+	user: {},
+	usersvoc: {},
 });
 
 // Pinia store shape minimal implementation
@@ -134,7 +137,7 @@ function createMainStoreState(): MainState {
 				context: 'settings',
 				open: false,
 				folders: settings.value.groups,
-				entities: settings.value.user,
+				entities: settings.value.usersvoc,
 			},
 		},
 		user: null,

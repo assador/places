@@ -32,6 +32,7 @@ export const getT = () => ({
 			enums: 'Enums',
 			enumvalues: 'Enum values',
 			exportPlaces: 'Export places',
+			extra: 'Extra',
 			folder: 'Folder',
 			groups: 'Groups',
 			haschildren: 'Has children',

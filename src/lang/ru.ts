@@ -32,6 +32,7 @@ export const getT = () => ({
 			enums: 'Перечни',
 			enumvalues: 'Значения перечней',
 			exportPlaces: 'Экспортировать места',
+			extra: 'Экстра',
 			folder: 'Папка',
 			groups: 'Группы',
 			haschildren: 'Есть потомки',

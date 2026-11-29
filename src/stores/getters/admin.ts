@@ -1,6 +1,13 @@
 import { computed } from 'vue';
 import { Group, User } from '@/types';
-import { SettingsVocRec, SettingsVocRecKey } from '@/types/settings';
+import {
+	SettingsEnum,
+	SettingsEnumKey,
+	SettingsOption,
+	SettingsOptionKey,
+	SettingsVocRec,
+	SettingsVocRecKey,
+} from '@/types/settings';
 import {
 	StoreAdminStateRefs,
 	UserKey,
@@ -33,18 +40,26 @@ export function useGettersAdmin(
 		return collectModified(state.users.value);
 	});
 	const getSorted = ({ what, by, of }:
+		| { what: 'enums'; by: SettingsEnumKey; of?: Record<string, SettingsEnum>; }
 		| { what: 'groups'; by: GroupKey; of?: Record<string, Group>; }
-		| { what: 'users'; by: UserKey; of?: Record<string, User>; }
+		| { what: 'options'; by: SettingsOptionKey; of?: Record<string, SettingsOption>; }
 		| { what: 'settings'; by: SettingsVocRecKey; of?: Record<string, SettingsVocRec>; }
-	): (Group | User | SettingsVocRec)[] | undefined => {
-		if (what === 'groups') {
+		| { what: 'users'; by: UserKey; of?: Record<string, User>; }
+	): (Group | User | SettingsEnum | SettingsOption | SettingsVocRec)[] | undefined => {
+		if (what === 'enums') {
+			const arr: SettingsEnum[] = Object.values(of ? of : state.settings.value.enums);
+			return getArrayOfRecordsSortedByKey(arr, by);
+		} else if (what === 'groups') {
 			const arr: Group[] = Object.values(state.groups.value);
 			return getArrayOfRecordsSortedByKey(arr, by);
-		} else if (what === 'users') {
-			const arr: User[] = Object.values(state.users.value);
+		} else if (what === 'options') {
+			const arr: SettingsOption[] = Object.values(of ? of : state.settings.value.options);
 			return getArrayOfRecordsSortedByKey(arr, by);
 		} else if (what === 'settings') {
 			const arr: SettingsVocRec[] = Object.values(of ? of : state.settings.value.usersvoc);
+			return getArrayOfRecordsSortedByKey(arr, by);
+		} else if (what === 'users') {
+			const arr: User[] = Object.values(state.users.value);
 			return getArrayOfRecordsSortedByKey(arr, by);
 		}
 		return undefined;

@@ -11,15 +11,17 @@ import {
 	Route,
 	Measure,
 } from '@/types';
-import { Setting } from '@/types/settings';
+import { SettingsVocRec } from '@/types/settings';
 import { isTreeItemType } from '@/guards';
 import { isAncestorOf } from '@/shared/checkers';
 import { moveInArray, moveInObject } from '@/shared/sorting';
 import { useMainStore } from '@/stores/main';
+import { useAdminStore } from '@/stores/admin';
 
 // SEC Store dependencies
 
 type MainStore = ReturnType<typeof useMainStore>;
+type AdminStore = ReturnType<typeof useAdminStore>;
 
 type DnDStoreOverrides = Partial<Pick<
 	MainStore,
@@ -33,7 +35,9 @@ type DnDStoreOverrides = Partial<Pick<
 	| 'routes'
 	| 'backupState'
 	| 'saved'
->>;
+>> & {
+	changeSettingsVocRec?: AdminStore['changeSettingsVocRec'];
+};
 
 type DnDStore = Pick<
 	MainStore,
@@ -47,7 +51,9 @@ type DnDStore = Pick<
 	| 'routes'
 	| 'backupState'
 	| 'saved'
->;
+> & {
+	changeSettingsVocRec?: AdminStore['changeSettingsVocRec'];
+};
 
 const getStore = (
 	mainStore: MainStore,
@@ -58,6 +64,7 @@ const getStore = (
 	changeFolder: overrides?.changeFolder ?? mainStore.changeFolder,
 	changePlace: overrides?.changePlace ?? mainStore.changePlace,
 	changeRoute: overrides?.changeRoute ?? mainStore.changeRoute,
+	changeSettingsVocRec: overrides?.changeSettingsVocRec,
 	measure: overrides?.measure ?? mainStore.measure,
 	places: overrides?.places ?? mainStore.places,
 	routes: overrides?.routes ?? mainStore.routes,
@@ -126,7 +133,6 @@ const handleEntityDropped = (
 	payload:
 		| DragPlacePayload
 		| DragRoutePayload
-		| DragSettingPayload
 		| DragSettingsVocRecPayload
 	,
 	target: HTMLElement,
@@ -183,6 +189,15 @@ const handleEntityDropped = (
 	if (payload.context === 'routes') {
 		store.changeRoute({
 			entity: entity as Route,
+			change: {
+				srt,
+				folderid: parentId,
+			},
+		});
+	}
+	if (payload.context === 'settingsvoc') {
+		store.changeSettingsVocRec?.({
+			entity: entity as SettingsVocRec,
 			change: {
 				srt,
 				folderid: parentId,
@@ -382,6 +397,8 @@ const handleDrop = (
 		case 'place':
 		case 'route':
 		case 'setting':
+		case 'settingsenum':
+		case 'settingsoption':
 		case 'settingsvocrec':
 			handleEntityDropped(
 				payload as

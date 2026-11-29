@@ -20,10 +20,11 @@ import {
 	PointInfoContext,
 	TreeItemType,
 } from '@/types';
+import { useGettersCommon } from '@/stores/getters/common';
 
 import { constants } from '@/shared/constants';
 import { distanceOnSphere } from '@/shared/common';
-import { Setting, SettingsVocRec } from '@/types/settings';
+import { SettingsVocRec } from '@/types/settings';
 
 export function useGettersOther(
 	state: StoreMainStateRefs,
@@ -31,6 +32,20 @@ export function useGettersOther(
 	gettersSettings: GettersSettings,
 	gettersTree: GettersTree,
 ) {
+	const getDict = (
+		type: TreeItemType,
+		context: FolderContext,
+	): Record<string, Folder | Place | Route | SettingsVocRec> | undefined => {
+		switch (type) {
+			case 'folder': return gettersTree.getFolders(context);
+			case 'place': return state.places.value;
+			case 'route': return state.routes.value;
+			case 'settingsvocrec': return gettersSettings.getSettingsUsersVoc.value;
+			default: return undefined;
+		}
+	};
+	const gettersCommon = useGettersCommon(getDict);
+
 	const descriptionFields = computed((): Record<string, string> => {
 		const descriptionFields = {
 			name               : state.t.value.i.captions.name,
@@ -50,18 +65,6 @@ export function useGettersOther(
 		}
 		return descriptionFields;
 	});
-	const getDict = (
-		type: TreeItemType,
-		context: FolderContext,
-	): Record<string, Folder | Place | Route | Setting> | undefined => {
-		switch (type) {
-			case 'folder': return gettersTree.getFolders(context);
-			case 'place': return state.places.value;
-			case 'route': return state.routes.value;
-			case 'setting': return gettersSettings.getSettingsUser.value;
-			default: return undefined;
-		}
-	};
 	const busy = computed((): boolean => {
 		return state.busyCount.value > 0;
 	});
@@ -80,74 +83,6 @@ export function useGettersOther(
 			);
 		}
 		return distance;
-	};
-	const getNeighbourIds = (
-		id: string,
-		type: TreeItemType,
-		context: FolderContext,
-	): string[] | undefined => {
-		const dict = getDict(type, context);
-		if (!dict) return undefined;
-		const item = dict[id];
-		if (!item) return undefined;
-
-		const isFolders = type === 'folder';
-		const parentId =
-			isFolders
-				? (item as Folder).parent
-				: (item as Place | Route).folderid
-		;
-		const neighbours: Record<string, number> = {};
-		for (const key in dict) {
-			if (!Object.hasOwn(dict, key)) continue;
-			const neighbour = dict[key];
-			const neighbourParentId =
-				isFolders
-					? (neighbour as Folder).parent
-					: (neighbour as Place | Route).folderid
-			;
-			if (neighbourParentId === parentId) neighbours[String(neighbour.id)] = neighbour.srt;
-		}
-		return Object.keys(neighbours).sort((a, b) => neighbours[a] - neighbours[b]);
-	};
-	const getSrts = (
-		id: string,
-		type: TreeItemType,
-		context: FolderContext,
-	): {
-		before: number;
-		after: number;
-		min: number;
-		max: number;
-		previous: number | undefined;
-		next: number | undefined;
-	} | undefined => {
-		let before: number | undefined;
-		let after: number | undefined;
-		let previous: number | undefined = undefined;
-		let next: number | undefined = undefined;
-		const dict = getDict(type, context);
-		if (!dict) return undefined;
-		const item = dict[id];
-		if (!item) return undefined;
-		const neighbourIds = getNeighbourIds(id, type, context);
-		if (!neighbourIds) return undefined;
-		const min = dict[neighbourIds[0]].srt;
-		const max = dict[neighbourIds[neighbourIds.length - 1]].srt;
-		const index = neighbourIds.indexOf(id);
-		if (index === 0) {
-			before = item.srt / 2;
-		} else {
-			previous = dict[neighbourIds[index - 1]].srt;
-			before = (item.srt - previous) / 2 + previous;
-		}
-		if (index === neighbourIds.length - 1) {
-			after = item.srt + 10;
-		} else {
-			next = dict[neighbourIds[index + 1]].srt;
-			after = (next - item.srt) / 2 + item.srt;
-		}
-		return { before, after, min, max, previous, next };
 	};
 	const getPointCoords = (pointId: string): number[] | undefined => {
 		const point = gettersEntity.getPointById(pointId);
@@ -269,13 +204,12 @@ export function useGettersOther(
 		descriptionFields,
 		busy,
 		distanceBetweenPoints,
-		getNeighbourIds,
-		getSrts,
 		getPointCoords,
 		getPointsCoords,
 		getDistance,
 		getPointInfo,
 		getAllImages,
+		...gettersCommon,
 	};
 }
 
@@ -284,82 +218,16 @@ export function useGettersOtherAdmin(
 ) {
 	const getDict = (
 		type: TreeItemType,
-	): Record<string, Folder | Place | Route | Setting | SettingsVocRec> | undefined => {
+	): Record<string, Folder | Place | Route | SettingsVocRec> | undefined => {
 		switch (type) {
 			case 'folder': return state.settings.value.groups;
-			case 'settingvocrec': return state.settings.value.usersvoc;
+			case 'settingsvocrec': return state.settings.value.usersvoc;
 			default: return undefined;
 		}
 	};
-	const getNeighbourIds = (
-		id: string,
-		type: TreeItemType,
-	): string[] | undefined => {
-		const dict = getDict(type);
-		if (!dict) return undefined;
-		const item = dict[id];
-		if (!item) return undefined;
-
-		const isFolders = type === 'folder';
-		const parentId =
-			isFolders
-				? (item as Folder).parent
-				: (item as Place | Route).folderid
-		;
-		const neighbours: Record<string, number> = {};
-		for (const key in dict) {
-			if (!Object.hasOwn(dict, key)) continue;
-			const neighbour = dict[key];
-			const neighbourParentId =
-				isFolders
-					? (neighbour as Folder).parent
-					: (neighbour as Place | Route).folderid
-			;
-			if (neighbourParentId === parentId) neighbours[String(neighbour.id)] = neighbour.srt;
-		}
-		return Object.keys(neighbours).sort((a, b) => neighbours[a] - neighbours[b]);
-	};
-	const getSrts = (
-		id: string,
-		type: TreeItemType,
-	): {
-		before: number;
-		after: number;
-		min: number;
-		max: number;
-		previous: number | undefined;
-		next: number | undefined;
-	} | undefined => {
-		let before: number | undefined;
-		let after: number | undefined;
-		let previous: number | undefined = undefined;
-		let next: number | undefined = undefined;
-		const dict = getDict(type);
-		if (!dict) return undefined;
-		const item = dict[id];
-		if (!item) return undefined;
-		const neighbourIds = getNeighbourIds(id, type);
-		if (!neighbourIds) return undefined;
-		const min = dict[neighbourIds[0]].srt;
-		const max = dict[neighbourIds[neighbourIds.length - 1]].srt;
-		const index = neighbourIds.indexOf(id);
-		if (index === 0) {
-			before = item.srt / 2;
-		} else {
-			previous = dict[neighbourIds[index - 1]].srt;
-			before = (item.srt - previous) / 2 + previous;
-		}
-		if (index === neighbourIds.length - 1) {
-			after = item.srt + 10;
-		} else {
-			next = dict[neighbourIds[index + 1]].srt;
-			after = (next - item.srt) / 2 + item.srt;
-		}
-		return { before, after, min, max, previous, next };
-	};
+	const gettersCommon = useGettersCommon(getDict);
 
 	return {
-		getNeighbourIds,
-		getSrts,
+		...gettersCommon,
 	};
 }

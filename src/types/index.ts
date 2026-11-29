@@ -107,7 +107,7 @@ export interface Tree {
 	name?: string;
 	open?: boolean;
 	folders: Record<string, Folder>;
-	entities: Record<string, Place | Route | Setting | SettingsVocRec>;
+	entities: Record<string, Place | Route | SettingsVocRec>;
 }
 export interface User {
 	id: string;
@@ -223,7 +223,7 @@ export type EntityPartial =
 	| Partial<Image>
 ;
 
-export const TREE_ITEM_TYPES = ['folder', 'place', 'route', 'setting', 'settingvocrec'] as const;
+export const TREE_ITEM_TYPES = ['folder', 'place', 'route', 'setting', 'settingsvocrec'] as const;
 export type TreeItemType = typeof TREE_ITEM_TYPES[number];
 
 export type Context =
@@ -312,7 +312,17 @@ export interface PopupEntityMenuProps extends PopupProps {
 
 export interface DragPayload {
 	id: string | null;
-	type: 'folder' | 'place' | 'route' | 'point' | 'image' | 'setting' | 'settingsvocrec';
+	type:
+		| 'folder'
+		| 'place'
+		| 'route'
+		| 'point'
+		| 'image'
+		| 'setting'
+		| 'settingsenum'
+		| 'settingsoption'
+		| 'settingsvocrec'
+	;
 	context: string;
 }
 export interface DragEntityPayload extends DragPayload {

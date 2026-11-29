@@ -774,7 +774,7 @@ export function useActionsSettingsAdmin(
 		if (!entity) {
 			return upsertSettingsVocRec({ ...params, props: { ...params.props } });
 		}
-		const srts = store.getSrts(entity.id, 'settingvocrec');
+		const srts = store.getSrts(entity.id, 'settingsvocrec', 'settingsvoc');
 		const callParams: BaseUpsertParams<SettingsVocRec> = {
 			...params,
 			props: {

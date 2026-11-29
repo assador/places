@@ -492,7 +492,7 @@ watch(() => mainStore.selectedToExport[props.what], (newIds) => {
 		for (const id of newIds) {
 			const directFolderId =
 				props.what === 'settings'
-					? mainStore[props.what].user[id]?.folderid
+					? mainStore[props.what].usersvoc[id]?.folderid
 					: mainStore[props.what][id]?.folderid
 			;
 			if (directFolderId) {

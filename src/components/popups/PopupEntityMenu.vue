@@ -12,7 +12,10 @@
 				{{ object.name }}
 			</h2>
 			<button
-				v-if="context !== 'settingsvoc' && object.type !== 'settingsvocrec'"
+				v-if="
+					context !== 'settingsvoc' &&
+					object.type !== 'settingsvocrec'
+				"
 				type="button"
 				class="link menu-link message border_1"
 				@pointerdown.stop

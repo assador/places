@@ -1,5 +1,5 @@
 export const constants = {
-	version: 'v6.7.21:1 beta', // I have more fingers and toes than Torvalds does.
+	version: 'v6.7.22:1 beta',
 	keybindings: {
 		Digit1 : 'normal mode',
 		Digit2 : 'routes mode',

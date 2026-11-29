@@ -32,6 +32,8 @@ import {
 	SettingsAdmin,
 	SettingsMain,
 	SettingsEnum,
+	SettingsEnumKey,
+	SettingsOptionKey,
 	SettingsVocRec,
 	SettingsVocRecKey,
 } from '@/types/settings';
@@ -287,6 +289,8 @@ export interface AdminState {
 	savedUsers: boolean;
 	saving: boolean;
 	settings: SettingsAdmin,
+	settingsEnumsSortBy: SettingsEnumKey,
+	settingsOptionsSortBy: SettingsOptionKey,
 	settingsSortBy: SettingsVocRecKey,
 	treeParams: Record<string, Tree>;
 	users: Record<string, User>,

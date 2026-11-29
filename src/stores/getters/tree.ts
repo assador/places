@@ -6,10 +6,10 @@ import { Folder, FolderContext } from '@/types';
 import { isStoreAdminStateRefs } from '@/guards';
 
 export function useGettersTree(
-	state: StoreMainStateRefs | StoreAdminStateRefs,
+	store: StoreMainStateRefs | StoreAdminStateRefs,
 ) {
 	const getFolders = (context: FolderContext): Record<string, Folder> => {
-		return state.treeParams.value[context]?.folders ?? {};
+		return store.treeParams.value[context]?.folders ?? {};
 	};
 	const allChildrenMap = (context: FolderContext): Record<string, Record<string, Folder>> => {
 		const folders = getFolders(context);
@@ -58,12 +58,12 @@ export function useGettersTree(
 			id: null,
 			parent: null,
 			srt: context === 'places' ? 20 : 10,
-			name: isStoreAdminStateRefs(state) ? undefined : state.t.value.i.captions[context],
-			userid: isStoreAdminStateRefs(state) ? null : state.user.value?.id ?? null,
+			name: isStoreAdminStateRefs(store) ? undefined : store.t.value.i.captions[context],
+			userid: isStoreAdminStateRefs(store) ? null : store.user.value?.id ?? null,
 		});
 		Object.defineProperty(tree, 'open', {
-			get: () => state.treeParams.value[context].open,
-			set: (val) => { state.treeParams.value[context].open = val; },
+			get: () => store.treeParams.value[context].open,
+			set: (val) => { store.treeParams.value[context].open = val; },
 			enumerable: false,
 			configurable: true,
 		});
@@ -144,7 +144,7 @@ export function useGettersTree(
 		collectFolderIds(id);
 		if (onlyFolders) return folderIds;
 		const collection = new Set<string>();
-		const source = state.treeParams.value[context]?.entities ?? {};
+		const source = store.treeParams.value[context]?.entities ?? {};
 		for (const itemId in source) {
 			const itemFolderId = source[itemId].folderid;
 			if (

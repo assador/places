@@ -409,6 +409,7 @@ const dnd = computed(() => {
 	    onDragStateChange: (value) => { dragging.value = value; },
 		overrides: {
 			changeFolder: adminStore.changeFolder,
+			changeSettingsVocRec: adminStore.changeSettingsVocRec,
 			getSrts: adminStore.getSrts,
 			treeParams: adminStore.treeParams,
 		}

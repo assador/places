@@ -31,6 +31,7 @@ export const getT = () => ({
 			enum: '枚举',
 			enumsvalues: '枚举及其值',
 			exportPlaces: '导出地点',
+			extra: '额外',
 			folder: '文件夹',
 			groups: '分组',
 			haschildren: '包含子项',
