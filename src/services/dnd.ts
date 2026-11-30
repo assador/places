@@ -6,11 +6,14 @@ import {
 	DragPointInListPayload,
 	DragRoutePayload,
 	DragSettingsVocRecPayload,
+	Folder,
+	FolderContext,
+	Measure,
 	Place,
 	Route,
-	Measure,
+	TreeItemType,
 } from '@/types';
-import { SettingsVocRec } from '@/types/settings';
+import { SettingsEnum, SettingsOption, SettingsVocRec } from '@/types/settings';
 import { isTreeItemType } from '@/guards';
 import { getSrts } from '@/shared/common';
 import { isAncestorOf } from '@/shared/checkers';
@@ -23,19 +26,34 @@ import { useAdminStore } from '@/stores/admin';
 type MainStore = ReturnType<typeof useMainStore>;
 type AdminStore = ReturnType<typeof useAdminStore>;
 
-type DnDStoreOverrides = Partial<Pick<
-	MainStore,
-	| 'treeParams'
-	| 'getDict'
-	| 'changeFolder'
-	| 'changePlace'
-	| 'changeRoute'
-	| 'measure'
-	| 'places'
-	| 'routes'
-	| 'backupState'
-	| 'saved'
+type DnDGetDict = (
+	type: TreeItemType,
+	context: FolderContext,
+) => Record<string,
+	| Folder
+	| Place
+	| Route
+	| SettingsVocRec
+	| SettingsEnum
+	| SettingsOption
+> | undefined;
+
+type DnDStoreOverrides = Partial<Omit<
+	Pick<
+		MainStore,
+		| 'treeParams'
+		| 'changeFolder'
+		| 'changePlace'
+		| 'changeRoute'
+		| 'measure'
+		| 'places'
+		| 'routes'
+		| 'backupState'
+		| 'saved'
+	>,
+	'getDict'
 >> & {
+	getDict?: DnDGetDict;
 	changeSettingsEnum?: AdminStore['changeSettingsEnum'];
 	changeSettingsOption?: AdminStore['changeSettingsOption'];
 	changeSettingsVocRec?: AdminStore['changeSettingsVocRec'];
@@ -44,7 +62,6 @@ type DnDStoreOverrides = Partial<Pick<
 type DnDStore = Pick<
 	MainStore,
 	| 'treeParams'
-	| 'getDict'
 	| 'changeFolder'
 	| 'changePlace'
 	| 'changeRoute'
@@ -54,6 +71,7 @@ type DnDStore = Pick<
 	| 'backupState'
 	| 'saved'
 > & {
+	getDict: DnDGetDict;
 	changeSettingsEnum?: AdminStore['changeSettingsEnum'];
 	changeSettingsOption?: AdminStore['changeSettingsOption'];
 	changeSettingsVocRec?: AdminStore['changeSettingsVocRec'];
@@ -63,20 +81,25 @@ const getStore = (
 	mainStore: MainStore,
 	overrides?: DnDStoreOverrides,
 ): DnDStore => ({
-	treeParams: overrides?.treeParams ?? mainStore.treeParams,
-	getDict: overrides?.getDict ?? mainStore.getDict,
+	backupState: overrides?.backupState ?? mainStore.backupState,
 	changeFolder: overrides?.changeFolder ?? mainStore.changeFolder,
 	changePlace: overrides?.changePlace ?? mainStore.changePlace,
 	changeRoute: overrides?.changeRoute ?? mainStore.changeRoute,
 	changeSettingsEnum: overrides?.changeSettingsEnum,
 	changeSettingsOption: overrides?.changeSettingsOption,
 	changeSettingsVocRec: overrides?.changeSettingsVocRec,
+	getDict: overrides?.getDict ?? ((type, context) => mainStore.getDict(type, context)),
 	measure: overrides?.measure ?? mainStore.measure,
 	places: overrides?.places ?? mainStore.places,
 	routes: overrides?.routes ?? mainStore.routes,
-	backupState: overrides?.backupState ?? mainStore.backupState,
 	saved: overrides?.saved ?? mainStore.saved,
+	treeParams: overrides?.treeParams ?? mainStore.treeParams,
 });
+/*
+I don’t even know anymore who’s sending what, where, or how.
+And who’s receiving what, where, or why.
+But, it seems to be working, and it’s not acting up.
+*/
 
 // SEC Drop handlers
 

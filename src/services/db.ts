@@ -221,7 +221,12 @@ export const saveSettingsAdmin = async (payload?: SettingCollection): Promise<vo
 		const modified = payload ?? adminStore.getAllModifiedSettings;
 		const data = adminStore.getSettingsToBack(modified);
 
-		if (data.groups?.length || data.usersvoc?.length) {
+		if (
+			data.enums?.length ||
+			data.groups?.length ||
+			data.options?.length ||
+			data.usersvoc?.length
+		) {
 			await api.post(
 				`set_settings.php`,
 				{

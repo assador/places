@@ -831,7 +831,13 @@ export function useActionsSettingsAdmin(
 		if (!entity) {
 			return upsertSettingsOption({ ...params, props: { ...params.props } });
 		}
-		const srts = getSrts(entity.id, 'settingsoption', store.getDict('settingsoption'));
+		const dict = store.getDict('settingsoption');
+		const opts: Record<string, SettingsOption> = {};
+		for (const id in dict) {
+			if (!Object.hasOwn(dict, id)) continue;
+			if (dict[id].enumid === entity.enumid) opts[id] = dict[id];
+		}
+		const srts = getSrts(entity.id, 'settingsoption', opts);
 		const callParams: BaseUpsertParams<SettingsOption> = {
 			...params,
 			props: {

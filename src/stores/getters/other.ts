@@ -31,17 +31,26 @@ export function useGettersOther(
 	gettersSettings: GettersSettings,
 	gettersTree: GettersTree,
 ) {
-	const getDict = (
-		type: TreeItemType | 'settingsenum' | 'settingsoption',
+
+	function getDict(type: 'folder', context: FolderContext): Record<string, Folder>;
+	function getDict(type: 'place', context: FolderContext): Record<string, Place>;
+	function getDict(type: 'route', context: FolderContext): Record<string, Route>;
+	function getDict(type: 'settingsvocrec', context: FolderContext): Record<string, SettingsVocRec>;
+
+	function getDict(
+		type: TreeItemType,
+		context: FolderContext,
+	): Record<string, Folder | Place | Route | SettingsVocRec> | undefined;
+
+	function getDict(
+		type: TreeItemType,
 		context: FolderContext,
 	): Record<string,
 		| Folder
 		| Place
 		| Route
-		| SettingsEnum
-		| SettingsOption
 		| SettingsVocRec
-	> | undefined => {
+	> | undefined {
 		switch (type) {
 			case 'folder': return gettersTree.getFolders(context);
 			case 'place': return state.places.value;
@@ -50,6 +59,7 @@ export function useGettersOther(
 			default: return undefined;
 		}
 	};
+
 	const descriptionFields = computed((): Record<string, string> => {
 		const descriptionFields = {
 			name               : state.t.value.i.captions.name,
@@ -220,16 +230,24 @@ export function useGettersOther(
 export function useGettersOtherAdmin(
 	state: StoreAdminStateRefs,
 ) {
-	const getDict = (
+
+	function getDict(type: 'folder'): Record<string, Folder>;
+	function getDict(type: 'settingsenum'): Record<string, SettingsEnum>;
+	function getDict(type: 'settingsoption'): Record<string, SettingsOption>;
+	function getDict(type: 'settingsvocrec'): Record<string, SettingsVocRec>;
+
+	function getDict(
+		type: TreeItemType,
+	): Record<string, Folder | SettingsEnum | SettingsOption | SettingsVocRec> | undefined;
+
+	function getDict(
 		type: TreeItemType | 'settingsenum' | 'settingsoption',
 	): Record<string,
 		| Folder
-		| Place
-		| Route
 		| SettingsEnum
 		| SettingsOption
 		| SettingsVocRec
-	> | undefined => {
+	> | undefined {
 		switch (type) {
 			case 'folder': return state.settings.value.groups;
 			case 'settingsenum': return state.settings.value.enums;
