@@ -67,6 +67,39 @@ function _defaultSetting(
 		updated: false,
 	};
 }
+function _defaultSettingsEnum(
+	id: string | null,
+	valtype: number,
+): SettingsEnum {
+	return {
+		type: 'settingsenum',
+		id: id === null ? crypto.randomUUID() : id,
+		valtype,
+		srt: 10,
+		checked: false,
+		added: false,
+		deleted: false,
+		updated: false,
+	};
+}
+function _defaultSettingsOption(
+	id: string | null,
+	enumid: string | null,
+	val: Exclude<SettingType, null | boolean>,
+): SettingsOption {
+	return {
+		type: 'settingsoption',
+		id: id === null ? crypto.randomUUID() : id,
+		enumid,
+		val,
+		srt: 10,
+		enabled: true,
+		checked: false,
+		added: false,
+		deleted: false,
+		updated: false,
+	};
+}
 function _defaultSettingsVocRec(
 	id: string | null,
 	valtype: number,
@@ -104,6 +137,29 @@ export function initSettingFactory(
 	return function createSetting(overrides?: Partial<Setting>): Setting {
 		return {
 			..._defaultSetting(getId(), getVal()),
+			...overrides,
+		};
+	};
+};
+export function initSettingsEnumFactory(
+	getId: () => string,
+	getValType: () => number,
+) {
+	return function createSettingsEnum(overrides?: Partial<SettingsEnum>): SettingsEnum {
+		return {
+			..._defaultSettingsEnum(getId(), getValType()),
+			...overrides,
+		};
+	};
+};
+export function initSettingsOptionFactory(
+	getId: () => string,
+	getEnumId: () => string | null,
+	getVal: () => Exclude<SettingType, null | boolean>,
+) {
+	return function createSettingsOption(overrides?: Partial<SettingsOption>): SettingsOption {
+		return {
+			..._defaultSettingsOption(getId(), getEnumId(), getVal()),
 			...overrides,
 		};
 	};
@@ -427,100 +483,23 @@ export function useActionsSettingsAdmin(
 	const createFolder = initFolderFactory(
 		() => nextStringedNumericKey(store.settings.value.groups),
 	);
+	const createSettingsEnum = initSettingsEnumFactory(
+		() => nextStringedNumericKey(store.settings.value.enums),
+		() => 3,
+	);
+	const createSettingsOption = initSettingsOptionFactory(
+		() => nextStringedNumericKey(store.settings.value.options),
+		() => null,
+		() => '',
+	);
 	const createSettingsVocRec = initSettingsVocRecFactory(
 		() => nextStringedNumericKey(store.settings.value.usersvoc),
 		() => 3,
 		() => '',
 	);
-
-	const addValueToSettingEnum = ({ rec, idx, val, enb, ext }: {
-		rec: SettingsVocRec,
-		idx?: number | null,
-		val?: Exclude<SettingType, null | boolean>,
-		enb?: boolean,
-		ext?: string,
-	}): boolean => {
-/*
-		if (rec.valtype < 2) return false;
-		if (val !== undefined && !isValidSettingValue(val, rec.valtype)) return false;
-		if (typeof idx === 'number' && (!rec.enum || !rec.enum[idx])) return false;
-		if (!rec.enum) rec.enum = [];
-		const extra = ext?.trim();
-		const srt =
-			idx === undefined ? (rec.enum.length ? rec.enum[rec.enum.length - 1].srt + 10 : 10) :
-			idx === null ? (rec.enum[0] ? rec.enum[0].srt / 2 : 10) :
-			(
-				rec.enum[idx + 1]
-					? rec.enum[idx].srt + (rec.enum[idx + 1].srt - rec.enum[idx].srt) / 2
-					: rec.enum[idx].srt + 10
-			)
-		;
-		const obj: SettingEnum = {
-			srt: srt,
-			val: val === undefined
-				? rec.valtype === 2 ? 0 : ''
-				: val
-			,
-			enabled: enb ?? true,
-			...(extra && { extra }),
-		};
-		if (idx === undefined) rec.enum.push(obj);
-		else if (idx === null) rec.enum.splice(0, 0, obj);
-		else rec.enum.splice(idx + 1, 0, obj);
-		rec.updated = true;
-*/
-		return true;
-	};
-	const changeValueInSettingEnum = ({ rec, idx, val }: {
-		rec: SettingsVocRec,
-		idx: number,
-		val: Exclude<SettingType, null | boolean>,
-	}): boolean => {
-/*
-		if (!rec.enum || !rec.enum[idx] || !isValidSettingValue(val, rec.valtype)) return false;
-		rec.enum[idx].val = val;
-		rec.updated = true;
-*/
-		return true;
-	};
-	const changeEnabledInSettingEnum = ({ rec, idx, enb }: {
-		rec: SettingsVocRec,
-		idx: number,
-		enb: boolean,
-	}): boolean => {
-/*
-		if (!rec.enum || !rec.enum[idx]) return false;
-		rec.enum[idx].enabled = enb;
-		rec.updated = true;
-*/
-		return true;
-	};
-	const changeExtraInSettingEnum = ({ rec, idx, ext }: {
-		rec: SettingsVocRec,
-		idx: number,
-		ext: string | null,
-	}): boolean => {
-/*
-		if (!rec.enum || !rec.enum[idx]) return false;
-		const extra = ext?.trim();
-		if (extra) rec.enum[idx].extra = extra;
-		else delete rec.enum[idx].extra;
-		rec.updated = true;
-*/
-		return true;
-	};
-	const deleteValueFromSettingEnum = ({ rec, idx }: {
-		rec: SettingsVocRec,
-		idx: number,
-	}): boolean => {
-/*
-		if (!rec.enum || !rec.enum[idx]) return false;
-		rec.enum.splice(idx, 1);
-		rec.updated = true;
-*/
-		return true;
-	};
-	const deleteInSettings = (objects: Record<string, Folder | SettingsVocRec>): void => {
+	const deleteInSettings = (objects: Record<
+		string, Folder | SettingsEnum | SettingsOption | SettingsVocRec
+	>): void => {
 		for (const id in objects) {
 			if (!Object.hasOwn(objects, id)) continue;
 			const obj = objects[id];
@@ -533,7 +512,9 @@ export function useActionsSettingsAdmin(
 			else obj.deleted = true;
 		}
 	};
-	const restoreInSettings = (objects: Record<string, Folder | SettingsVocRec>): void => {
+	const restoreInSettings = (objects: Record<
+		string, Folder | SettingsEnum | SettingsOption | SettingsVocRec
+	>): void => {
 		for (const id in objects) {
 			if (!Object.hasOwn(objects, id)) continue;
 			const obj = objects[id];
@@ -546,25 +527,23 @@ export function useActionsSettingsAdmin(
 		{ entity: SettingsEnum; change: Partial<SettingsEnum>; }
 	): void => {
 		const normalizedChange = { ...change };
-		if (change.valtype !== undefined && change.valtype !== entity.valtype) {
-			if (change.valtype < 2) {
-				normalizedChange.valtype = entity.valtype;
-			} else {
-/*
-				const enumSource = change.enum ?? entity.enum;
-				if (enumSource) {
-					const seen = new Set<Exclude<SettingType, null | boolean>>();
-					normalizedChange.enum = enumSource.flatMap((option) => {
-						const val = convertSettingValue(option.val, newType) as Exclude<
-							SettingType, null | boolean
-						>;
-						if (seen.has(val)) return [];
-						seen.add(val);
-						return [{ ...option, val }];
-					});
-				}
-*/
-			}
+		if (
+			change.valtype !== undefined &&
+			change.valtype !== entity.valtype &&
+			(change.valtype < 2 || store.enumHasOptions(entity.id))
+		) {
+			normalizedChange.valtype = entity.valtype;
+		}
+		Object.assign(entity, normalizedChange);
+		entity.updated = true;
+	};
+	const changeSettingsOption = (
+		{ entity, change }:
+		{ entity: SettingsOption; change: Partial<SettingsOption>; }
+	): void => {
+		const normalizedChange = { ...change };
+		if (change.val !== undefined && typeof change.val !== typeof entity.val) {
+			normalizedChange.val = entity.val;
 		}
 		Object.assign(entity, normalizedChange);
 		entity.updated = true;
@@ -712,6 +691,157 @@ export function useActionsSettingsAdmin(
 		}
 		return folder;
 	};
+	const upsertSettingsEnum = (
+		params: BaseUpsertParams<SettingsEnum> = {}
+	): SettingsEnum | null => {
+		const {
+			object,
+			props,
+			where = store.settings.value.enums,
+			mode = 'new',
+			silent = false,
+		} = params;
+
+		let rec: SettingsEnum | null = null;
+
+		let srt = 10;
+		if (typeof props?.srt === 'number') {
+			srt = props.srt;
+		} else {
+			const max = findInDictByMinMaxKey(where, 'srt').max?.val;
+			if (typeof max !== 'number') srt = 10; else srt += 10;
+		}
+
+		switch (mode) {
+			case 'move':
+				if (!object) return null;
+				Object.assign(object, { updated: true }, props);
+				rec = object;
+				break;
+			case 'change':
+				if (!object) return null;
+				Object.assign(object, { updated: true, deleted: false }, props);
+				rec = object;
+				break;
+			case 'new':
+				rec = createSettingsEnum({
+					...props,
+					srt: srt,
+					added: true,
+				});
+				where[rec.id] = rec;
+				break;
+			case 'clone':
+				if (!object) return null;
+				rec = createSettingsEnum({
+					...object,
+					...props,
+					id: nextStringedNumericKey(store.settings.value.enums),
+					srt: srt,
+					added: true,
+				});
+				where[rec.id] = rec;
+				break;
+		}
+		if (!silent) {
+			store.savedSettings.value = false;
+		}
+		return rec;
+	};
+	const upsertSettingsEnumFollowing = (
+		entity: SettingsEnum | null | undefined,
+		params: BaseUpsertParams<SettingsEnum> = {},
+	): SettingsEnum | null => {
+		if (!entity) {
+			return upsertSettingsEnum({ ...params, props: { ...params.props } });
+		}
+		const srts = getSrts(entity.id, 'settingsenum', store.getDict('settingsenum'));
+		const callParams: BaseUpsertParams<SettingsEnum> = {
+			...params,
+			props: {
+				...params.props,
+				srt: srts ? srts.after : 10,
+			}
+		};
+		return upsertSettingsEnum(callParams);
+	};
+	const upsertSettingsOption = (
+		params: BaseUpsertParams<SettingsOption> = {}
+	): SettingsOption | null => {
+		const {
+			object,
+			props,
+			where = store.settings.value.options,
+			mode = 'new',
+			silent = false,
+		} = params;
+
+		let rec: SettingsOption | null = null;
+		const enumId = props?.enumid || object?.enumid || null;
+
+		let srt = 10;
+		if (typeof props?.srt === 'number') {
+			srt = props.srt;
+		} else {
+			const max = findInDictByMinMaxKey(where, 'srt', r => r.enumid === enumId).max?.val;
+			if (typeof max !== 'number') srt = 10; else srt += 10;
+		}
+
+		switch (mode) {
+			case 'move':
+				if (!object) return null;
+				Object.assign(object, { updated: true }, props);
+				rec = object;
+				break;
+			case 'change':
+				if (!object) return null;
+				Object.assign(object, { updated: true, deleted: false }, props);
+				rec = object;
+				break;
+			case 'new':
+				rec = createSettingsOption({
+					...props,
+					enumid: enumId,
+					srt: srt,
+					added: true,
+				});
+				where[rec.id] = rec;
+				break;
+			case 'clone':
+				if (!object) return null;
+				rec = createSettingsOption({
+					...object,
+					...props,
+					id: nextStringedNumericKey(store.settings.value.options),
+					srt: srt,
+					added: true,
+				});
+				where[rec.id] = rec;
+				break;
+		}
+		if (!silent) {
+			store.savedSettings.value = false;
+		}
+		return rec;
+	};
+	const upsertSettingsOptionFollowing = (
+		entity: SettingsOption | null | undefined,
+		params: BaseUpsertParams<SettingsOption> = {},
+	): SettingsOption | null => {
+		if (!entity) {
+			return upsertSettingsOption({ ...params, props: { ...params.props } });
+		}
+		const srts = getSrts(entity.id, 'settingsoption', store.getDict('settingsoption'));
+		const callParams: BaseUpsertParams<SettingsOption> = {
+			...params,
+			props: {
+				...params.props,
+				enumid: entity.enumid,
+				srt: srts ? srts.after : 10,
+			}
+		};
+		return upsertSettingsOption(callParams);
+	};
 	const upsertSettingsVocRec = (
 		params: BaseUpsertParams<SettingsVocRec> = {}
 	): SettingsVocRec | null => {
@@ -791,12 +921,8 @@ export function useActionsSettingsAdmin(
 	};
 
 	return {
-		addValueToSettingEnum,
-		changeValueInSettingEnum,
-		changeEnabledInSettingEnum,
-		changeExtraInSettingEnum,
-		deleteValueFromSettingEnum,
 		changeSettingsEnum,
+		changeSettingsOption,
 		changeSettingsVocRec,
 		clearSettings,
 		clearSettingsEnums,
@@ -811,6 +937,10 @@ export function useActionsSettingsAdmin(
 		setSettingsOptions,
 		setSettingsUsersVoc,
 		upsertFolder,
+		upsertSettingsEnum,
+		upsertSettingsEnumFollowing,
+		upsertSettingsOption,
+		upsertSettingsOptionFollowing,
 		upsertSettingsVocRec,
 		upsertSettingsVocRecFollowing,
 	};

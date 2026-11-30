@@ -22,7 +22,7 @@
 					back_added: object.added,
 					back_updated: object.updated,
 					back_deleted: object.deleted,
-					back_error: !isValidSettingsVocRec(object),
+					back_error: !adminStore.isValidSettingsVocRecObj(object),
 					draggable: props.editable,
 					dragging: dragging,
 				}"
@@ -82,13 +82,17 @@
 							:value="object.baseval"
 							@change="changeValue(object, 'baseval', $event)"
 						>
-							<option
+							<template
 								v-for="(o, i) in adminStore.getOptionsForEnumId(object.enumid)"
 								:key="i"
+							>
+							<option
+								v-if="o.enabled"
 								:value="o.val"
 							>
 								{{ o.val }}
 							</option>
+							</template>
 						</select>
 						<input
 							v-else-if="object.valtype === 1"

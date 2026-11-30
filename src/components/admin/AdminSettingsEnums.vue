@@ -1,16 +1,15 @@
 <template>
 	<div
 		v-if="rowsArray.length"
-		class="folder-items table table-1"
+		class="table table-1 margin_bottom"
 		:style="{
 			gridTemplateColumns: [
-				'auto', 'auto', 'auto', 'auto',
+				'auto', 'auto', 'auto',
 				...keysArray.map(getColumnWidth),
 			].join(' '),
 		}"
 	>
 		<div class="table-item formed">
-			<div />
 			<div />
 			<div>
 				<input
@@ -43,18 +42,12 @@
 				</button>
 			</h3>
 		</div>
-
-
-
 		<template
 			v-for="n in rowsArray.length"
 			:key="n"
 		>
 			<template v-for="object in [getRow(n)]" :key="object.id">
 				<div
-					:id="'setting-' + object.id"
-					:type="object.type"
-					:srt="object.srt"
 					class="table-item formed"
 					:class="{
 						active: object.checked,
@@ -63,30 +56,14 @@
 						back_updated: object.updated,
 						back_deleted: object.deleted,
 						back_error: !isValidSettingsEnum(object),
-						draggable: true,
-						dragging: dragging,
 					}"
-					:data-entity-id="object.id"
-					:data-entity-type="object.type"
-					:data-entity-context="'enums'"
 				>
-					<div
-						class="setting-drag dragging-area icon icon-expand"
-						@pointerdown.stop="e => onPointerDown(e, {
-							id: object.id,
-							type: object.type,
-							context: props.what,
-						})"
-					    @pointermove.stop="onPointerMove"
-					    @pointerup.stop="e => onPointerUp(e, () => {})"
-						@pointercancel.stop="onPointerUp"
-					/>
 					<div
 						class="setting-menu icon icon-menu"
 						@click.stop.prevent="e => common.toggleEntityMenuPopup(
 							e,
 							object,
-							props.what,
+							'settingsvoc',
 						)"
 					/>
 					<div class="setting-actions">
@@ -110,52 +87,29 @@
 						>
 							{{ object.id }}
 						</div>
+<!-- Validate the value!
 						<div
-							v-else-if="key === 'baseval'"
+							v-else-if="key === 'val'"
 							class="table-item__baseval"
 						>
-							<select
-								v-if="object.enumid !== undefined"
-								class="fieldwidth_100"
-								:class="{ focused: key === adminStore.settingsSortBy }"
-								:value="object.baseval"
-								@change="changeValue(object, 'baseval', $event)"
-							>
-								<option
-									v-for="(o, i) in adminStore.getOptionsForEnumId(object.enumid)"
-									:key="i"
-									:value="o.val"
-								>
-									{{ o.val }}
-								</option>
-							</select>
 							<input
-								v-else-if="object.valtype === 1"
-								type="checkbox"
-								:checked="object.baseval === true"
-								.indeterminate="object.baseval === null"
-								:class="{ focused: key === adminStore.settingsSortBy }"
-								@change="changeValue(
-									object,
-									'baseval',
-									$event,
-									($event.target as HTMLInputElement).checked,
-								)"
+								type="text"
+								class="fieldwidth_100"
+								:class="{ focused: key === adminStore.settingsEnumsSortBy }"
+								:value="object.val"
+								@change="changeValue(object, 'val', $event)"
 							/>
-							<span v-else-if="object.valtype === 0" />
-							<span v-else>
-								<input
-									type="text"
-									:class="{ focused: key === adminStore.settingsSortBy }"
-									:value="object.baseval"
-									@change="changeValue(object, 'baseval', $event)"
-								/>
-							</span>
 						</div>
+-->
 						<div v-else-if="key === 'valtype'">
 							<select
-								:class="{ focused: key === adminStore.settingsSortBy }"
+								:class="{ focused: key === adminStore.settingsEnumsSortBy }"
 								:value="object.valtype"
+								:disabled="adminStore.enumHasOptions(object.id)"
+								:title="adminStore.enumHasOptions(object.id)
+									? mainStore.t.m.errors.settings.enumHasOptions
+									: undefined
+								"
 								@change="changeValue(object, 'valtype', $event)"
 							>
 								<option
@@ -167,6 +121,7 @@
 								</option>
 							</select>
 						</div>
+<!--
 						<div
 							v-else-if="key === 'enumid'"
 							class="table-item__enumid"
@@ -174,7 +129,7 @@
 							<select
 								v-if="Object.keys(adminStore.settings.enums).length"
 								class="fieldwidth_100"
-								:class="{ focused: key === adminStore.settingsSortBy }"
+								:class="{ focused: key === adminStore.settingsEnumsSortBy }"
 								:value="object.enumid"
 								@change="changeValue(object, 'enumid', $event)"
 							>
@@ -187,30 +142,19 @@
 								</option>
 							</select>
 						</div>
-						<div v-else-if="key === 'srt' || key === 'folderid'">
+-->
+						<div v-else-if="key === 'srt'">
 							<input
 								type="number"
-								:class="{ focused: key === adminStore.settingsSortBy }"
-								:value="object[key]"
-								@change="changeValue(object, key, $event)"
-							/>
-						</div>
-						<div v-else-if="key === 'public'">
-							<input
-								type="checkbox"
-								:checked="object.public"
-								@change="changeValue(
-									object,
-									'public',
-									$event,
-									($event.target as HTMLInputElement).checked
-								)"
+								:class="{ focused: key === adminStore.settingsEnumsSortBy }"
+								:value="object.srt"
+								@change="changeValue(object, 'srt', $event)"
 							/>
 						</div>
 						<div v-else>
 							<input
 								type="text"
-								:class="{ focused: key === adminStore.settingsSortBy }"
+								:class="{ focused: key === adminStore.settingsEnumsSortBy }"
 								:value="object[key]"
 								@change="changeValue(object, key, $event)"
 							/>
@@ -219,25 +163,25 @@
 				</div>
 			</template>
 		</template>
-
-
-
-
-
 	</div>
 </template>
 
 <script setup lang="ts">
-import { ref, Ref, computed, inject } from 'vue';
+import { ref, computed } from 'vue';
 import { SettingsEnum } from '@/types/settings';
 import { isValidSettingsEnum } from '@/guards';
+import { common } from '@/services/common';
 import { SettingsEnumFields, useSettingsEnumFields } from '@/shared/settings';
-import { usePointerDnD } from '@/services/dnd';
 import { useMainStore } from '@/stores/main';
 import { useAdminStore } from '@/stores/admin';
 
 const mainStore = useMainStore();
 const adminStore = useAdminStore();
+
+const types = {
+	2: 'number',
+	3: 'string',
+} as const;
 
 const isReverse = ref(false);
 
@@ -259,8 +203,7 @@ const rowsArray = computed(() => {
 });
 
 const columnWidths: Record<string, string> = {
-	id: '6em',
-	enumid: '6em',
+	id: '3em',
 	srt: '7em',
 };
 const getColumnWidth = (key: string) => columnWidths[key] ?? 'minmax(0, 1fr)';
@@ -313,59 +256,6 @@ const changeValue = <K extends keyof SettingsEnum>(
 		change: { [k]: value } as Pick<SettingsEnum, K>,
 	});
 };
-
-// SEC DnD
-
-const dragging = inject<Ref<boolean>>('dragging', ref(false));
-const dragTargetId = inject<Ref<string | null>>('dragTargetId', ref(null));
-const dragTargetContext = inject<Ref<string | null>>('dragTargetContext', ref(null));
-
-const canAcceptDrop = (target: HTMLElement): boolean => {
-	const { entityId, entityContext, entityType } = target.dataset;
-	if (!entityType || !mainStore.currentDrag) return false;
-	return (
-		mainStore.currentDrag.context === entityContext &&
-		!(mainStore.currentDrag.id === entityId && mainStore.currentDrag.type === entityType) &&
-		!(mainStore.currentDrag.type === 'folder' && entityType === 'setting')
-	);
-};
-const updateHighlights = (target: HTMLElement | null): void => {
-	dragTargetId.value = null;
-	if (!target || !mainStore.currentDrag) return;
-	const area = target.closest('.sorting-area-onto, .sorting-area-before, .sorting-area-after');
-	if (area) {
-		const item = area.closest('[data-entity-id]') as HTMLElement;
-		if (!item || !item.dataset.entityId || !item.dataset.entityContext) return;
-		dragTargetId.value = item.dataset.entityId;
-		dragTargetContext.value = item.dataset.entityContext;
-		if (area.classList.contains('sorting-area-onto')) mainStore.currentDrag.position = 'onto';
-		else if (area.classList.contains('sorting-area-before')) mainStore.currentDrag.position = 'before';
-		else if (area.classList.contains('sorting-area-after')) mainStore.currentDrag.position = 'after';
-	}
-};
-
-const noop = () => {};
-
-const dnd = computed(() => {
-	return usePointerDnD({
-	    canAcceptDrop,
-	    updateHighlights,
-	    onDragStateChange: (value) => { dragging.value = value; },
-		overrides: {
-			changeFolder: adminStore.changeFolder,
-			changeSettingsVocRec: adminStore.changeSettingsVocRec,
-			getDict: adminStore.getDict,
-			treeParams: adminStore.treeParams,
-		}
-	});
-});
-const onPointerDown = computed(() => dnd.value?.onPointerDown || noop);
-const onPointerMove = computed(() => dnd.value?.onPointerMove || noop);
-
-const onPointerUp = computed(() => {
-	if (dnd.value) return dnd.value.onPointerUp;
-	return (_event: PointerEvent, click?: () => void) => click?.();
-});
 </script>
 
 <style lang="scss" scoped>

@@ -1,6 +1,8 @@
 import {
 	BufferSettingCollection, BUFFER_SETTING_COLLECTION_KEYS,
 	Setting,
+	SettingsEnum,
+	SettingsOption,
 	SettingsVocRec,
 	SettingCollection,
 } from '@/types/settings';
@@ -303,7 +305,7 @@ export interface PopupProps {
 	position: PopupPosition;
 }
 export interface PopupEntityMenuProps extends PopupProps {
-	object: Folder | Place | Route | SettingsVocRec | null;
+	object: Folder | Place | Route | SettingsEnum | SettingsOption | SettingsVocRec | null;
 	context: MetaEntityContext | null;
 	lastEvent: PointerEvent | null;
 }

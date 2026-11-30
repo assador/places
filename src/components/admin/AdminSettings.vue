@@ -32,7 +32,7 @@
 		class="admin-settings__enums"
 		:style="`display: ${sections.enums.open ? 'block' : 'none'};`"
 	>
-		<!--<AdminSettingsEnums />-->
+		<AdminSettingsEnums />
 		<div v-if="!adminStore.isValidSettingsEnums">
 			{{ mainStore.t.m.errors.other.incorrectFields }}
 		</div>

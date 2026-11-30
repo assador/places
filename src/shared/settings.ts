@@ -9,6 +9,13 @@ import {
 } from '@/types/settings';
 import { useMainStore } from '@/stores/main';
 
+const mainStore = useMainStore();
+
+const getCaption = (key: string): string => {
+	const captions = mainStore.t.i.captions as Record<string, string>;
+	return captions[key + 'Short'] ?? captions[key];
+};
+
 type SettingsEnumField<K extends keyof SettingsEnum> = {
 	caption: string;
 	sortBy?: SettingsEnumKey;
@@ -39,98 +46,92 @@ export type SettingsVocRecFields = {
 };
 
 export const useSettingsEnumFields = () => {
-	const mainStore = useMainStore();
-
 	return computed<SettingsEnumFields>(() => ({
 		id: {
-			caption: mainStore.t.i.captions.id,
+			caption: getCaption('id'),
 			parser: (value) => value,
 		},
 		name: {
-			caption: mainStore.t.i.captions.name,
+			caption: getCaption('name'),
 			parser: (value) => value,
 		},
 		description: {
-			caption: mainStore.t.i.captions.description,
+			caption: getCaption('description'),
 			parser: (value) => value,
 		},
 		valtype: {
-			caption: mainStore.t.i.captions.type,
+			caption: getCaption('type'),
 			parser: (value) => Number(value),
 		},
 		srt: {
-			caption: mainStore.t.i.captions.srt,
+			caption: getCaption('srt'),
 			parser: (value) => Number(value),
 		},
 	}));
 };
 export const useSettingsOptionFields = () => {
-	const mainStore = useMainStore();
-
 	return computed<SettingsOptionFields>(() => ({
 		id: {
-			caption: mainStore.t.i.captions.id,
+			caption: getCaption('id'),
 			parser: (value) => value,
 		},
 		enumid: {
-			caption: mainStore.t.i.captions.enum,
+			caption: getCaption('enum'),
 			parser: (value) => value,
 		},
 		val: {
-			caption: mainStore.t.i.captions.value,
+			caption: getCaption('value'),
 		},
 		extra: {
-			caption: mainStore.t.i.captions.extra,
+			caption: getCaption('extra'),
 			parser: (value) => value,
 		},
 		srt: {
-			caption: mainStore.t.i.captions.srt,
+			caption: getCaption('srt'),
 			parser: (value) => Number(value),
 		},
 		enabled: {
-			caption: mainStore.t.i.captions.enabled,
+			caption: getCaption('enabled'),
 			parser: (value) => value === 'true',
 		},
 	}));
 };
 export const useSettingsVocRecFields = () => {
-	const mainStore = useMainStore();
-
 	return computed<SettingsVocRecFields>(() => ({
 		id: {
-			caption: mainStore.t.i.captions.id,
+			caption: getCaption('id'),
 			parser: (value) => value,
 		},
 		name: {
-			caption: mainStore.t.i.captions.name,
+			caption: getCaption('name'),
 			parser: (value) => value,
 		},
 		description: {
-			caption: mainStore.t.i.captions.description,
+			caption: getCaption('description'),
 			parser: (value) => value,
 		},
 		valtype: {
-			caption: mainStore.t.i.captions.type,
+			caption: getCaption('type'),
 			parser: (value) => Number(value),
 		},
 		baseval: {
-			caption: mainStore.t.i.captions.default,
+			caption: getCaption('default'),
 			sortBy: 'baseval',
 		},
 		enumid: {
-			caption: mainStore.t.i.captions.enum,
+			caption: getCaption('enum'),
 			parser: (value) => value,
 		},
 		folderid: {
-			caption: mainStore.t.i.captions.folder,
+			caption: getCaption('folder'),
 			parser: (value) => (value === '' ? null : value),
 		},
 		srt: {
-			caption: mainStore.t.i.captions.srt,
+			caption: getCaption('srt'),
 			parser: (value) => Number(value),
 		},
 		public: {
-			caption: mainStore.t.i.captions.public,
+			caption: getCaption('public'),
 			parser: (value) => value === 'true',
 		},
 	}));

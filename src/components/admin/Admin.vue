@@ -96,6 +96,9 @@ const components: Record<string, { name: string, component: Component }> = {
 	display: grid;
 	gap: 20px;
 }
+#basic-basic {
+	overflow: auto;
+}
 #basic-right nav > * {
 	margin-bottom: 8px;
 	cursor: pointer;

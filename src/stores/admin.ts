@@ -33,13 +33,15 @@ export const useAdminStore = defineStore('admin', () => {
 	});
 	const store = {
 		groups: ref<Record<string, Group>>({}),
-		groupsSortBy: ref<string>('id'),
+		groupsSortBy: ref<string>('srt'),
 		savedGroups: ref<boolean>(true),
 		savedSettings: ref<boolean>(true),
 		savedUsers: ref<boolean>(true),
 		saving: ref<boolean>(false),
 		settings,
-		settingsSortBy: ref<string>('id'),
+		settingsEnumsSortBy: ref<string>('id'),
+		settingsOptionsSortBy: ref<string>('enumid'),
+		settingsSortBy: ref<string>('srt'),
 		treeParams,
 		users: ref<Record<string, User>>({}),
 		usersSortBy: ref<string>('login'),

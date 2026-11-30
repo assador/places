@@ -23,7 +23,7 @@ import {
 
 import { constants } from '@/shared/constants';
 import { distanceOnSphere } from '@/shared/common';
-import { SettingsVocRec } from '@/types/settings';
+import { SettingsEnum, SettingsOption, SettingsVocRec } from '@/types/settings';
 
 export function useGettersOther(
 	state: StoreMainStateRefs,
@@ -32,9 +32,16 @@ export function useGettersOther(
 	gettersTree: GettersTree,
 ) {
 	const getDict = (
-		type: TreeItemType,
+		type: TreeItemType | 'settingsenum' | 'settingsoption',
 		context: FolderContext,
-	): Record<string, Folder | Place | Route | SettingsVocRec> | undefined => {
+	): Record<string,
+		| Folder
+		| Place
+		| Route
+		| SettingsEnum
+		| SettingsOption
+		| SettingsVocRec
+	> | undefined => {
 		switch (type) {
 			case 'folder': return gettersTree.getFolders(context);
 			case 'place': return state.places.value;
@@ -214,10 +221,19 @@ export function useGettersOtherAdmin(
 	state: StoreAdminStateRefs,
 ) {
 	const getDict = (
-		type: TreeItemType,
-	): Record<string, Folder | Place | Route | SettingsVocRec> | undefined => {
+		type: TreeItemType | 'settingsenum' | 'settingsoption',
+	): Record<string,
+		| Folder
+		| Place
+		| Route
+		| SettingsEnum
+		| SettingsOption
+		| SettingsVocRec
+	> | undefined => {
 		switch (type) {
 			case 'folder': return state.settings.value.groups;
+			case 'settingsenum': return state.settings.value.enums;
+			case 'settingsoption': return state.settings.value.options;
 			case 'settingsvocrec': return state.settings.value.usersvoc;
 			default: return undefined;
 		}

@@ -238,7 +238,8 @@ export const isValidSettingsVocRec = (entity: unknown): entity is SettingsVocRec
 	isSettingsVocRec(entity) &&
 	isNullNumericString(entity.id) &&
 	isOptionalNullNumericString(entity.folderid) &&
-	isValidSettingValue(entity.baseval, entity.valtype)
+	isValidSettingValue(entity.baseval, entity.valtype) &&
+	(entity.enumid === undefined || entity.valtype > 1)
 ;
 export const isFolder = (value: unknown): value is Folder => {
 	if (

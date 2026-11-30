@@ -5,7 +5,6 @@ import {
 	DragPlacePayload,
 	DragPointInListPayload,
 	DragRoutePayload,
-	DragSettingPayload,
 	DragSettingsVocRecPayload,
 	Place,
 	Route,
@@ -37,6 +36,8 @@ type DnDStoreOverrides = Partial<Pick<
 	| 'backupState'
 	| 'saved'
 >> & {
+	changeSettingsEnum?: AdminStore['changeSettingsEnum'];
+	changeSettingsOption?: AdminStore['changeSettingsOption'];
 	changeSettingsVocRec?: AdminStore['changeSettingsVocRec'];
 };
 
@@ -53,6 +54,8 @@ type DnDStore = Pick<
 	| 'backupState'
 	| 'saved'
 > & {
+	changeSettingsEnum?: AdminStore['changeSettingsEnum'];
+	changeSettingsOption?: AdminStore['changeSettingsOption'];
 	changeSettingsVocRec?: AdminStore['changeSettingsVocRec'];
 };
 
@@ -65,6 +68,8 @@ const getStore = (
 	changeFolder: overrides?.changeFolder ?? mainStore.changeFolder,
 	changePlace: overrides?.changePlace ?? mainStore.changePlace,
 	changeRoute: overrides?.changeRoute ?? mainStore.changeRoute,
+	changeSettingsEnum: overrides?.changeSettingsEnum,
+	changeSettingsOption: overrides?.changeSettingsOption,
 	changeSettingsVocRec: overrides?.changeSettingsVocRec,
 	measure: overrides?.measure ?? mainStore.measure,
 	places: overrides?.places ?? mainStore.places,
@@ -405,7 +410,6 @@ const handleDrop = (
 				payload as
 					| DragPlacePayload
 					| DragRoutePayload
-					| DragSettingPayload
 					| DragSettingsVocRecPayload
 				,
 				target,

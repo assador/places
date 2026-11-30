@@ -53,7 +53,7 @@ export interface SettingsEnum {
 export interface SettingsOption {
 	type: 'settingsoption';
 	id: string;
-	enumid: string;
+	enumid: string | null;
 	val: Exclude<SettingType, null | boolean>;
 	srt: number;
 	enabled: boolean;

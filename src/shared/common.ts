@@ -1,8 +1,27 @@
 import { toRaw } from 'vue';
 import { constants } from '@/shared/constants';
 import { isRecord } from '@/guards';
-import { Folder, FolderContext, Place, Route, TreeItemType } from '@/types';
-import { SettingsVocRec } from '@/types/settings';
+import { Folder, Place, Route, TreeItemType } from '@/types';
+import { SettingsEnum, SettingsOption, SettingsVocRec } from '@/types/settings';
+
+export const hasProperty = <K extends PropertyKey>(
+	object: unknown,
+	key: K,
+): object is Record<K, unknown> =>
+	typeof object === 'object' &&
+	object !== null &&
+	Object.hasOwn(object, key)
+;
+export const hasPropertyOfType = <K extends PropertyKey, T>(
+	object: unknown,
+	key: K,
+	guard: (value: unknown) => value is T,
+): object is Record<K, T> =>
+	typeof object === 'object' &&
+	object !== null &&
+	Object.hasOwn(object, key) &&
+	guard((object as Record<K, unknown>)[key])
+;
 
 export function toSafeString(value: unknown): string | undefined {
 	if (value === undefined || value === null) return undefined;
@@ -150,8 +169,15 @@ export const getArrayOfRecordsSortedByKey = <T>(arr: T[], key: keyof T): T[] => 
 }
 export const getNeighbourIds = (
 	id: string,
-	type: TreeItemType,
-	dict: Record<string, Folder | Place | Route | SettingsVocRec> | undefined,
+	type: TreeItemType | 'settingsenum' | 'settingsoption',
+	dict: Record<string,
+		| Folder
+		| Place
+		| Route
+		| SettingsEnum
+		| SettingsOption
+		| SettingsVocRec
+	> | undefined,
 ): string[] | undefined => {
 	if (!dict) return undefined;
 	const item = dict[id];
@@ -178,8 +204,15 @@ export const getNeighbourIds = (
 };
 export const getSrts = (
 	id: string,
-	type: TreeItemType,
-	dict: Record<string, Folder | Place | Route | SettingsVocRec> | undefined,
+	type: TreeItemType | 'settingsenum' | 'settingsoption',
+	dict: Record<string,
+		| Folder
+		| Place
+		| Route
+		| SettingsEnum
+		| SettingsOption
+		| SettingsVocRec
+	> | undefined,
 ): {
 	before: number;
 	after: number;

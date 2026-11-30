@@ -219,11 +219,7 @@
 						type="button"
 						class="link"
 					>
-						{{
-							key === 'public'
-							? settingsVocRecFields[key].caption.slice(0, 3) + '.'
-							: settingsVocRecFields[key].caption
-						}}
+						{{ settingsVocRecFields[key].caption }}
 					</button>
 				</h3>
 			</div>

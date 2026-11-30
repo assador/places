@@ -33,6 +33,7 @@ import {
 	SettingsMain,
 	SettingsEnum,
 	SettingsEnumKey,
+	SettingsOption,
 	SettingsOptionKey,
 	SettingsVocRec,
 	SettingsVocRecKey,
@@ -325,47 +326,40 @@ export interface ActionsEntityAdmin {
 	changeFolder: (p: { entity: Folder, change: Partial<Folder> }) => void;
 }
 export interface ActionsSettingsAdmin {
-	addValueToSettingEnum: (p: {
-		rec: SettingsVocRec,
-		idx?: number | null,
-		val?: Exclude<SettingType, null | boolean>,
-		enb?: boolean,
-		ext?: string,
-	}) => boolean;
-	changeValueInSettingEnum: (p: {
-		rec: SettingsVocRec,
-		idx: number,
-		val: Exclude<SettingType, null | boolean>,
-	}) => boolean;
-	changeEnabledInSettingEnum: (p: {
-		rec: SettingsVocRec,
-		idx: number,
-		enb: boolean,
-	}) => boolean;
-	changeExtraInSettingEnum: (p: {
-		rec: SettingsVocRec,
-		idx: number,
-		ext: string | null,
-	}) => boolean;
-	deleteValueFromSettingEnum: (p: {
-		rec: SettingsVocRec,
-		idx: number,
-	}) => boolean;
 	changeSettingsEnum: (p: { entity: SettingsEnum; change: Partial<SettingsEnum>; }) => void;
+	changeSettingsOption: (p: { entity: SettingsOption; change: Partial<SettingsOption>; }) => void;
 	changeSettingsVocRec: (p: { entity: SettingsVocRec; change: Partial<SettingsVocRec>; }) => void;
 	clearSettings: () => void;
 	clearSettingsEnums: () => void;
 	clearSettingsGroups: () => void;
 	clearSettingsOptions: () => void;
 	clearSettingsUsersVoc: () => void;
-	deleteInSettings: (objects: Record<string, Folder | SettingsVocRec>) => void;
+	deleteInSettings: (objects: Record<
+		string, Folder | SettingsEnum | SettingsOption | SettingsVocRec
+	>) => void;
 	resetSettingsUsersVoc: () => void;
-	restoreInSettings: (objects: Record<string, Folder | SettingsVocRec>) => void;
+	restoreInSettings: (objects: Record<
+		string, Folder | SettingsEnum | SettingsOption | SettingsVocRec
+	>) => void;
 	setSettingsEnums: () => Promise<void>;
 	setSettingsGroups: () => Promise<void>;
 	setSettingsOptions: () => Promise<void>;
 	setSettingsUsersVoc: () => Promise<void>;
 	upsertFolder: (params?: BaseUpsertParams<Folder>) => Folder | null;
+	upsertSettingsEnum: (
+		params?: BaseUpsertParams<SettingsEnum>
+	) => SettingsEnum | null;
+	upsertSettingsEnumFollowing: (
+		entity: SettingsEnum | null | undefined,
+		params?: BaseUpsertParams<SettingsEnum>,
+	) => SettingsEnum | null;
+	upsertSettingsOption: (
+		params?: BaseUpsertParams<SettingsOption>
+	) => SettingsOption | null;
+	upsertSettingsOptionFollowing: (
+		entity: SettingsOption | null | undefined,
+		params?: BaseUpsertParams<SettingsOption>,
+	) => SettingsOption | null;
 	upsertSettingsVocRec: (
 		params?: BaseUpsertParams<SettingsVocRec>
 	) => SettingsVocRec | null;

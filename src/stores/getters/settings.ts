@@ -241,6 +241,13 @@ export function useGettersSettingsAdmin(
 		);
 		return options.length ? options : undefined;
 	};
+	const enumHasOptions = (enumid: string): boolean => {
+		for (const id in state.settings.value.options) {
+			if (!Object.hasOwn(state.settings.value.options, id)) continue;
+			if (state.settings.value.options[id].enumid === enumid) return true;
+		}
+		return false;
+	};
 	const isValidSettingsEnums = computed((): boolean => {
 		const enums = state.settings.value.enums;
 		for (const id in enums) {
@@ -257,11 +264,31 @@ export function useGettersSettingsAdmin(
 		}
 		return true;
 	});
+	const isValidSettingsVocRecObj = (rec: SettingsVocRec): boolean => {
+		if (!isValidSettingsVocRec(rec)) return false;
+		if (rec.enumid !== undefined) {
+			let matchOpt = false;
+			for (const id in state.settings.value.options) {
+				if (!Object.hasOwn(state.settings.value.options, id)) continue;
+				const opt = state.settings.value.options[id];
+				if (
+					opt.enabled &&
+					opt.enumid === rec.enumid &&
+					opt.val === rec.baseval
+				) {
+					matchOpt = true;
+					break;
+				}
+			}
+			if (!matchOpt) return false;
+		}
+		return true;
+	};
 	const isValidSettingsVoc = computed((): boolean => {
 		const voc = state.settings.value.usersvoc;
 		for (const id in voc) {
 			if (!Object.hasOwn(voc, id)) continue;
-			if (!isValidSettingsVocRec(voc[id])) return false;
+			if (!isValidSettingsVocRecObj(voc[id])) return false;
 		}
 		return true;
 	});
@@ -314,6 +341,7 @@ export function useGettersSettingsAdmin(
 	});
 
 	return {
+		enumHasOptions,
 		getAllModifiedSettings,
 		getAllModifiedSettingsEnums,
 		getAllModifiedSettingsOptions,
@@ -328,5 +356,6 @@ export function useGettersSettingsAdmin(
 		isValidSettingsEnums,
 		isValidSettingsOptions,
 		isValidSettingsVoc,
+		isValidSettingsVocRecObj,
 	};
 };

@@ -8,13 +8,17 @@
 		@update:show="handlePopupUpdate"
 	>
 		<template #popupSlot>
-			<h2 class="menu-link message border_1">
+			<h2
+				v-if="hasProperty(object, 'name')"
+				class="menu-link message border_1"
+			>
 				{{ object.name }}
 			</h2>
 			<button
 				v-if="
-					context !== 'settingsvoc' &&
-					object.type !== 'settingsvocrec'
+					object.type === 'folder' ||
+					object.type === 'place' ||
+					object.type === 'route'
 				"
 				type="button"
 				class="link menu-link message border_1"
@@ -68,8 +72,10 @@
 				class="link menu-link message border_1"
 				:title="object.type !== 'folder' ? (
 					mainStore.t.i.hints[
-						context === 'places' ? 'addPlace' :
-						context === 'routes' ? 'addRoute' :
+						object.type === 'place' ? 'addPlace' :
+						object.type === 'route' ? 'addRoute' :
+						object.type === 'settingsenum' ? 'addEnum' :
+						object.type === 'settingsoption' ? 'addOption' :
 						'addSetting'
 					] + ' ' +
 					mainStore.t.i.hints.addNext
@@ -87,6 +93,10 @@
 						});
 					} else if (object.type === 'route') {
 						mainStore.upsertRouteFollowing(object);
+					} else if (object.type === 'settingsenum') {
+						adminStore.upsertSettingsEnumFollowing(object);
+					} else if (object.type === 'settingsoption') {
+						adminStore.upsertSettingsOptionFollowing(object);
 					} else if (object.type === 'settingsvocrec') {
 						adminStore.upsertSettingsVocRecFollowing(object);
 					} else if (object.type === 'folder' && context === 'places') {
@@ -108,8 +118,10 @@
 			>
 				<span class="icon icon-plus-circled" />
 				{{ mainStore.t.i.hints[
-					context === 'places' ? 'addPlace' :
-					context === 'routes' ? 'addRoute' :
+					object.type === 'place' ? 'addPlace' :
+					object.type === 'route' ? 'addRoute' :
+					object.type === 'settingsenum' ? 'addEnum' :
+					object.type === 'settingsoption' ? 'addOption' :
 					'addSetting'
 				] }}
 			</button>
@@ -209,14 +221,18 @@
 								},
 							});
 							show = false;
-						} else {
+						} else if (object.type === 'place' || object.type === 'route') {
 							mainStore.deleteEntities({
 								[object.id]: object,
 							})
 						}
 					} else if (
-						typeof object.id === 'string' &&
-						(object.type === 'settingsvocrec' || object.type === 'folder')
+						typeof object.id === 'string' && (
+							object.type === 'folder' ||
+							object.type === 'settingsenum' ||
+							object.type === 'settingsoption' ||
+							object.type === 'settingsvocrec'
+						)
 					) {
 						if (!object.deleted) {
 							adminStore.deleteInSettings({ [object.id]: object });
@@ -234,11 +250,17 @@
 					mainStore.t.i.buttons[
 						object.type === 'place' ? 'deletePlace' :
 						object.type === 'route' ? 'deleteRoute' :
+						object.type === 'settingsenum' ? (
+							!object.deleted ? 'deleteEnum' : 'restoreEnum'
+						) :
+						object.type === 'settingsoption' ? (
+							!object.deleted ? 'deleteOption' : 'restoreOption'
+						) :
 						object.type === 'settingsvocrec' ? (
 							!object.deleted ? 'deleteSetting' : 'restoreSetting'
 						) :
-						object.type === 'folder' && object.deleted ? 'restoreFolder' :
-						'deleteFolder'
+						object.type === 'folder' && object.deleted
+							? 'restoreFolder' :'deleteFolder'
 					]
 				}}
 			</button>
@@ -287,6 +309,7 @@ import { useAdminStore } from '@/stores/admin';
 import { useRouter } from 'vue-router';
 import { Folder } from '@/types';
 import { isPlace, isFileInput } from '@/guards';
+import { hasProperty } from '@/shared/common';
 import { common, addImages } from '@/services/common';
 import { useGeolocation } from '@/services/geolocation';
 import Popup from '@/components/popups/Popup.vue';
