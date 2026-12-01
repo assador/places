@@ -46,6 +46,7 @@ export interface SettingsEnum {
 	name?: string;
 	description?: string;
 	checked?: boolean;
+	open?: boolean;
 	added?: boolean;
 	deleted?: boolean;
 	updated?: boolean;

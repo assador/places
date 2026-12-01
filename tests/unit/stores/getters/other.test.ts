@@ -2,7 +2,6 @@ import { ref } from 'vue';
 import { describe, it, expect } from 'vitest';
 import { useGettersOther } from '@/stores/getters/other';
 import { useGettersEntity } from '@/stores/getters/entity';
-import { useGettersSettings } from '@/stores/getters/settings';
 import { useGettersTree } from '@/stores/getters/tree';
 import { getNeighbourIds, getSrts } from '@/shared/common';
 
@@ -43,12 +42,10 @@ const state = {
 	treeParams,
 } as any;
 const gettersEntity = useGettersEntity(state);
-const gettersSettings = useGettersSettings(state);
 const gettersTree = useGettersTree(state);
 const gettersOther = useGettersOther(
 	state,
 	gettersEntity,
-	gettersSettings,
 	gettersTree,
 );
 

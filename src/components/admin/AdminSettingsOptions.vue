@@ -87,40 +87,9 @@
 						>
 							{{ object.id }}
 						</div>
-						<div
-							v-else-if="key === 'enumid'"
-							class="table-item__enumid"
-						>
-							<select
-								v-if="Object.keys(adminStore.settings.enums).length"
-								class="fieldwidth_100"
-								:class="{ focused: key === adminStore.settingsOptionsSortBy }"
-								:value="object.enumid"
-								@change="changeValue(object, 'enumid', $event)"
-							>
-								<option
-									v-for="e in adminStore.settings.enums"
-									:key="e.id"
-									:value="e.id"
-								>
-									{{ e.name ? e.name : e.description ? e.id : e.id }}
-								</option>
-							</select>
-						</div>
-						<div
-							v-else-if="key === 'val'"
-							class="table-item__baseval"
-						>
+						<div v-else-if="key === 'val'">
 							<input
-								:type="
-									object.enumid !== null &&
-									adminStore.settings.enums[object.enumid]
-										? (
-											adminStore.settings.enums[object.enumid].valtype === 2
-												? 'number' : 'text'
-										)
-										: 'text'
-								"
+								:type="enumType === 2 ? 'number' : 'text'"
 								class="fieldwidth_100"
 								:class="{ focused: key === adminStore.settingsOptionsSortBy }"
 								:value="object.val"
@@ -170,11 +139,17 @@ import { common } from '@/services/common';
 import { SettingsOptionFields, useSettingsOptionFields } from '@/shared/settings';
 import { useMainStore } from '@/stores/main';
 import { useAdminStore } from '@/stores/admin';
+import { convertSettingValue } from '@/stores/actions/settings';
+
+const props = defineProps<{
+	enumid: string;
+}>();
 
 const mainStore = useMainStore();
 const adminStore = useAdminStore();
 
 const isReverse = ref(false);
+const enumType = computed(() => adminStore.settings.enums[props.enumid]?.valtype);
 
 const settingsOptionFields = useSettingsOptionFields();
 const hiddenFields = ref<Partial<Record<keyof SettingsOptionFields, boolean>>>({
@@ -184,18 +159,19 @@ const keysArray = computed(() =>
         .filter(key => settingsOptionFields.value[key] && !hiddenFields.value[key])
 );
 const rowsArray = computed(() => {
+	const opts: Record<string, SettingsOption> = {};
+	for (const id in adminStore.settings.options) {
+		if (!Object.hasOwn(adminStore.settings.options, id)) continue;
+		const opt = adminStore.settings.options[id];
+		if (opt.enumid === props.enumid) opts[id] = opt;
+	}
 	const key = adminStore.settingsOptionsSortBy;
 	const by = settingsOptionFields.value[key]?.sortBy ?? key;
-	return adminStore.getSorted({
-		what: 'options',
-		by,
-		of: adminStore.settings.options,
-	}) as SettingsOption[];
+	return adminStore.getSorted({ what: 'options', by, of: opts }) as SettingsOption[];
 });
 
 const columnWidths: Record<string, string> = {
 	id: '3em',
-	enumid: '7em',
 	srt: '7em',
 	enabled: '4em',
 };
@@ -243,7 +219,11 @@ const changeValue = <K extends keyof SettingsOption>(
 ) => {
 	const raw = (e.target as HTMLInputElement).value;
 	const field = settingsOptionFields.value[k];
-	const value = r !== undefined ? r : (field?.parser ? field.parser(raw) : raw);
+	const value = r !== undefined ? r : (
+		k === 'val' ? convertSettingValue(raw, enumType.value) :
+		field?.parser ? field.parser(raw)
+		: raw
+	);
 	adminStore.changeSettingsOption({
 		entity: o,
 		change: { [k]: value } as Pick<SettingsOption, K>,

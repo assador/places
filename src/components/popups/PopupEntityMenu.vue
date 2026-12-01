@@ -126,6 +126,20 @@
 				] }}
 			</button>
 			<button
+				v-if="object.type === 'settingsenum'"
+				class="link menu-link message border_1"
+				:title="mainStore.t.i.hints.addOption"
+				@pointerdown.stop
+				@pointerup.stop
+				@click.stop="() => {
+					if (!object) return;
+					adminStore.upsertSettingsOption({ props: { enumid: object.id } });
+				}"
+			>
+				<span class="icon icon-plus-circled" />
+				{{ mainStore.t.i.hints.addOption }}
+			</button>
+			<button
 				v-if="
 					context === 'places' ||
 					object.type === 'route' && mainStore.currentRoute?.points.length

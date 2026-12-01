@@ -4,12 +4,13 @@
 		class="table table-1 margin_bottom"
 		:style="{
 			gridTemplateColumns: [
-				'auto', 'auto', 'auto',
+				'auto', 'auto', 'auto', 'auto',
 				...keysArray.map(getColumnWidth),
 			].join(' '),
 		}"
 	>
 		<div class="table-item formed">
+			<div />
 			<div />
 			<div>
 				<input
@@ -59,6 +60,12 @@
 					}"
 				>
 					<div
+						class="setting-subs icon icon-triangle"
+						:class="object.open ? 'icon-triangle_down' : 'icon-triangle_right'"
+						:title="mainStore.t.i.captions.enumvalues"
+						@click.stop.prevent="object.open = !object.open"
+					/>
+					<div
 						class="setting-menu icon icon-menu"
 						@click.stop.prevent="e => common.toggleEntityMenuPopup(
 							e,
@@ -87,20 +94,6 @@
 						>
 							{{ object.id }}
 						</div>
-<!-- Validate the value!
-						<div
-							v-else-if="key === 'val'"
-							class="table-item__baseval"
-						>
-							<input
-								type="text"
-								class="fieldwidth_100"
-								:class="{ focused: key === adminStore.settingsEnumsSortBy }"
-								:value="object.val"
-								@change="changeValue(object, 'val', $event)"
-							/>
-						</div>
--->
 						<div v-else-if="key === 'valtype'">
 							<select
 								:class="{ focused: key === adminStore.settingsEnumsSortBy }"
@@ -121,28 +114,6 @@
 								</option>
 							</select>
 						</div>
-<!--
-						<div
-							v-else-if="key === 'enumid'"
-							class="table-item__enumid"
-						>
-							<select
-								v-if="Object.keys(adminStore.settings.enums).length"
-								class="fieldwidth_100"
-								:class="{ focused: key === adminStore.settingsEnumsSortBy }"
-								:value="object.enumid"
-								@change="changeValue(object, 'enumid', $event)"
-							>
-								<option
-									v-for="e in adminStore.settings.enums"
-									:key="e.id"
-									:value="e.id"
-								>
-									{{ e.name ? e.name : e.description ? e.id : e.id }}
-								</option>
-							</select>
-						</div>
--->
 						<div v-else-if="key === 'srt'">
 							<input
 								type="number"
@@ -161,6 +132,10 @@
 						</div>
 					</template>
 				</div>
+				<AdminSettingsOptions
+					v-if="object.open"
+					:enumid="object.id"
+				/>
 			</template>
 		</template>
 	</div>
@@ -174,6 +149,7 @@ import { common } from '@/services/common';
 import { SettingsEnumFields, useSettingsEnumFields } from '@/shared/settings';
 import { useMainStore } from '@/stores/main';
 import { useAdminStore } from '@/stores/admin';
+import AdminSettingsOptions from '@/components/admin/AdminSettingsOptions.vue';
 
 const mainStore = useMainStore();
 const adminStore = useAdminStore();
@@ -260,4 +236,7 @@ const changeValue = <K extends keyof SettingsEnum>(
 
 <style lang="scss" scoped>
 @use '@/assets/styles/table';
+.setting-subs {
+	cursor: pointer;
+}
 </style>

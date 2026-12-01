@@ -40,51 +40,15 @@
 			<button
 				type="button"
 				:class="{ important: Object.keys(adminStore.getAllModifiedSettingsEnums).length > 0 }"
-				:disabled="!adminStore.isValidSettingsEnums"
-				@click="settingsEnumsSubmit"
+				:disabled="!adminStore.isValidSettingsEnums || !adminStore.isValidSettingsOptions"
+				@click="settingsEnumsOptionsSubmit"
 			>
 				{{ mainStore.t.i.buttons.save }}
 			</button>
 			<button
 				type="button"
 				:title="mainStore.t.s.extra.resetSettingsEnums"
-				@click="settingsEnumsReset"
-			>
-				{{ mainStore.t.i.buttons.reset }}
-			</button>
-		</div>
-	</div>
-	<h2
-		class="admin-settings__section-header"
-		@pointerup.stop.prevent="sections.options.open = !sections.options.open"
-	>
-		<span
-			class="icon icon-triangle"
-			:class="sections.options.open ? 'icon-triangle_down' : 'icon-triangle_right'"
-		/>
-		<span>{{ mainStore.t.i.captions.enumvalues }}</span>
-	</h2>
-	<div
-		class="admin-settings__options"
-		:style="`display: ${sections.options.open ? 'block' : 'none'};`"
-	>
-		<AdminSettingsOptions />
-		<div v-if="!adminStore.isValidSettingsOptions">
-			{{ mainStore.t.m.errors.other.incorrectFields }}
-		</div>
-		<div class="admin-settings__buttons">
-			<button
-				type="button"
-				:class="{ important: Object.keys(adminStore.getAllModifiedSettingsOptions).length > 0 }"
-				:disabled="!adminStore.isValidSettingsOptions"
-				@click="settingsOptionsSubmit"
-			>
-				{{ mainStore.t.i.buttons.save }}
-			</button>
-			<button
-				type="button"
-				:title="mainStore.t.s.extra.resetSettingsOptions"
-				@click="settingsOptionsReset"
+				@click="settingsEnumsOptionsReset"
 			>
 				{{ mainStore.t.i.buttons.reset }}
 			</button>
@@ -189,7 +153,6 @@ import { ennobleError } from '@/shared/response';
 import { useMainStore } from '@/stores/main';
 import { useAdminStore } from '@/stores/admin';
 import AdminSettingsEnums from '@/components/admin/AdminSettingsEnums.vue';
-import AdminSettingsOptions from '@/components/admin/AdminSettingsOptions.vue';
 import Tree from '@/components/tree/Tree.vue';
 import TreeBranchSettingsVocRecs from '@/components/tree/TreeBranchSettingsVocRecs.vue';
 import PopupEntityMenu from '@/components/popups/PopupEntityMenu.vue';
@@ -267,25 +230,16 @@ const checkAll = (val: boolean): void => {
 	}
 };
 
-const settingsEnumsSubmit = (): void => {
-	saveSettingsAdmin(adminStore.getAllModifiedSettingsEnums);
+const settingsEnumsOptionsSubmit = (): void => {
+	saveSettingsAdmin({
+		...adminStore.getAllModifiedSettingsEnums,
+		...adminStore.getAllModifiedSettingsOptions,
+	});
 };
-const settingsOptionsSubmit = (): void => {
-	saveSettingsAdmin(adminStore.getAllModifiedSettingsOptions);
-};
-const settingsEnumsReset = async (): Promise<void> => {
+const settingsEnumsOptionsReset = async (): Promise<void> => {
 	mainStore.setBusy(true);
 	try {
 		await adminStore.setSettingsEnums();
-	} catch (error) {
-		mainStore.setMessage(ennobleError(error));
-	} finally {
-		mainStore.setBusy(false);
-	}
-};
-const settingsOptionsReset = async (): Promise<void> => {
-	mainStore.setBusy(true);
-	try {
 		await adminStore.setSettingsOptions();
 	} catch (error) {
 		mainStore.setMessage(ennobleError(error));
@@ -345,7 +299,7 @@ onMounted(async () => {
 		gap: 8px;
 		justify-content: space-between;
 	}
-	&__voc, &__enums, &__options {
+	&__voc, &__enums {
 		display: flex;
 		flex-direction: column;
 		gap: 20px;

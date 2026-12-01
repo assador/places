@@ -3,7 +3,6 @@ import {
 	StoreAdminStateRefs,
 	StoreMainStateRefs,
 	GettersEntity,
-	GettersSettings,
 	GettersTree
 } from '@/stores/types';
 import {
@@ -18,44 +17,46 @@ import {
 	PointInfo,
 	PointContext,
 	PointInfoContext,
-	TreeItemType,
 } from '@/types';
+import {
+	Setting,
+	SettingsEnum,
+	SettingsOption,
+	SettingsVocRec
+} from '@/types/settings';
 
 import { constants } from '@/shared/constants';
 import { distanceOnSphere } from '@/shared/common';
-import { SettingsEnum, SettingsOption, SettingsVocRec } from '@/types/settings';
 
 export function useGettersOther(
 	state: StoreMainStateRefs,
 	gettersEntity: GettersEntity,
-	gettersSettings: GettersSettings,
 	gettersTree: GettersTree,
 ) {
 
 	function getDict(type: 'folder', context: FolderContext): Record<string, Folder>;
 	function getDict(type: 'place', context: FolderContext): Record<string, Place>;
 	function getDict(type: 'route', context: FolderContext): Record<string, Route>;
-	function getDict(type: 'settingsvocrec', context: FolderContext): Record<string, SettingsVocRec>;
 
 	function getDict(
-		type: TreeItemType,
+		type: 'folder' | 'place' | 'route',
 		context: FolderContext,
-	): Record<string, Folder | Place | Route | SettingsVocRec> | undefined;
+	): Record<string, Folder | Place | Route> | undefined;
 
 	function getDict(
-		type: TreeItemType,
+		type: 'folder' | 'place' | 'route',
 		context: FolderContext,
 	): Record<string,
 		| Folder
 		| Place
 		| Route
+		| Setting
 		| SettingsVocRec
 	> | undefined {
 		switch (type) {
 			case 'folder': return gettersTree.getFolders(context);
 			case 'place': return state.places.value;
 			case 'route': return state.routes.value;
-			case 'settingsvocrec': return gettersSettings.getSettingsUsersVoc.value;
 			default: return undefined;
 		}
 	};
@@ -237,11 +238,11 @@ export function useGettersOtherAdmin(
 	function getDict(type: 'settingsvocrec'): Record<string, SettingsVocRec>;
 
 	function getDict(
-		type: TreeItemType,
+		type: 'folder' | 'settingsenum' | 'settingsoption' | 'settingsvocrec',
 	): Record<string, Folder | SettingsEnum | SettingsOption | SettingsVocRec> | undefined;
 
 	function getDict(
-		type: TreeItemType | 'settingsenum' | 'settingsoption',
+		type: 'folder' | 'settingsenum' | 'settingsoption' | 'settingsvocrec',
 	): Record<string,
 		| Folder
 		| SettingsEnum

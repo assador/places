@@ -13,6 +13,7 @@ import {
 	isSettingsEnum,
 	isSettingsOption,
 	isSettingsVocRec,
+	isValidSettingValue,
 } from '@/guards';
 import {
 	routineGetSettingsEnums,
@@ -504,10 +505,8 @@ export function useActionsSettingsAdmin(
 			if (!Object.hasOwn(objects, id)) continue;
 			const obj = objects[id];
 			if (obj.id === null) continue;
-			const dict = obj.type === 'folder'
-				? store.settings.value.groups
-				: store.settings.value.usersvoc
-			;
+			const dict = store.getDict(obj.type);
+			if (!dict) continue;
 			if (obj.added) delete dict[obj.id];
 			else obj.deleted = true;
 		}
@@ -542,7 +541,13 @@ export function useActionsSettingsAdmin(
 		{ entity: SettingsOption; change: Partial<SettingsOption>; }
 	): void => {
 		const normalizedChange = { ...change };
-		if (change.val !== undefined && typeof change.val !== typeof entity.val) {
+		const enumid = change.enumid !== undefined ? change.enumid : entity.enumid;
+		const valtype = enumid !== null ? store.settings.value.enums[enumid].valtype : undefined;
+		if (
+			change.val !== undefined &&
+			valtype !== undefined &&
+			(valtype < 2 || !isValidSettingValue(change.val, valtype))
+		) {
 			normalizedChange.val = entity.val;
 		}
 		Object.assign(entity, normalizedChange);
@@ -755,7 +760,7 @@ export function useActionsSettingsAdmin(
 		if (!entity) {
 			return upsertSettingsEnum({ ...params, props: { ...params.props } });
 		}
-		const srts = getSrts(entity.id, 'settingsenum', store.getDict('settingsenum'));
+		const srts = getSrts(entity.id, 'settingsenum', store.settings.value.enums);
 		const callParams: BaseUpsertParams<SettingsEnum> = {
 			...params,
 			props: {
@@ -777,8 +782,12 @@ export function useActionsSettingsAdmin(
 		} = params;
 
 		let rec: SettingsOption | null = null;
-		const enumId = props?.enumid || object?.enumid || null;
-
+		const enumId = props?.enumid ?? object?.enumid ?? null;
+		const value =
+			props?.val !== undefined ? props.val :
+			enumId === null ? '' :
+			store.settings.value.enums[enumId].valtype === 2 ? 0 : ''
+		;
 		let srt = 10;
 		if (typeof props?.srt === 'number') {
 			srt = props.srt;
@@ -802,6 +811,7 @@ export function useActionsSettingsAdmin(
 				rec = createSettingsOption({
 					...props,
 					enumid: enumId,
+					val: value,
 					srt: srt,
 					added: true,
 				});
@@ -831,7 +841,7 @@ export function useActionsSettingsAdmin(
 		if (!entity) {
 			return upsertSettingsOption({ ...params, props: { ...params.props } });
 		}
-		const dict = store.getDict('settingsoption');
+		const dict = store.settings.value.options;
 		const opts: Record<string, SettingsOption> = {};
 		for (const id in dict) {
 			if (!Object.hasOwn(dict, id)) continue;
@@ -860,7 +870,7 @@ export function useActionsSettingsAdmin(
 		} = params;
 
 		let rec: SettingsVocRec | null = null;
-		const folderId = props?.folderid || object?.folderid || null;
+		const folderId = props?.folderid ?? object?.folderid ?? null;
 
 		let srt = 10;
 		if (typeof props?.srt === 'number') {
@@ -914,7 +924,7 @@ export function useActionsSettingsAdmin(
 		if (!entity) {
 			return upsertSettingsVocRec({ ...params, props: { ...params.props } });
 		}
-		const srts = getSrts(entity.id, 'settingsvocrec', store.getDict('settingsvocrec'));
+		const srts = getSrts(entity.id, 'settingsvocrec', store.settings.value.usersvoc);
 		const callParams: BaseUpsertParams<SettingsVocRec> = {
 			...params,
 			props: {

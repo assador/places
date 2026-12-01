@@ -225,7 +225,7 @@ export type EntityPartial =
 	| Partial<Image>
 ;
 
-export const TREE_ITEM_TYPES = ['folder', 'place', 'route', 'setting', 'settingsvocrec'] as const;
+export const TREE_ITEM_TYPES = ['folder', 'place', 'route', 'settingsvocrec'] as const;
 export type TreeItemType = typeof TREE_ITEM_TYPES[number];
 
 export type Context =

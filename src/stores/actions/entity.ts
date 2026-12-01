@@ -352,7 +352,7 @@ export function useActionsEntity(
 		if (!store.user.value || !store.serverConfig.value) return null;
 		let place: Place | null = null;
 		let point: Point | null;
-		const folderId = props?.folderid || object?.folderid || null;
+		const folderId = props?.folderid ?? object?.folderid ?? null;
 
 		if (mode === 'new' || mode === 'clone') {
 			// Check places limit
@@ -497,7 +497,7 @@ export function useActionsEntity(
 
 		if (!store.user.value || !store.serverConfig.value) return null;
 		let route: Route | null = null;
-		const folderId = props?.folderid || object?.folderid || null;
+		const folderId = props?.folderid ?? object?.folderid ?? null;
 
 		let srt = 10;
 		if (typeof props?.srt === 'number') {

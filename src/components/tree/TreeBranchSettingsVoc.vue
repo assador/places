@@ -406,8 +406,14 @@ const dnd = computed(() => {
 		overrides: {
 			changeFolder: adminStore.changeFolder,
 			changeSettingsVocRec: adminStore.changeSettingsVocRec,
-			getDict: adminStore.getDict,
 			treeParams: adminStore.treeParams,
+			getDict: (type) => {
+				switch (type) {
+					case 'folder': return adminStore.getDict('folder');
+					case 'settingsvocrec': return adminStore.getDict('settingsvocrec');
+					default: return undefined;
+				}
+			},
 		}
 	});
 });

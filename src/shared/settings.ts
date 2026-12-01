@@ -75,10 +75,6 @@ export const useSettingsOptionFields = () => {
 			caption: getCaption('id'),
 			parser: (value) => value,
 		},
-		enumid: {
-			caption: getCaption('enum'),
-			parser: (value) => value,
-		},
 		val: {
 			caption: getCaption('value'),
 		},

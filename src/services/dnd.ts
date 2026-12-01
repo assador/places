@@ -11,9 +11,8 @@ import {
 	Measure,
 	Place,
 	Route,
-	TreeItemType,
 } from '@/types';
-import { SettingsEnum, SettingsOption, SettingsVocRec } from '@/types/settings';
+import { SettingsVocRec } from '@/types/settings';
 import { isTreeItemType } from '@/guards';
 import { getSrts } from '@/shared/common';
 import { isAncestorOf } from '@/shared/checkers';
@@ -26,36 +25,27 @@ import { useAdminStore } from '@/stores/admin';
 type MainStore = ReturnType<typeof useMainStore>;
 type AdminStore = ReturnType<typeof useAdminStore>;
 
-type DnDGetDict = (
-	type: TreeItemType,
-	context: FolderContext,
-) => Record<string,
-	| Folder
-	| Place
-	| Route
-	| SettingsVocRec
-	| SettingsEnum
-	| SettingsOption
-> | undefined;
+type DnDItemType = 'folder' | 'place' | 'route' | 'settingsvocrec';
+type DnDItem = Folder | Place | Route | SettingsVocRec;
 
-type DnDStoreOverrides = Partial<Omit<
-	Pick<
-		MainStore,
-		| 'treeParams'
-		| 'changeFolder'
-		| 'changePlace'
-		| 'changeRoute'
-		| 'measure'
-		| 'places'
-		| 'routes'
-		| 'backupState'
-		| 'saved'
-	>,
-	'getDict'
+type DnDGetDict = (
+	type: DnDItemType,
+	context: FolderContext,
+) => Record<string, DnDItem> | undefined;
+
+type DnDStoreOverrides = Partial<Pick<
+	MainStore,
+	| 'treeParams'
+	| 'changeFolder'
+	| 'changePlace'
+	| 'changeRoute'
+	| 'measure'
+	| 'places'
+	| 'routes'
+	| 'backupState'
+	| 'saved'
 >> & {
 	getDict?: DnDGetDict;
-	changeSettingsEnum?: AdminStore['changeSettingsEnum'];
-	changeSettingsOption?: AdminStore['changeSettingsOption'];
 	changeSettingsVocRec?: AdminStore['changeSettingsVocRec'];
 };
 
@@ -72,11 +62,8 @@ type DnDStore = Pick<
 	| 'saved'
 > & {
 	getDict: DnDGetDict;
-	changeSettingsEnum?: AdminStore['changeSettingsEnum'];
-	changeSettingsOption?: AdminStore['changeSettingsOption'];
 	changeSettingsVocRec?: AdminStore['changeSettingsVocRec'];
 };
-
 const getStore = (
 	mainStore: MainStore,
 	overrides?: DnDStoreOverrides,
@@ -85,15 +72,22 @@ const getStore = (
 	changeFolder: overrides?.changeFolder ?? mainStore.changeFolder,
 	changePlace: overrides?.changePlace ?? mainStore.changePlace,
 	changeRoute: overrides?.changeRoute ?? mainStore.changeRoute,
-	changeSettingsEnum: overrides?.changeSettingsEnum,
-	changeSettingsOption: overrides?.changeSettingsOption,
 	changeSettingsVocRec: overrides?.changeSettingsVocRec,
-	getDict: overrides?.getDict ?? ((type, context) => mainStore.getDict(type, context)),
 	measure: overrides?.measure ?? mainStore.measure,
 	places: overrides?.places ?? mainStore.places,
 	routes: overrides?.routes ?? mainStore.routes,
 	saved: overrides?.saved ?? mainStore.saved,
 	treeParams: overrides?.treeParams ?? mainStore.treeParams,
+	getDict: overrides?.getDict ?? ((type, context) => {
+		switch (type) {
+			case 'folder':
+			case 'place':
+			case 'route':
+				return mainStore.getDict(type, context);
+			default:
+				return undefined;
+		}
+	}),
 });
 /*
 I don’t even know anymore who’s sending what, where, or how.
@@ -425,7 +419,6 @@ const handleDrop = (
 			break;
 		case 'place':
 		case 'route':
-		case 'setting':
 		case 'settingsenum':
 		case 'settingsoption':
 		case 'settingsvocrec':
