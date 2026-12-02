@@ -9,11 +9,7 @@
 			">
 				{{ mainStore.t.m.errors.other.incorrectFields }}
 			</div>
-			<div v-if="
-				Object.keys(adminStore.getAllModifiedSettingsEnums).length > 0 ||
-				Object.keys(adminStore.getAllModifiedSettingsOptions).length > 0 ||
-				Object.keys(adminStore.getAllModifiedUsersSettingsVoc).length > 0
-			">
+			<div v-if="Object.keys(adminStore.getAllModifiedSettings).length > 0">
 				{{ mainStore.t.i.text.notSaved }}
 			</div>
 		</div>
@@ -39,9 +35,13 @@
 		<div class="admin-settings__buttons">
 			<button
 				type="button"
-				:class="{ important: Object.keys(adminStore.getAllModifiedSettingsEnums).length > 0 }"
-				:disabled="!adminStore.isValidSettingsEnums || !adminStore.isValidSettingsOptions"
-				@click="settingsEnumsOptionsSubmit"
+				:class="{ important: Object.keys(adminStore.getAllModifiedSettings).length > 0 }"
+				:disabled="
+					!adminStore.isValidSettingsEnums ||
+					!adminStore.isValidSettingsOptions ||
+					!adminStore.isValidSettingsVoc
+				"
+				@click="settingsSubmit"
 			>
 				{{ mainStore.t.i.buttons.save }}
 			</button>
@@ -126,9 +126,13 @@
 		<div class="admin-settings__buttons">
 			<button
 				type="button"
-				:class="{ important: Object.keys(adminStore.getAllModifiedUsersSettingsVoc).length > 0 }"
-				:disabled="!adminStore.isValidSettingsVoc"
-				@click="settingsUsersVocSubmit"
+				:class="{ important: Object.keys(adminStore.getAllModifiedSettings).length > 0 }"
+				:disabled="
+					!adminStore.isValidSettingsEnums ||
+					!adminStore.isValidSettingsOptions ||
+					!adminStore.isValidSettingsVoc
+				"
+				@click="settingsSubmit"
 			>
 				{{ mainStore.t.i.buttons.save }}
 			</button>
@@ -230,11 +234,8 @@ const checkAll = (val: boolean): void => {
 	}
 };
 
-const settingsEnumsOptionsSubmit = (): void => {
-	saveSettingsAdmin({
-		...adminStore.getAllModifiedSettingsEnums,
-		...adminStore.getAllModifiedSettingsOptions,
-	});
+const settingsSubmit = (): void => {
+	saveSettingsAdmin();
 };
 const settingsEnumsOptionsReset = async (): Promise<void> => {
 	mainStore.setBusy(true);
@@ -246,9 +247,6 @@ const settingsEnumsOptionsReset = async (): Promise<void> => {
 	} finally {
 		mainStore.setBusy(false);
 	}
-};
-const settingsUsersVocSubmit = (): void => {
-	saveSettingsAdmin(adminStore.getAllModifiedUsersSettingsVoc);
 };
 const settingsVocReset = async (): Promise<void> => {
 	mainStore.setBusy(true);
@@ -262,6 +260,7 @@ const settingsVocReset = async (): Promise<void> => {
 		mainStore.setBusy(false);
 	}
 };
+
 onMounted(async () => {
 	mainStore.setBusy(true);
 	try {

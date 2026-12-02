@@ -138,99 +138,107 @@ export function useGettersSettingsAdmin(
 
 	const getSettingsToBack = (settings: SettingCollection): SettingCollectionToBack => {
 		const mainStore = useMainStore();
+		const groups = settings.groups?.map((group) => {
+			if (
+				!isOptionalNullNumericString(group.id) ||
+				!isOptionalNullNumericString(group.parent)
+			) {
+				const error = new Error(
+					mainStore.t.m.errors.other.incorrectValue + ' DBSettingsGroup.'
+				);
+				error.name = VALIDATION_ERROR;
+				throw error;
+			}
+			const name = group.name?.trim();
+			const description = group.description?.trim();
+			return {
+				id: Number(group.id),
+				parent: group.parent === null ? null : Number(group.parent),
+				srt: Number(group.srt),
+				...(name && { name }),
+				...(description && { description }),
+				added: group.added,
+				deleted: group.deleted,
+				updated: group.updated,
+			};
+		});
+		const enums = settings.enums?.map((enm) => {
+			if (!isValidSettingsEnum(enm)) {
+				const error = new Error(
+					mainStore.t.m.errors.other.incorrectFields + ' SettingsEnum.'
+				);
+				error.name = VALIDATION_ERROR;
+				throw error;
+			}
+			const name = enm.name?.trim();
+			const description = enm.description?.trim();
+			return {
+				id: Number(enm.id),
+				type: enm.valtype,
+				srt: enm.srt,
+				...(name && { name }),
+				...(description && { description }),
+				added: enm.added,
+				deleted: enm.deleted,
+				updated: enm.updated,
+			};
+		});
+		const options = settings.options?.flatMap((option) => {
+			if (option.enumid === null) return [];
+			if (!isValidSettingsOption(option)) {
+				const error = new Error(
+					mainStore.t.m.errors.other.incorrectFields + ' SettingsOption.'
+				);
+				error.name = VALIDATION_ERROR;
+				throw error;
+			}
+			const enm = state.settings.value.enums[option.enumid];
+			if (!isValidSettingsEnum(enm)) return [];
+			const extra = option.extra != null ? option.extra : undefined;
+			return [{
+				id: Number(option.id),
+				enumid: Number(option.enumid),
+				value: option.val,
+				type: enm.valtype,
+				srt: option.srt,
+				enabled: option.enabled ?? false,
+				...(extra && { extra }),
+				added: option.added,
+				deleted: option.deleted,
+				updated: option.updated,
+			}];
+		});
+		const usersvoc = settings.usersvoc?.map((setting) => {
+			if (!isValidSettingsVocRec(setting)) {
+				const error = new Error(
+					mainStore.t.m.errors.other.incorrectFields + ' SettingsVocRec.'
+				);
+				error.name = VALIDATION_ERROR;
+				throw error;
+			}
+			const name = setting.name?.trim();
+			const description = setting.description?.trim();
+			const enumid = setting.enumid != null ? Number(setting.enumid) : undefined;
+			return {
+				id: Number(setting.id),
+				groupid: setting.folderid === null ? null : Number(setting.folderid),
+				type: setting.valtype,
+				baseval: setting.baseval,
+				srt: setting.srt,
+				public: setting.public ?? false,
+				...(name && { name }),
+				...(description && { description }),
+				...(enumid !== undefined && { enumid }),
+				added: setting.added,
+				deleted: setting.deleted,
+				updated: setting.updated,
+			};
+		});
 		return {
-			groups: settings.groups?.map((group) => {
-				if (
-					!isOptionalNullNumericString(group.id) ||
-					!isOptionalNullNumericString(group.parent)
-				) {
-					const error = new Error(
-						mainStore.t.m.errors.other.incorrectValue + ' DBSettingsGroup.'
-					);
-					error.name = VALIDATION_ERROR;
-					throw error;
-				}
-				const name = group.name?.trim();
-				const description = group.description?.trim();
-				return {
-					id: Number(group.id),
-					parent: group.parent === null ? null : Number(group.parent),
-					srt: Number(group.srt),
-					...(name && { name }),
-					...(description && { description }),
-					added: group.added,
-					deleted: group.deleted,
-					updated: group.updated,
-				};
-			}),
-			enums: settings.enums?.map((enm) => {
-				if (!isValidSettingsEnum(enm)) {
-					const error = new Error(
-						mainStore.t.m.errors.other.incorrectFields + ' SettingsEnum.'
-					);
-					error.name = VALIDATION_ERROR;
-					throw error;
-				}
-				const name = enm.name?.trim();
-				const description = enm.description?.trim();
-				return {
-					id: Number(enm.id),
-					type: enm.valtype,
-					srt: enm.srt,
-					...(name && { name }),
-					...(description && { description }),
-					added: enm.added,
-					deleted: enm.deleted,
-					updated: enm.updated,
-				};
-			}),
-			options: settings.options?.map((option) => {
-				if (!isValidSettingsOption(option)) {
-					const error = new Error(
-						mainStore.t.m.errors.other.incorrectFields + ' SettingsOption.'
-					);
-					error.name = VALIDATION_ERROR;
-					throw error;
-				}
-				const extra = option.extra != null ? option.extra : undefined;
-				return {
-					id: Number(option.id),
-					enumid: Number(option.enumid),
-					value: option.val,
-					srt: option.srt,
-					enabled: option.enabled ?? false,
-					...(extra && { extra }),
-					added: option.added,
-					deleted: option.deleted,
-					updated: option.updated,
-				};
-			}),
-			usersvoc: settings.usersvoc?.map((setting) => {
-				if (!isValidSettingsVocRec(setting)) {
-					const error = new Error(
-						mainStore.t.m.errors.other.incorrectFields + ' SettingsVocRec.'
-					);
-					error.name = VALIDATION_ERROR;
-					throw error;
-				}
-				const name = setting.name?.trim();
-				const description = setting.description?.trim();
-				const enumid = setting.enumid != null ? Number(setting.enumid) : undefined;
-				return {
-					id: Number(setting.id),
-					groupid: setting.folderid === null ? null : Number(setting.folderid),
-					type: setting.valtype,
-					baseval: setting.baseval,
-					srt: setting.srt,
-					public: setting.public ?? false,
-					...(name && { name }),
-					...(description && { description }),
-					...(enumid && { enumid }),
-					added: setting.added,
-					deleted: setting.deleted,
-					updated: setting.updated,
-				};
-			}),
+			...(groups && { groups }),
+			...(enums && { enums }),
+			...(options && { options }),
+			...(usersvoc && { usersvoc }),
 		};
 	};
 	const getOptionsForEnumId = (id: unknown): SettingsOption[] | undefined => {

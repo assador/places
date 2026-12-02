@@ -1,5 +1,5 @@
 export const constants = {
-	version: 'v6.7.24:1',
+	version: 'v6.8.0:1',
 	keybindings: {
 		Digit1 : 'normal mode',
 		Digit2 : 'routes mode',

@@ -76,7 +76,7 @@
 						class="table-item__baseval"
 					>
 						<select
-							v-if="object.enumid !== undefined"
+							v-if="object.enumid != null"
 							class="fieldwidth_100"
 							:class="{ focused: key === adminStore.settingsSortBy }"
 							:value="object.baseval"
@@ -137,7 +137,7 @@
 						class="table-item__enumid"
 					>
 						<select
-							v-if="Object.keys(adminStore.settings.enums).length"
+							v-if="object.valtype > 1 && Object.keys(adminStore.settings.enums).length"
 							class="fieldwidth_100"
 							:class="{ focused: key === adminStore.settingsSortBy }"
 							:value="object.enumid"

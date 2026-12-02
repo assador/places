@@ -24,10 +24,94 @@ apiRun($ctx, function () use ($ctx, $config) {
 
 	$ctx->db->beginTransaction();
 
-// SEC Transaction Groups
+// SEC Prepare Options
+
+	$deleteOptionStmt = null;
+	$upsertOptionStmt = null;
+
+	if (!empty($list["options"])) {
+		$deleteOptionStmt = $ctx->db->prepare("
+			DELETE FROM `settings_options`
+			WHERE `id` = :id
+		");
+		$upsertOptionStmt = $ctx->db->prepare("
+			INSERT INTO `settings_options` (
+				`id`, `enumid`, `value`, `srt`, `enabled`, `extra`
+			) VALUES (
+				:id, :enumid, :value, :srt, :enabled, :extra
+			)
+			ON DUPLICATE KEY UPDATE
+				`enumid`  = VALUES(`enumid`),
+				`value`   = VALUES(`value`),
+				`srt`     = VALUES(`srt`),
+				`enabled` = VALUES(`enabled`),
+				`extra`   = VALUES(`extra`)
+		");
+	}
+
+// SEC Prepare Enums
+	
+	$deleteEnumStmt = null;
+	$upsertEnumStmt = null;
+
+	if (!empty($list["enums"])) {
+		$deleteEnumStmt = $ctx->db->prepare("
+			DELETE FROM `settings_enums`
+			WHERE `id` = :id
+		");
+		$upsertEnumStmt = $ctx->db->prepare("
+			INSERT INTO `settings_enums` (
+				`id`, `type`, `name`, `description`, `srt`
+			) VALUES (
+				:id, :type, :name, :description, :srt
+			)
+			ON DUPLICATE KEY UPDATE
+				`type`        = VALUES(`type`),
+				`name`        = VALUES(`name`),
+				`description` = VALUES(`description`),
+				`srt`         = VALUES(`srt`)
+		");
+	}
+
+// SEC Prepare UsersVoc
+	
+	$deleteUsersVocStmt = null;
+	$upsertUsersVocStmt = null;
+
+	if (!empty($list["usersvoc"])) {
+		$deleteUsersVocStmt = $ctx->db->prepare("
+			DELETE FROM `settings_users_voc`
+			WHERE `id` = :id
+		");
+		$upsertUsersVocStmt = $ctx->db->prepare("
+			INSERT INTO `settings_users_voc` (
+				`id`, `groupid`, `type`, `baseval`, `enumid`, `name`, `description`, `public`, `srt`
+			) VALUES (
+				:id, :groupid, :type, :baseval, :enumid, :name, :description, :public, :srt
+			)
+			ON DUPLICATE KEY UPDATE
+				`groupid`     = VALUES(`groupid`),
+				`type`        = VALUES(`type`),
+				`baseval`     = VALUES(`baseval`),
+				`enumid`      = VALUES(`enumid`),
+				`name`        = VALUES(`name`),
+				`description` = VALUES(`description`),
+				`public`      = VALUES(`public`),
+				`srt`         = VALUES(`srt`)
+		");
+	}
+
+// SEC Prepare Groups
+	
+	$deleteGroupStmt = null;
+	$upsertGroupStmt = null;
 
 	if (!empty($list["groups"])) {
-		$insertSql = "
+		$deleteGroupStmt = $ctx->db->prepare("
+			DELETE FROM `settings_groups`
+			WHERE `id` = :id
+		");
+		$upsertGroupStmt = $ctx->db->prepare("
 			INSERT INTO `settings_groups` (
 				`id`, `parent`, `name`, `description`, `srt`
 			) VALUES (
@@ -38,24 +122,65 @@ apiRun($ctx, function () use ($ctx, $config) {
 				`name`        = VALUES(`name`),
 				`description` = VALUES(`description`),
 				`srt`         = VALUES(`srt`)
-		";
-		$insertStmt = $ctx->db->prepare($insertSql);
+		");
+	}
 
-		$deleteSql = "
-			DELETE FROM `settings_groups`
-			WHERE `id` = :id
-		";
-		$deleteStmt = $ctx->db->prepare($deleteSql);
+// SEC Transaction DELETE Options
 
+	if ($deleteOptionStmt) {
+		foreach ($list["options"] as $row) {
+			if (!empty($row["deleted"])) {
+				$deleteOptionStmt->execute([
+					":id" => (int) $row["id"],
+				]);
+			}
+		}
+	}
+
+// SEC Transaction DELETE UsersVoc
+
+	if ($deleteUsersVocStmt) {
+		foreach ($list["usersvoc"] as $row) {
+			if (!empty($row["deleted"])) {
+				$deleteUsersVocStmt->execute([
+					":id" => (int) $row["id"],
+				]);
+			}
+		}
+	}
+
+// SEC Transaction DELETE Enums
+
+	if ($deleteEnumStmt) {
+		foreach ($list["enums"] as $row) {
+			if (!empty($row["deleted"])) {
+				$deleteEnumStmt->execute([
+					":id" => (int) $row["id"],
+				]);
+			}
+		}
+	}
+
+// SEC Transaction DELETE Groups
+
+	if ($deleteGroupStmt) {
 		foreach ($list["groups"] as $row) {
 			if (!empty($row["deleted"])) {
-				$deleteStmt->execute([
-					":id"     => (int) $row["id"],
+				$deleteGroupStmt->execute([
+					":id" => (int) $row["id"],
 				]);
-			} elseif (!empty($row["added"]) || !empty($row["updated"])) {
-				$insertStmt->execute([
+			}
+		}
+	}
+
+// SEC Transaction ADD/UPDATE Enums
+
+	if ($upsertEnumStmt) {
+		foreach ($list["enums"] as $row) {
+			if (!empty($row["added"]) || !empty($row["updated"])) {
+				$upsertEnumStmt->execute([
 					":id"          => (int) $row["id"],
-					":parent"      => $row["parent"] !== null ? (int) $row["parent"] : null,
+					":type"        => (int) $row["type"],
 					":name"        => $row["name"] ?? null,
 					":description" => $row["description"] ?? null,
 					":srt"         => (float) ($row["srt"] ?? 10),
@@ -64,80 +189,58 @@ apiRun($ctx, function () use ($ctx, $config) {
 		}
 	}
 
-// SEC Transaction Voc recs
+// SEC Transaction ADD/UPDATE Options
 
-	if (!empty($list["voc"])) {
-		$deleteSql = "
-			DELETE FROM `settings_users_voc`
-			WHERE `id` = :id
-		";
-		$deleteStmt = $ctx->db->prepare($deleteSql);
-
-		$insertSql = "
-			INSERT INTO `settings_users_voc` (
-				`id`, `groupid`, `type`, `baseval`, `name`, `description`, `public`, `srt`
-			) VALUES (
-				:id, :groupid, :type, :baseval, :name, :description, :public, :srt
-			)
-			ON DUPLICATE KEY UPDATE
-				`groupid`     = VALUES(`groupid`),
-				`type`        = VALUES(`type`),
-				`baseval`     = VALUES(`baseval`),
-				`name`        = VALUES(`name`),
-				`description` = VALUES(`description`),
-				`public`      = VALUES(`public`),
-				`srt`         = VALUES(`srt`)
-		";
-		$insertStmt = $ctx->db->prepare($insertSql);
-
-		$deleteEnumSql = "
-			DELETE FROM `settings_options`
-			WHERE `enumid` = :enumid
-		";
-		$deleteEnumStmt = $ctx->db->prepare($deleteEnumSql);
-
-		$insertEnumSql = "
-			INSERT INTO `settings_options` (
-				`enumid`, `value`, `srt`, `enabled`, `extra`
-			) VALUES (
-				:enumid, :value, :srt, :enabled, :extra
-			)
-		";
-		$insertEnumStmt = $ctx->db->prepare($insertEnumSql);
-
-		foreach ($list["voc"] as $row) {
-			if (!empty($row["deleted"])) {
-				$deleteStmt->execute([
-					":id" => (int) $row["id"],
+	if ($upsertOptionStmt) {
+		foreach ($list["options"] as $row) {
+			if (!empty($row["added"]) || !empty($row["updated"])) {
+				$upsertOptionStmt->execute([
+					":id"      => (int) $row["id"],
+					":enumid"  => (int) $row["enumid"],
+					":value"   => prepareSettingValue($row["value"], (int) $row["type"]),
+					":srt"     => (float) ($row["srt"] ?? 10),
+					":enabled" => !empty($row["enabled"]) ? 1 : 0,
+					":extra"   => isset($row["extra"])
+						? mb_strcut((string) $row["extra"], 0, 255, "8bit")
+						: null
+					,
 				]);
-			} elseif (!empty($row["added"]) || !empty($row["updated"])) {
-				$insertStmt->execute([
+			}
+		}
+	}
+
+// SEC Transaction ADD/UPDATE UsersVoc
+
+	if ($upsertUsersVocStmt) {
+		foreach ($list["usersvoc"] as $row) {
+			if (!empty($row["added"]) || !empty($row["updated"])) {
+				$upsertUsersVocStmt->execute([
 					":id"          => (int) $row["id"],
 					":groupid"     => $row["groupid"] !== null ? (int) $row["groupid"] : null,
 					":type"        => (int) $row["type"],
 					":baseval"     => prepareSettingValue($row["baseval"], (int) $row["type"]),
+					":enumid"      => $row["enumid"] ?? null,
 					":name"        => $row["name"] ?? null,
 					":description" => $row["description"] ?? null,
 					":public"      => !empty($row["public"]) ? 1 : 0,
 					":srt"         => (float) ($row["srt"] ?? 10),
 				]);
-				$deleteEnumStmt->execute([
-					":enumid" => (int) $row["id"],
+			}
+		}
+	}
+
+// SEC Transaction ADD/UPDATE Groups
+
+	if ($upsertGroupStmt) {
+		foreach ($list["groups"] as $row) {
+			if (!empty($row["added"]) || !empty($row["updated"])) {
+				$upsertGroupStmt->execute([
+					":id"          => (int) $row["id"],
+					":parent"      => $row["parent"] !== null ? (int) $row["parent"] : null,
+					":name"        => $row["name"] ?? null,
+					":description" => $row["description"] ?? null,
+					":srt"         => (float) ($row["srt"] ?? 10),
 				]);
-				if ((int) $row["type"] !== 0 && !empty($row["enum"]) && is_array($row["enum"])) {
-					foreach ($row["enum"] as $enum) {
-						$insertEnumStmt->execute([
-							":enumid"      => (int) $row["id"],
-							":value"       => prepareSettingValue($enum["val"], (int) $row["type"]),
-							":srt"         => (float) ($enum["srt"] ?? 10),
-							":enabled"     => !empty($enum["enabled"]) ? 1 : 0,
-							":extra"       => isset($enum["extra"])
-								? mb_strcut((string) $enum["extra"], 0, 255, "8bit")
-								: null
-							,
-						]);
-					}
-				}
 			}
 		}
 	}

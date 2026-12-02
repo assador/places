@@ -372,7 +372,7 @@ export function useActionsEntity(
 			srt = props.srt;
 		} else {
 			const max = findInDictByMinMaxKey(where, 'srt', p => p.folderid === folderId).max?.val;
-			if (typeof max !== 'number') srt = 10; else srt += 10;
+			if (typeof max === 'number') srt = max + 10;
 		}
 
 		switch (mode) {
@@ -504,7 +504,7 @@ export function useActionsEntity(
 			srt = props.srt;
 		} else {
 			const max = findInDictByMinMaxKey(where, 'srt', r => r.folderid === folderId).max?.val;
-			if (typeof max !== 'number') srt = 10; else srt += 10;
+			if (typeof max === 'number') srt = max + 10;
 		}
 
 		if (mode === 'new' || mode === 'clone') {
@@ -594,7 +594,7 @@ export function useActionsEntity(
 			srt = props.srt;
 		} else {
 			const max = findInDictByMinMaxKey(where, 'srt', f => f.parent === parentId).max?.val;
-			if (typeof max !== 'number') srt = 10; else srt += 10;
+			if (typeof max === 'number') srt = max + 10;
 		}
 
 		if (mode === 'new') {
@@ -761,7 +761,7 @@ export function useActionsEntity(
 	};
 	const prepareFolderDelete = (
 		folderId: string,
-		mode: string,
+		mode: 'delete' | 'toroot',
 	): Record<string, Place | Route | Folder> => {
 		const toDelete: Record<string, Place | Route | Folder> = {};
 		const rootFolder = store.folders.value[folderId];
@@ -813,7 +813,7 @@ export function useActionsEntity(
 
 		if (mode === 'delete') {
 			collectRecursive(folderId);
-		} else {
+		} else if (mode === 'toroot') {
 			if (rootFolder.parent !== null) toDelete[folderId] = rootFolder;
 			for (const id in store.places.value) {
 				if (!Object.hasOwn(store.places.value, id)) continue;

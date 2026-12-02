@@ -26,7 +26,7 @@
 								v-model="keepContent"
 								name="content"
 								type="radio"
-								value="keep"
+								value="toroot"
 							/>
 							<span>{{ mainStore.t.i.inputs.leaveContentInRoot }}</span>
 						</label>
@@ -75,7 +75,7 @@ const mainStore = useMainStore();
 const router = useRouter();
 const route = useRoute();
 
-const keepContent = ref('keep');
+const keepContent = ref<'delete' | 'toroot'>('toroot');
 const show = ref(false);
 const folder = ref(mainStore.folders[props.id]);
 

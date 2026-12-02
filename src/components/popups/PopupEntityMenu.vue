@@ -16,9 +16,11 @@
 			</h2>
 			<button
 				v-if="
-					object.type === 'folder' ||
-					object.type === 'place' ||
-					object.type === 'route'
+					context !== 'settings' && context !== 'settingsvoc' && (
+						object.type === 'folder' ||
+						object.type === 'place' ||
+						object.type === 'route'
+					)
 				"
 				type="button"
 				class="link menu-link message border_1"
@@ -114,15 +116,18 @@
 					}
 					if (context === 'places') focusCurrent(currentPlaceNameInputRef);
 					else if (context === 'routes') focusCurrent(currentRouteNameInputRef);
+					show = false;
 				}"
 			>
 				<span class="icon icon-plus-circled" />
 				{{ mainStore.t.i.hints[
-					object.type === 'place' ? 'addPlace' :
-					object.type === 'route' ? 'addRoute' :
-					object.type === 'settingsenum' ? 'addEnum' :
-					object.type === 'settingsoption' ? 'addOption' :
-					'addSetting'
+					context === 'places' ? 'addPlace' :
+					context === 'routes' ? 'addRoute' :
+					context === 'settings' || context === 'settingsvoc' ? (
+						object.type === 'settingsenum' ? 'addEnum' :
+						object.type === 'settingsoption' ? 'addOption' :
+						'addSetting'
+					) : 'addSetting'
 				] }}
 			</button>
 			<button
@@ -134,6 +139,7 @@
 				@click.stop="() => {
 					if (!object) return;
 					adminStore.upsertSettingsOption({ props: { enumid: object.id } });
+					show = false;
 				}"
 			>
 				<span class="icon icon-plus-circled" />
@@ -182,6 +188,7 @@
 					}
 					if (context === 'places') focusCurrent(currentPlaceNameInputRef);
 					else focusCurrent(currentRouteNameInputRef);
+					show = false;
 				}"
 			>
 				<span class="icon icon-plus-net" />
@@ -242,7 +249,6 @@
 						}
 					} else if (
 						typeof object.id === 'string' && (
-							object.type === 'folder' ||
 							object.type === 'settingsenum' ||
 							object.type === 'settingsoption' ||
 							object.type === 'settingsvocrec'
@@ -253,6 +259,13 @@
 						} else {
 							adminStore.restoreInSettings({ [object.id]: object });
 						}
+					} else if (
+						typeof object.id === 'string' &&
+						object.type === 'folder'
+					) {
+						const all = adminStore.prepareGroupDelete(object.id, 'delete');
+						if (!object.deleted) adminStore.deleteInSettings(all);
+						else adminStore.restoreInSettings(all);
 					}
 					show = false;
 				}"

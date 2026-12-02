@@ -43,7 +43,7 @@ export const isOptionalNumber = (value: unknown): boolean =>
 export const isOptionalBoolean = (value: unknown): boolean =>
 	value === undefined || typeof value === 'boolean'
 ;
-export const isNullNumericString = (value: unknown): boolean => {
+export const isPositiveNumericString = (value: unknown): boolean => {
 	if (typeof value !== 'string') return false;
 	const num = Number(value);
 	return Number.isSafeInteger(num) && num > 0 && String(num) === value;
@@ -227,19 +227,19 @@ export const isValidSettingValue = (value: unknown, valtype: number): value is S
 };
 export const isValidSettingsEnum = (entity: unknown): entity is SettingsEnum =>
 	isSettingsEnum(entity) &&
-	isNullNumericString(entity.id)
+	isPositiveNumericString(entity.id)
 ;
 export const isValidSettingsOption = (entity: unknown): entity is SettingsOption =>
 	isSettingsOption(entity) &&
-	isNullNumericString(entity.id) &&
-	isNullNumericString(entity.enumid)
+	isPositiveNumericString(entity.id) &&
+	isPositiveNumericString(entity.enumid)
 ;
 export const isValidSettingsVocRec = (entity: unknown): entity is SettingsVocRec =>
 	isSettingsVocRec(entity) &&
-	isNullNumericString(entity.id) &&
+	isPositiveNumericString(entity.id) &&
 	isOptionalNullNumericString(entity.folderid) &&
 	isValidSettingValue(entity.baseval, entity.valtype) &&
-	(entity.enumid === undefined || entity.valtype > 1)
+	(entity.enumid === undefined || isPositiveNumericString(entity.enumid) && entity.valtype > 1)
 ;
 export const isFolder = (value: unknown): value is Folder => {
 	if (

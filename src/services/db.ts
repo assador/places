@@ -220,7 +220,6 @@ export const saveSettingsAdmin = async (payload?: SettingCollection): Promise<vo
 	try {
 		const modified = payload ?? adminStore.getAllModifiedSettings;
 		const data = adminStore.getSettingsToBack(modified);
-
 		if (
 			data.enums?.length ||
 			data.groups?.length ||

@@ -498,6 +498,72 @@ export function useActionsSettingsAdmin(
 		() => 3,
 		() => '',
 	);
+	const prepareGroupDelete = (
+		groupId: string,
+		mode: 'delete' | 'toroot',
+	): Record<string, Folder | SettingsVocRec> => {
+		const all: Record<string, Folder | SettingsVocRec> = {};
+		const rootGroup = store.settings.value.groups[groupId];
+		if (!rootGroup) return all;
+	
+		const usersVocMap: Record<string, SettingsVocRec[]> = {};
+		const groupIdsMap: Record<string, string[]> = {};
+	
+		if (mode === 'delete') {
+			for (const id in store.settings.value.usersvoc) {
+				if (!Object.hasOwn(store.settings.value.usersvoc, id)) continue;
+				const setting = store.settings.value.usersvoc[id];
+				if (setting.folderid !== null) {
+					if (!usersVocMap[setting.folderid]) usersVocMap[setting.folderid] = [];
+					usersVocMap[setting.folderid].push(setting);
+				}
+			}
+			for (const id in store.settings.value.groups) {
+				if (!Object.hasOwn(store.settings.value.groups, id)) continue;
+				const group = store.settings.value.groups[id];
+				if (group.parent !== null) {
+					if (!groupIdsMap[group.parent]) groupIdsMap[group.parent] = [];
+					groupIdsMap[group.parent].push(id);
+				}
+			}
+		}
+		const collectRecursive = (gId: string) => {
+			const group = store.settings.value.groups[gId];
+			if (!group) return;
+			all[`group_${gId}`] = group;
+	
+			for (const setting of usersVocMap[gId] || []) {
+				all[`usersvoc_${setting.id}`] = setting;
+			}
+			for (const id of groupIdsMap[gId] || []) {
+				collectRecursive(id);
+			}
+		};
+		if (mode === 'delete') {
+			collectRecursive(groupId);
+		} else if (mode === 'toroot') {
+			if (rootGroup.parent !== null) {
+				all[`group_${groupId}`] = rootGroup;
+			}
+			for (const id in store.settings.value.usersvoc) {
+				if (!Object.hasOwn(store.settings.value.usersvoc, id)) continue;
+				const setting = store.settings.value.usersvoc[id];
+				if (setting.folderid === groupId) {
+					setting.folderid = null;
+					setting.updated = true;
+				}
+			}
+			for (const id in store.settings.value.groups) {
+				if (!Object.hasOwn(store.settings.value.groups, id)) continue;
+				const group = store.settings.value.groups[id];
+				if (group.parent === groupId) {
+					group.parent = null;
+					group.updated = true;
+				}
+			}
+		}
+		return all;
+	};
 	const deleteInSettings = (objects: Record<
 		string, Folder | SettingsEnum | SettingsOption | SettingsVocRec
 	>): void => {
@@ -667,7 +733,7 @@ export function useActionsSettingsAdmin(
 			srt = props.srt;
 		} else {
 			const max = findInDictByMinMaxKey(where, 'srt', f => f.parent === parentId).max?.val;
-			if (typeof max !== 'number') srt = 10; else srt += 10;
+			if (typeof max === 'number') srt = max + 10;
 		}
 
 		switch (mode) {
@@ -714,7 +780,7 @@ export function useActionsSettingsAdmin(
 			srt = props.srt;
 		} else {
 			const max = findInDictByMinMaxKey(where, 'srt').max?.val;
-			if (typeof max !== 'number') srt = 10; else srt += 10;
+			if (typeof max === 'number') srt = max + 10;
 		}
 
 		switch (mode) {
@@ -793,7 +859,7 @@ export function useActionsSettingsAdmin(
 			srt = props.srt;
 		} else {
 			const max = findInDictByMinMaxKey(where, 'srt', r => r.enumid === enumId).max?.val;
-			if (typeof max !== 'number') srt = 10; else srt += 10;
+			if (typeof max === 'number') srt = max + 10;
 		}
 
 		switch (mode) {
@@ -877,7 +943,7 @@ export function useActionsSettingsAdmin(
 			srt = props.srt;
 		} else {
 			const max = findInDictByMinMaxKey(where, 'srt', r => r.folderid === folderId).max?.val;
-			if (typeof max !== 'number') srt = 10; else srt += 10;
+			if (typeof max === 'number') srt = max + 10;
 		}
 
 		switch (mode) {
@@ -946,6 +1012,7 @@ export function useActionsSettingsAdmin(
 		clearSettingsOptions,
 		clearSettingsUsersVoc,
 		deleteInSettings,
+		prepareGroupDelete,
 		restoreInSettings,
 		resetSettingsUsersVoc,
 		setSettingsEnums,

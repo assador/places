@@ -181,7 +181,10 @@ export interface ActionsEntity {
 	>;
 	upsertImage: (params: { image: Image; entity: ImageableEntity; }) => Image | null;
 	deleteEntities: (objects: Record<string, Point | Place | Route | Folder>) => void;
-	prepareFolderDelete: (folderId: string, mode: string) => Record<string, Place | Route | Folder>;
+	prepareFolderDelete: (
+		folderId: string,
+		mode: 'delete' | 'toroot',
+	) => Record<string, Place | Route | Folder>;
 	deleteTemp: (id: string) => void;
 	deleteAllTemps: () => void;
 	deleteAllMeasurePoints: () => void;
@@ -337,6 +340,10 @@ export interface ActionsSettingsAdmin {
 	deleteInSettings: (objects: Record<
 		string, Folder | SettingsEnum | SettingsOption | SettingsVocRec
 	>) => void;
+	prepareGroupDelete: (
+		groupId: string,
+		mode: 'delete' | 'toroot',
+	) => Record<string, Folder | SettingsVocRec>;
 	resetSettingsUsersVoc: () => void;
 	restoreInSettings: (objects: Record<
 		string, Folder | SettingsEnum | SettingsOption | SettingsVocRec
