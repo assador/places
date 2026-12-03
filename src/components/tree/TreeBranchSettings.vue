@@ -241,17 +241,17 @@
 								}"
 							/>
 							<span v-else-if="object.valtype === 0" />
-								<input v-else
-									type="text"
-									class="fieldwidth_100"
-									:value="mainStore.getSettingValue(object.id)"
-									@change="e => {
-										mainStore.setSetting(
-											object,
-											(e.currentTarget as HTMLInputElement).value,
-										);
-									}"
-								/>
+							<input v-else
+								type="text"
+								class="fieldwidth_100"
+								:value="mainStore.getSettingValue(object.id)"
+								@change="e => {
+									mainStore.setSetting(
+										object,
+										(e.currentTarget as HTMLInputElement).value,
+									);
+								}"
+							/>
 						</div>
 						<div
 							class="tree-item__reset icon icon-undo"

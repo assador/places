@@ -698,6 +698,48 @@ export function useActionsEntity(
 		entity.images[image.id] = image;
 		return image;
 	}
+	const addPointToCurrent = (point: Point): void => {
+		switch (store.mode.value) {
+			case 'routes':
+				if (
+					store.currentRoute.value &&
+					point.id !== store.currentRoute.value.points.at(-1)?.id &&
+					!(
+						point.id === store.currentPointId.value &&
+						store.isRoutePoint(point.id, store.currentRoute.value)
+					)
+				) {
+					store.addPointToPoints({
+						point: point,
+						entity: store.currentRoute.value,
+					});
+					return;
+				}
+				break;
+			case 'measure':
+				if (
+					point.id !== store.measure.value.points.at(-1)?.id &&
+					!(
+						point.id === store.currentPointId.value &&
+						store.isMeasurePoint(point.id)
+					)
+				) {
+					store.addPointToPoints({
+						point: point,
+						entity: store.measure.value,
+					});
+					return;
+				}
+				break;
+			default:
+				break;
+		}
+	}
+	const upsertPointToCurrent = (props: BaseUpsertParams<Point>): Point => {
+		const point = createPoint({ added: true, ...props });
+		addPointToCurrent(point);
+		return point;
+	};
 
 // SEC Deleting Entities
 
@@ -984,6 +1026,7 @@ export function useActionsEntity(
 	};
 
 	return {
+		addPointToCurrent,
 		changeFolder,
 		changePlace,
 		changePoint,
@@ -1012,6 +1055,7 @@ export function useActionsEntity(
 		upsertPlaceFollowing,
 		upsertPlaceFromPointInfo,
 		upsertPoint,
+		upsertPointToCurrent,
 		upsertRoute,
 		upsertRouteFollowing,
 	};

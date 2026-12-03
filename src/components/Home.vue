@@ -830,7 +830,7 @@ const commonPlacesShowHide = (show: boolean | null = null): void => {
 provide('commonPlacesShowHide', commonPlacesShowHide);
 
 const isPrefixActive = ref(false);
-const LEADER_CODE = 'Backquote';
+const leaderCode = mainStore.getKeybindings.byKey.trigger ?? 'Backquote';
 
 const keyup = (e: KeyboardEvent): void => {
 	const target = e.target as HTMLElement;
@@ -842,32 +842,50 @@ const keyup = (e: KeyboardEvent): void => {
 		return;
 	}
 	if (!isPrefixActive.value) {
-		if (e.code === LEADER_CODE) {
+		if (e.code === leaderCode) {
 			e.preventDefault();
 			isPrefixActive.value = true;
 		}
 		return;
 	}
 	e.preventDefault();
-	if (e.code === LEADER_CODE || e.code === 'Escape') {
+	if (e.code === leaderCode || e.code === 'Escape') {
 		isPrefixActive.value = false;
 		return;
 	}
-	const keybinding = (constants.keybindings as Record<string, string>)[e.code];
-	if (!keybinding) {
-		isPrefixActive.value = false;
-		return;
-	}
+	const actionKey =
+		mainStore.getKeybindings.byCode[e.code] ??
+		(constants.keybindings as Record<string, string>)[e.code] ??
+		null
+	;
+	if (actionKey === null) return;
 	blur();
+	const upsert = (): void => {
+		if (mainStore.mode === 'normal') {
+			mainStore.upsertPlaceFollowing(mainStore.currentPlace, {
+				props: {
+					latitude: mainStore.center.latitude,
+					longitude: mainStore.center.longitude,
+				},
+			});
+		} else if (mainStore.mode === 'routes') {
+			mainStore.upsertPointToCurrent({
+				props: {
+					latitude: mainStore.center.latitude,
+					longitude: mainStore.center.longitude,
+				},
+			});
+		}
+	}
 	const actions: Record<string, () => void> = {
-		'normal mode': () => changeMode('normal'),
-		'routes mode': () => changeMode('routes'),
-		'measure mode': () => changeMode('measure'),
-		'places show': () => mainStore.placesShow.show = !mainStore.placesShow.show,
-		'routes show': () => mainStore.routesShow.show = !mainStore.routesShow.show,
-		'temps show': () => mainStore.tempsShow.show = !mainStore.tempsShow.show,
-		'add': () => mainStore.upsertPlaceFollowing(mainStore.currentPlace),
-		'add folder': () => router.push({ name: 'HomeFolder' }),
+		'modeNormal': () => changeMode('normal'),
+		'modeRoutes': () => changeMode('routes'),
+		'modeMeasure': () => changeMode('measure'),
+		'showPlaces': () => mainStore.placesShow.show = !mainStore.placesShow.show,
+		'showRoutes': () => mainStore.routesShow.show = !mainStore.routesShow.show,
+		'showTemps': () => mainStore.tempsShow.show = !mainStore.tempsShow.show,
+		'add': () => upsert(),
+		'addFolder': () => router.push({ name: 'HomeFolder' }),
 		'exchange': () => showPopupExchange.value = true,
 		'save': () => db.saveEntities(),
 		'help': () => router.push({ name: 'HomeText', params: { what: 'about' } }),
@@ -877,8 +895,7 @@ const keyup = (e: KeyboardEvent): void => {
 		'undo': () => mainStore.undo(),
 		'redo': () => mainStore.redo(),
 	};
-	const action = actions[keybinding];
-	if (action) action();
+	actions[actionKey]();
 	isPrefixActive.value = false;
 };
 

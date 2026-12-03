@@ -85,13 +85,32 @@ export function useGettersSettings(
 		return options.length ? options : undefined;
 	};
 	const getSettingValue = (id: string) => {
-		return (
-			Object.hasOwn(state.settings.value.user, id) &&
-			!state.settings.value.user[id].deleted
-				? state.settings.value.user[id].val
-				: state.settings.value.usersvoc[id]?.baseval
-		);
+		const userRec = state.settings.value.user[id];
+		return userRec && !userRec.deleted
+			? userRec.val
+			: state.settings.value.usersvoc[id]?.baseval
+		;
 	};
+	const getKeybindings = computed((): {
+		byKey: Record<string, string>,
+		byCode: Record<string, string>,
+	} => {
+		const byKey: Record<string, string> = {};
+		const byCode: Record<string, string> = {};
+		for (const id in state.settings.value.usersvoc) {
+			if (!Object.hasOwn(state.settings.value.usersvoc, id)) continue;
+			const rec = state.settings.value.usersvoc[id];
+			if (rec.name?.startsWith('keybindings.')) {
+				const val = getSettingValue(id);
+				if (typeof val === 'string' && val) {
+					const key = rec.name.slice(12);
+					byKey[key] = val;
+					byCode[val] = key;
+				}
+			}
+		}
+		return { byKey, byCode };
+	});
 	const getSettingsEnums = computed((): Record<string, SettingsEnum> => {
 		return state.settings.value.enums;
 	});
@@ -119,6 +138,7 @@ export function useGettersSettings(
 
 	return {
 		getAllModifiedSettings,
+		getKeybindings,
 		getOptionLabel,
 		getOptionsForEnumId,
 		getSettingValue,

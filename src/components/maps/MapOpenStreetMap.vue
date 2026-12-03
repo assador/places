@@ -55,14 +55,14 @@
 					@click="mainStore.setCurrentPlace(place, false)"
 					@contextmenu="(e: any) => {
 						if (mainStore.mode !== 'normal' && e.originalEvent.shiftKey) {
-							markerAddPoint(mainStore.points[place.pointid]);
+							mainStore.addPointToCurrent(mainStore.points[place.pointid]);
 						} else {
 							markerContextMenu(e, mainStore.points[place.pointid], place);
 						}
 					}"
 					@dblclick="() => {
 						if (mainStore.mode !== 'normal' && common.compact === 2) {
-							markerAddPoint(mainStore.points[place.pointid]);
+							mainStore.addPointToCurrent(mainStore.points[place.pointid]);
 						}
 					}"
 					@dragstart="dragging = true"
@@ -102,14 +102,14 @@
 						@click="mainStore.setCurrentPoint(mainStore.points[place.pointid], false)"
 						@contextmenu="(e: any) => {
 							if (mainStore.mode !== 'normal' && e.originalEvent.shiftKey) {
-								markerAddPoint(mainStore.points[place.pointid]);
+								mainStore.addPointToCurrent(mainStore.points[place.pointid]);
 							} else {
 								markerContextMenu(e, mainStore.points[place.pointid], place);
 							}
 						}"
 						@dblclick="() => {
 							if (mainStore.mode !== 'normal' && common.compact === 2) {
-								markerAddPoint(mainStore.points[place.pointid]);
+								mainStore.addPointToCurrent(mainStore.points[place.pointid]);
 							}
 						}"
 					>
@@ -197,14 +197,14 @@
 							}"
 							@contextmenu="(e: any) => {
 								if (mainStore.mode !== 'normal' && e.originalEvent.shiftKey) {
-									markerAddPoint(point);
+									mainStore.addPointToCurrent(point);
 								} else {
 									markerContextMenu(e, point, route);
 								}
 							}"
 							@dblclick="() => {
 								if (mainStore.mode !== 'normal' && common.compact === 2) {
-									markerAddPoint(point);
+									mainStore.addPointToCurrent(point);
 								}
 							}"
 							@dragstart="dragging = true"
@@ -255,14 +255,14 @@
 						@click="mainStore.setCurrentPoint(fat.point, false)"
 						@contextmenu="(e: any) => {
 							if (mainStore.mode !== 'normal' && e.originalEvent.shiftKey) {
-								markerAddPoint(fat.point);
+								mainStore.addPointToCurrent(fat.point);
 							} else {
 								markerContextMenu(e, fat.point, mainStore.measure);
 							}
 						}"
 						@dblclick="() => {
 							if (mainStore.mode !== 'normal' && common.compact === 2) {
-								markerAddPoint(fat.point);
+								mainStore.addPointToCurrent(fat.point);
 							}
 						}"
 						@dragstart="dragging = true"
@@ -355,14 +355,14 @@
 						@click="mainStore.setCurrentPoint(fat.point, false)"
 						@contextmenu="(e: any) => {
 							if (mainStore.mode !== 'normal' && e.originalEvent.shiftKey) {
-								markerAddPoint(fat.point);
+								mainStore.addPointToCurrent(fat.point);
 							} else {
 								markerContextMenu(e, fat.point);
 							}
 						}"
 						@dblclick="() => {
 							if (mainStore.mode !== 'normal' && common.compact === 2) {
-								markerAddPoint(fat.point);
+								mainStore.addPointToCurrent(fat.point);
 							}
 						}"
 						@dragstart="dragging = true"
@@ -607,43 +607,6 @@ const markerContextMenu = (
 		common.showPopup(calculatePopupPosition(e.originalEvent));
 	}
 };
-const markerAddPoint = (point: Point) => {
-	switch (mainStore.mode) {
-		case 'routes':
-			if (
-				mainStore.currentRoute &&
-				point.id !== mainStore.currentRoute.points.at(-1)?.id &&
-				!(
-					point.id === mainStore.currentPointId &&
-					mainStore.isRoutePoint(point.id, mainStore.currentRoute)
-				)
-			) {
-				mainStore.addPointToPoints({
-					point: point,
-					entity: mainStore.currentRoute,
-				});
-				return;
-			}
-			break;
-		case 'measure':
-			if (
-				point.id !== mainStore.measure.points.at(-1)?.id &&
-				!(
-					point.id === mainStore.currentPointId &&
-					mainStore.isMeasurePoint(point.id)
-				)
-			) {
-				mainStore.addPointToPoints({
-					point: point,
-					entity: mainStore.measure,
-				});
-				return;
-			}
-			break;
-		default:
-			break;
-	}
-}
 
 // SEC Other
 

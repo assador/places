@@ -202,6 +202,8 @@ export interface ActionsEntity {
 		idMap: Map<string, string>,
 		entityRecord: Record<string, unknown>,
 	) => string;
+	addPointToCurrent: (point: Point) => void;
+	upsertPointToCurrent: (props: BaseUpsertParams<Point>) => Point;
 }
 export interface ActionsImport {
 	addImported: (p: { mime: string; text: string; }) => Promise<void>;
