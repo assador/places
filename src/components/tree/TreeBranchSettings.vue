@@ -6,9 +6,6 @@
 		"
 		:srt="folder.srt"
 		:title="mainStore.t.s.desc[folder.description as DictionaryDescKey]"
-		:data-entity-id="folder.id === null ? 'null' : folder.id"
-		:data-entity-type="folder.type"
-		:data-entity-context="props.what"
 		class="folder"
 		:class="{
 			'folder_open': folder.open,
@@ -31,8 +28,6 @@
 				v-if="common.folderEditability"
 				class="icon icon-triangle"
 				:class="folder.open ? 'icon-triangle_down' : 'icon-triangle_right'"
-				@pointerdown.stop
-				@pointerup.stop
 				@click.stop="mainStore.folderOpenClose({ folder })"
 			/>
 			<label
@@ -92,24 +87,8 @@
 
 			<div
 				v-if="!common.folderEditability"
-				class="tree-folder sorting-area-onto"
-				:class="{
-					draggable: !folder.virtual && props.editable,
-					highlighted:
-						String(folder.id) === dragTargetId &&
-						folder.context === dragTargetContext &&
-						mainStore.currentDrag?.position === 'onto'
-					,
-				}"
-				@pointerdown="e => onPointerDown(e, {
-					id: folder.id,
-					type: folder.type,
-					context: props.what,
-					nondraggable: folder.virtual || !props.editable,
-				})"
-			    @pointermove="onPointerMove"
-			    @pointerup="e => onPointerUp(e, () => mainStore.folderOpenClose({ folder }))"
-			    @pointercancel="onPointerUp"
+				class="tree-folder"
+			    @click.stop="mainStore.folderOpenClose({ folder })"
 				@contextmenu.stop.prevent="e => common.toggleEntityMenuPopup(
 					e,
 					folder.id ? folders[folder.id] : mainStore.trees[folder.context],
@@ -185,21 +164,12 @@
 					:srt="object.srt"
 					:title="mainStore.t.s.name[object.name as DictionaryNameKey]"
 					class="tree-item"
-					:class="{
-						active: false,
-						chosen: false,
-						back_1: object.added || object.updated || object.deleted,
-						draggable: props.editable,
-						dragging: dragging,
-					}"
-					:data-entity-id="object.id"
-					:data-entity-type="object.type"
-					:data-entity-context="props.what"
+					@click.stop.prevent
 				>
 					<div
 						v-if="instanceid === 'popupexporttree'"
 						class="tree-item-checkbox-container"
-						>
+					>
 						<input
 							:id="'to-export-setting-checkbox-' + object.id"
 							name="settingCheckbox"
@@ -226,6 +196,19 @@
 							}}
 						</div>
 						<div class="tree-item__control">
+							<button
+								v-if="
+									object.folderid !== null &&
+									mainStore.settings.groups[object.folderid].name?.startsWith('keybindings')
+								"
+								type="button"
+								class="button-read"
+								:class="{ 'button-pressed': reading === object.id }"
+								:title="mainStore.t.i.buttons.read"
+								@click="reading = object.id"
+							>
+								<span class="icon icon icon-triangle icon-triangle_right" />
+							</button>
 							<select
 								v-if="object.enumid !== undefined"
 								class="fieldwidth_100"
@@ -258,8 +241,7 @@
 								}"
 							/>
 							<span v-else-if="object.valtype === 0" />
-							<span v-else>
-								<input
+								<input v-else
 									type="text"
 									class="fieldwidth_100"
 									:value="mainStore.getSettingValue(object.id)"
@@ -270,69 +252,16 @@
 										);
 									}"
 								/>
-							</span>
 						</div>
 						<div
 							class="tree-item__reset icon icon-undo"
 							:title="mainStore.t.s.extra.resetUserSetting"
-							@click="mainStore.resetSettingsUser([object.id])"
+							@click.stop="mainStore.resetSettingsUser([object.id])"
 						/>
 					</div>
-					<div
-						v-if="props.editable"
-						class="dragging-area icon icon-expand"
-						@pointerdown.stop="e => onPointerDown(e, {
-							id: object.id,
-							type: object.type,
-							context: props.what,
-						})"
-					    @pointermove.stop="onPointerMove"
-					    @pointerup.stop="e => onPointerUp(e, () => {})"
-						@pointercancel.stop="onPointerUp"
-					/>
-					<div
-						v-if="props.editable"
-						class="sorting-area sorting-area-before"
-						:class="{
-							'sorting-area-border-top':
-								object.id === dragTargetId &&
-								object.type === mainStore.currentDrag?.type &&
-								mainStore.currentDrag?.position === 'before'
-						}"
-					/>
-					<div
-						v-if="props.editable"
-						class="sorting-area sorting-area-after"
-						:class="{
-							'sorting-area-border-bottom':
-								object.id === dragTargetId &&
-								object.type === mainStore.currentDrag?.type &&
-								mainStore.currentDrag?.position === 'after'
-						}"
-					/>
 				</label>
 			</template>
 		</div>
-		<div
-			v-if="!folder.virtual && props.editable"
-			class="sorting-area sorting-area-before"
-			:class="{
-				'sorting-area-border-top':
-					folder.id === dragTargetId &&
-					mainStore.currentDrag?.type === 'folder' &&
-					mainStore.currentDrag?.position === 'before'
-			}"
-		/>
-		<div
-			v-if="!folder.virtual && props.editable"
-			class="sorting-area sorting-area-after"
-			:class="{
-				'sorting-area-border-bottom':
-					folder.id === dragTargetId &&
-					mainStore.currentDrag?.type === 'folder' &&
-					mainStore.currentDrag?.position === 'after'
-			}"
-		/>
 	</li>
 </template>
 
@@ -344,7 +273,7 @@ export default {
 
 <script setup lang="ts">
 import _ from 'lodash';
-import { ref, Ref, computed, inject, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useMainStore } from '@/stores/main';
 import {
 	Dictionary,
@@ -353,7 +282,6 @@ import {
 } from '@/types';
 import { SettingsVocRec } from '@/types/settings';
 import { common } from '@/services/common';
-import { usePointerDnD } from '@/services/dnd';
 
 interface TreeBranchProps {
 	instanceid?: string | null;
@@ -371,6 +299,8 @@ const mainStore = useMainStore();
 
 type DictionaryNameKey = keyof Dictionary['s']['name'];
 type DictionaryDescKey = keyof Dictionary['s']['desc'];
+
+const reading = ref<string | null>(null);
 
 const folders = computed((): Record<string, Folder> => {
 	return mainStore.treeParams[props.what].folders;
@@ -427,54 +357,6 @@ watch(() => mainStore.selectedToExport[props.what], (newIds) => {
 	}
 	common.foldersCheckedIds = checkedFolders;
 }, { deep: true, immediate: true });
-
-// SEC DnD
-
-const dragging = inject<Ref<boolean>>('dragging', ref(false));
-const dragTargetId = inject<Ref<string | null>>('dragTargetId', ref(null));
-const dragTargetContext = inject<Ref<string | null>>('dragTargetContext', ref(null));
-
-const canAcceptDrop = (target: HTMLElement): boolean => {
-	const { entityId, entityContext, entityType } = target.dataset;
-	if (!entityType || !mainStore.currentDrag) return false;
-	return (
-		mainStore.currentDrag.context === entityContext &&
-		!(mainStore.currentDrag.id === entityId && mainStore.currentDrag.type === entityType) &&
-		!(mainStore.currentDrag.type === 'folder' && entityType === 'setting')
-	);
-};
-const updateHighlights = (target: HTMLElement | null): void => {
-	dragTargetId.value = null;
-	if (!target || !mainStore.currentDrag) return;
-	const area = target.closest('.sorting-area-onto, .sorting-area-before, .sorting-area-after');
-	if (area) {
-		const item = area.closest('[data-entity-id]') as HTMLElement;
-		if (!item || !item.dataset.entityId || !item.dataset.entityContext) return;
-		dragTargetId.value = item.dataset.entityId;
-		dragTargetContext.value = item.dataset.entityContext;
-		if (area.classList.contains('sorting-area-onto')) mainStore.currentDrag.position = 'onto';
-		else if (area.classList.contains('sorting-area-before')) mainStore.currentDrag.position = 'before';
-		else if (area.classList.contains('sorting-area-after')) mainStore.currentDrag.position = 'after';
-	}
-};
-
-const noop = () => {};
-
-const dnd = computed(() => {
-	if (!props.editable) return null;
-	return usePointerDnD({
-	    canAcceptDrop,
-	    updateHighlights,
-	    onDragStateChange: (value) => { dragging.value = value; },
-	});
-});
-const onPointerDown = computed(() => dnd.value?.onPointerDown || noop);
-const onPointerMove = computed(() => dnd.value?.onPointerMove || noop);
-
-const onPointerUp = computed(() => {
-	if (dnd.value) return dnd.value.onPointerUp;
-	return (_event: PointerEvent, click?: () => void) => click?.();
-});
 </script>
 
 <style lang="scss" scoped>
@@ -579,14 +461,20 @@ ul {
 	&__content {
 		min-height: 1lh;
 	}
-	&__controls {
+	&__control {
 		display: flex;
 		gap: 8px;
-		padding: 2px 0 3px 0;
-		flex-wrap: wrap;
-		align-items: start;
-		justify-content: right;
-		z-index: 40;
+		flex-wrap: nowrap;
+		align-items: baseline;
+		.button-read {
+			align-self: center;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			.icon::before {
+				background-color: var(--color-68);
+			}
+		}
 	}
 }
 .folder-items {
@@ -604,9 +492,6 @@ ul {
 	grid-template-columns: subgrid;
 	padding: 2px 8px 6px 8px;
 	border-left: 1px solid var(--color-60);
-	&.draggable {
-		padding-left: 30px;
-	}
 	&__content {
 		grid-column: span 3;
 		display: grid;
@@ -677,32 +562,5 @@ ul {
 	&::before {
 		background-color: var(--color-23);
 	}
-}
-.sorting-area {
-	position: absolute;
-	right: 0; left: 0;
-	height: 4px;
-	z-index: 20;
-	-webkit-tap-highlight-color: transparent;
-	-webkit-touch-callout: none;
-	user-select: none;
-}
-.sorting-area-before {
-	top: 0; bottom: auto;
-}
-.sorting-area-after {
-	top: auto; bottom: -1px;
-}
-.dragging-area {
-	position: absolute;
-	top: 50%; right: auto; bottom: auto; left: 0;
-	transform: translateY(-50%);
-	width: 16px; height: 16px;
-	z-index: 30;
-	opacity: 0.2;
-	cursor: pointer;
-}
-.dragging .dragging-area {
-	z-index: 0;
 }
 </style>

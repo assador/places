@@ -1,19 +1,19 @@
 /*M!999999\- enable the sandbox mode */ 
--- MariaDB dump 10.20-13.0.2-MariaDB, for Linux (x86_64)
+-- MariaDB dump 10.20-13.1.2-MariaDB, for Linux (x86_64)
 --
 -- Host: localhost    Database: db_places
 -- ------------------------------------------------------
--- Server version	13.0.2-MariaDB
+-- Server version	13.1.2-MariaDB
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
-/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
-/*!40103 SET TIME_ZONE='+00:00' */;
-/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
-/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
-/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT;
+SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS;
+SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION;
+SET NAMES utf8mb4;
+SET @OLD_TIME_ZONE=@@TIME_ZONE;
+SET TIME_ZONE='+00:00';
+SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
+SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
+SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';
 /*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;
 
 --
@@ -21,8 +21,8 @@
 --
 
 DROP TABLE IF EXISTS `folders`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `folders` (
   `name` varchar(255) DEFAULT NULL,
   `description` varchar(2044) DEFAULT NULL,
@@ -37,69 +37,69 @@ CREATE TABLE `folders` (
   KEY `idx_folders_context` (`context`),
   CONSTRAINT `fk_folders_users` FOREIGN KEY (`userid`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
-/*!40101 SET character_set_client = @saved_cs_client */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+SET character_set_client = @saved_cs_client;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_folders_ai` AFTER INSERT ON `folders` FOR EACH ROW BEGIN
+CREATE  TRIGGER `trg_folders_ai` AFTER INSERT ON `folders` FOR EACH ROW BEGIN
     CALL touch_user(NEW.userid);
-END 
-*/;;
+END
+;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_folders_au` AFTER UPDATE ON `folders` FOR EACH ROW BEGIN
+CREATE  TRIGGER `trg_folders_au` AFTER UPDATE ON `folders` FOR EACH ROW BEGIN
     CALL touch_user(NEW.userid);
-END 
-*/;;
+END
+;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_folders_ad` AFTER DELETE ON `folders` FOR EACH ROW BEGIN
+CREATE  TRIGGER `trg_folders_ad` AFTER DELETE ON `folders` FOR EACH ROW BEGIN
     CALL touch_user(OLD.userid);
-END 
-*/;;
+END
+;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
 
 --
 -- Table structure for table `groups`
 --
 
 DROP TABLE IF EXISTS `groups`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `groups` (
   `id` varchar(32) NOT NULL,
   `parent` varchar(32) DEFAULT NULL,
@@ -114,39 +114,39 @@ CREATE TABLE `groups` (
   KEY `idx_parent` (`parent`),
   CONSTRAINT `fk_groups_users` FOREIGN KEY (`owner`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+SET character_set_client = @saved_cs_client;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_groups_ai` AFTER INSERT ON `groups` FOR EACH ROW BEGIN
+CREATE  TRIGGER `trg_groups_ai` AFTER INSERT ON `groups` FOR EACH ROW BEGIN
 	IF NEW.parent IS NOT NULL THEN
 		UPDATE groups
 		SET haschildren = 1
 		WHERE id = NEW.parent;
 	END IF;
-END 
-*/;;
+END
+;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_groups_au` AFTER UPDATE ON `groups` FOR EACH ROW BEGIN
+CREATE  TRIGGER `trg_groups_au` AFTER UPDATE ON `groups` FOR EACH ROW BEGIN
 	
 	IF NOT (OLD.parent <=> NEW.parent) THEN
 
@@ -169,23 +169,23 @@ DELIMITER ;;
 		END IF;
 
 	END IF;
-END 
-*/;;
+END
+;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_groups_ad` AFTER DELETE ON `groups` FOR EACH ROW BEGIN
+CREATE  TRIGGER `trg_groups_ad` AFTER DELETE ON `groups` FOR EACH ROW BEGIN
 	IF OLD.parent IS NOT NULL THEN
 		UPDATE groups g
 		SET haschildren = (
@@ -195,21 +195,21 @@ DELIMITER ;;
 		)
 		WHERE g.id = OLD.parent;
 	END IF;
-END 
-*/;;
+END
+;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
 
 --
 -- Table structure for table `images`
 --
 
 DROP TABLE IF EXISTS `images`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `images` (
   `file` varchar(40) NOT NULL,
   `size` int(10) unsigned NOT NULL,
@@ -226,15 +226,15 @@ CREATE TABLE `images` (
   CONSTRAINT `fk_images_place` FOREIGN KEY (`placeid`) REFERENCES `places` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_images_route` FOREIGN KEY (`routeid`) REFERENCES `routes` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+SET character_set_client = @saved_cs_client;
 
 --
 -- Table structure for table `phinxlog`
 --
 
 DROP TABLE IF EXISTS `phinxlog`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `phinxlog` (
   `version` bigint(20) NOT NULL,
   `migration_name` varchar(100) DEFAULT NULL,
@@ -243,15 +243,15 @@ CREATE TABLE `phinxlog` (
   `breakpoint` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`version`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+SET character_set_client = @saved_cs_client;
 
 --
 -- Table structure for table `places`
 --
 
 DROP TABLE IF EXISTS `places`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `places` (
   `name` varchar(255) DEFAULT NULL,
   `description` varchar(2044) DEFAULT NULL,
@@ -272,69 +272,69 @@ CREATE TABLE `places` (
   CONSTRAINT `fk_places_folder` FOREIGN KEY (`folderid`) REFERENCES `folders` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_places_user` FOREIGN KEY (`userid`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
-/*!40101 SET character_set_client = @saved_cs_client */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+SET character_set_client = @saved_cs_client;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_places_ai` AFTER INSERT ON `places` FOR EACH ROW BEGIN
+CREATE  TRIGGER `trg_places_ai` AFTER INSERT ON `places` FOR EACH ROW BEGIN
     CALL touch_user(NEW.userid);
-END 
-*/;;
+END
+;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_places_au` AFTER UPDATE ON `places` FOR EACH ROW BEGIN
+CREATE  TRIGGER `trg_places_au` AFTER UPDATE ON `places` FOR EACH ROW BEGIN
     CALL touch_user(NEW.userid);
-END 
-*/;;
+END
+;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_places_ad` AFTER DELETE ON `places` FOR EACH ROW BEGIN
+CREATE  TRIGGER `trg_places_ad` AFTER DELETE ON `places` FOR EACH ROW BEGIN
     CALL touch_user(OLD.userid);
-END 
-*/;;
+END
+;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
 
 --
 -- Table structure for table `pointroute`
 --
 
 DROP TABLE IF EXISTS `pointroute`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `pointroute` (
   `routeid` binary(16) NOT NULL,
   `enabled` tinyint(1) NOT NULL DEFAULT 1,
@@ -347,17 +347,17 @@ CREATE TABLE `pointroute` (
   CONSTRAINT `fk_pointroute_points` FOREIGN KEY (`pointid`) REFERENCES `points` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_pointroute_routes` FOREIGN KEY (`routeid`) REFERENCES `routes` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+SET character_set_client = @saved_cs_client;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_pointroute_ai` AFTER INSERT ON `pointroute` FOR EACH ROW BEGIN
+CREATE  TRIGGER `trg_pointroute_ai` AFTER INSERT ON `pointroute` FOR EACH ROW BEGIN
     DECLARE v_userid BINARY(16);
 
     SELECT userid INTO v_userid
@@ -368,23 +368,23 @@ DELIMITER ;;
     IF v_userid IS NOT NULL THEN
         CALL touch_user(v_userid);
     END IF;
-END 
-*/;;
+END
+;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_pointroute_au` AFTER UPDATE ON `pointroute` FOR EACH ROW BEGIN
+CREATE  TRIGGER `trg_pointroute_au` AFTER UPDATE ON `pointroute` FOR EACH ROW BEGIN
     DECLARE v_userid BINARY(16);
 
     SELECT userid INTO v_userid
@@ -395,23 +395,23 @@ DELIMITER ;;
     IF v_userid IS NOT NULL THEN
         CALL touch_user(v_userid);
     END IF;
-END 
-*/;;
+END
+;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_pointroute_ad` AFTER DELETE ON `pointroute` FOR EACH ROW BEGIN
+CREATE  TRIGGER `trg_pointroute_ad` AFTER DELETE ON `pointroute` FOR EACH ROW BEGIN
     DECLARE v_userid BINARY(16);
 
     SELECT userid INTO v_userid
@@ -422,21 +422,21 @@ DELIMITER ;;
     IF v_userid IS NOT NULL THEN
         CALL touch_user(v_userid);
     END IF;
-END 
-*/;;
+END
+;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
 
 --
 -- Table structure for table `points`
 --
 
 DROP TABLE IF EXISTS `points`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `points` (
   `id` binary(16) NOT NULL,
   `latitude` decimal(10,7) NOT NULL,
@@ -445,17 +445,17 @@ CREATE TABLE `points` (
   `location` point NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+SET character_set_client = @saved_cs_client;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_points_au` AFTER UPDATE ON `points` FOR EACH ROW BEGIN
+CREATE  TRIGGER `trg_points_au` AFTER UPDATE ON `points` FOR EACH ROW BEGIN
     UPDATE users u
     JOIN places p ON p.pointid = NEW.id
     SET u.lastupdates = FLOOR(UNIX_TIMESTAMP(NOW(3)) * 1000)
@@ -467,21 +467,21 @@ DELIMITER ;;
     SET u.lastupdates = FLOOR(UNIX_TIMESTAMP(NOW(3)) * 1000)
     WHERE pr.pointid = NEW.id
       AND u.id = r.userid;
-END 
-*/;;
+END
+;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
 
 --
 -- Table structure for table `routes`
 --
 
 DROP TABLE IF EXISTS `routes`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `routes` (
   `name` varchar(255) DEFAULT NULL,
   `description` varchar(2044) DEFAULT NULL,
@@ -499,69 +499,69 @@ CREATE TABLE `routes` (
   KEY `idx_routes_folderid` (`folderid`),
   CONSTRAINT `fk_routes_user` FOREIGN KEY (`userid`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
-/*!40101 SET character_set_client = @saved_cs_client */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+SET character_set_client = @saved_cs_client;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_routes_ai` AFTER INSERT ON `routes` FOR EACH ROW BEGIN
+CREATE  TRIGGER `trg_routes_ai` AFTER INSERT ON `routes` FOR EACH ROW BEGIN
     CALL touch_user(NEW.userid);
-END 
-*/;;
+END
+;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_routes_au` AFTER UPDATE ON `routes` FOR EACH ROW BEGIN
+CREATE  TRIGGER `trg_routes_au` AFTER UPDATE ON `routes` FOR EACH ROW BEGIN
     CALL touch_user(NEW.userid);
-END 
-*/;;
+END
+;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_routes_ad` AFTER DELETE ON `routes` FOR EACH ROW BEGIN
+CREATE  TRIGGER `trg_routes_ad` AFTER DELETE ON `routes` FOR EACH ROW BEGIN
     CALL touch_user(OLD.userid);
-END 
-*/;;
+END
+;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
 
 --
 -- Table structure for table `sessions`
 --
 
 DROP TABLE IF EXISTS `sessions`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `sessions` (
   `id` binary(16) NOT NULL,
   `userid` binary(16) NOT NULL,
@@ -575,15 +575,15 @@ CREATE TABLE `sessions` (
   KEY `idx_userid_reason` (`userid`,`reason`),
   CONSTRAINT `fk_sessions_users` FOREIGN KEY (`userid`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+SET character_set_client = @saved_cs_client;
 
 --
 -- Table structure for table `settings_enums`
 --
 
 DROP TABLE IF EXISTS `settings_enums`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `settings_enums` (
   `id` smallint(5) unsigned NOT NULL AUTO_INCREMENT,
   `type` tinyint(3) unsigned NOT NULL,
@@ -591,16 +591,16 @@ CREATE TABLE `settings_enums` (
   `description` varchar(2044) DEFAULT NULL,
   `srt` double NOT NULL DEFAULT 10,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+SET character_set_client = @saved_cs_client;
 
 --
 -- Table structure for table `settings_groups`
 --
 
 DROP TABLE IF EXISTS `settings_groups`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `settings_groups` (
   `id` smallint(5) unsigned NOT NULL,
   `parent` smallint(5) unsigned DEFAULT NULL,
@@ -610,15 +610,15 @@ CREATE TABLE `settings_groups` (
   PRIMARY KEY (`id`),
   KEY `parent` (`parent`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+SET character_set_client = @saved_cs_client;
 
 --
 -- Table structure for table `settings_options`
 --
 
 DROP TABLE IF EXISTS `settings_options`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `settings_options` (
   `id` smallint(5) unsigned NOT NULL AUTO_INCREMENT,
   `enumid` smallint(5) unsigned NOT NULL,
@@ -631,15 +631,15 @@ CREATE TABLE `settings_options` (
   KEY `enumid` (`enumid`),
   CONSTRAINT `fk_settings_options_enumid` FOREIGN KEY (`enumid`) REFERENCES `settings_enums` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+SET character_set_client = @saved_cs_client;
 
 --
 -- Table structure for table `settings_users`
 --
 
 DROP TABLE IF EXISTS `settings_users`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `settings_users` (
   `userid` binary(16) NOT NULL,
   `settingid` smallint(5) unsigned NOT NULL,
@@ -649,15 +649,15 @@ CREATE TABLE `settings_users` (
   KEY `settingid` (`settingid`),
   CONSTRAINT `fk_settings_users_settingid` FOREIGN KEY (`settingid`) REFERENCES `settings_users_voc` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+SET character_set_client = @saved_cs_client;
 
 --
 -- Table structure for table `settings_users_voc`
 --
 
 DROP TABLE IF EXISTS `settings_users_voc`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `settings_users_voc` (
   `id` smallint(5) unsigned NOT NULL,
   `groupid` smallint(5) unsigned DEFAULT NULL,
@@ -673,15 +673,15 @@ CREATE TABLE `settings_users_voc` (
   KEY `enumid` (`enumid`),
   CONSTRAINT `fk_settings_users_voc_enumid` FOREIGN KEY (`enumid`) REFERENCES `settings_enums` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+SET character_set_client = @saved_cs_client;
 
 --
 -- Table structure for table `usergroup`
 --
 
 DROP TABLE IF EXISTS `usergroup`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `usergroup` (
   `group` varchar(32) NOT NULL,
   `enabled` tinyint(1) NOT NULL DEFAULT 1,
@@ -691,15 +691,15 @@ CREATE TABLE `usergroup` (
   CONSTRAINT `fk_usergroup_users` FOREIGN KEY (`user`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `usergroup_ibfk_2` FOREIGN KEY (`group`) REFERENCES `groups` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+SET character_set_client = @saved_cs_client;
 
 --
 -- Table structure for table `users`
 --
 
 DROP TABLE IF EXISTS `users`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `users` (
   `login` varchar(100) NOT NULL,
   `password` varchar(255) NOT NULL,
@@ -717,15 +717,15 @@ CREATE TABLE `users` (
   UNIQUE KEY `uniq_email` (`email`),
   KEY `idx_confirmed` (`confirmed`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
-/*!40101 SET character_set_client = @saved_cs_client */;
+SET character_set_client = @saved_cs_client;
 
 --
 -- Table structure for table `userschange`
 --
 
 DROP TABLE IF EXISTS `userschange`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
 CREATE TABLE `userschange` (
   `id` binary(16) NOT NULL,
   `login` varchar(100) NOT NULL,
@@ -740,20 +740,20 @@ CREATE TABLE `userschange` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `U_users_change` (`id`,`login`,`email`,`token`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+SET character_set_client = @saved_cs_client;
 
 --
 -- Dumping routines for database 'db_places'
 --
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `assert_session` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
+DROP PROCEDURE IF EXISTS `assert_session`;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
 DELIMITER ;;
 CREATE  PROCEDURE `assert_session`(`p_userid` BINARY(16), `p_sessionid` BINARY(16))
 BEGIN
@@ -772,19 +772,19 @@ BEGIN
 END
 ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `touch_user` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_uca1400_ai_ci */ ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO';
+DROP PROCEDURE IF EXISTS `touch_user`;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
 DELIMITER ;;
 CREATE  PROCEDURE `touch_user`(`p_userid` BINARY(16))
     SQL SECURITY INVOKER
@@ -795,18 +795,18 @@ BEGIN
 END
 ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
+SET TIME_ZONE=@OLD_TIME_ZONE;
 
-/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
-/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
-/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+SET SQL_MODE=@OLD_SQL_MODE;
+SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
+SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
+SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT;
+SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS;
+SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-11-28 20:44:03
+-- Dump completed on 2026-12-02 21:15:09

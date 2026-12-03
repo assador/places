@@ -73,7 +73,7 @@ export const point2coords = (p: Point, m: string, h: string): string => {
 	);
 };
 export const unixTimestampToISO8601 = (ms: number | undefined): string => {
-	if (!ms) return '';
+	if (ms === undefined) return ''; // What if it’s a true zero? Who knows…
 
 	const date = new Date(ms);
 	const pad = (n: number) => String(n).padStart(2, '0');
