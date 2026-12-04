@@ -155,7 +155,7 @@
 								class="button-read"
 								:class="{ 'button-pressed': reading === object.id }"
 								:title="mainStore.t.i.buttons.read"
-								@click="reading = object.id"
+								@click="reading = reading === object.id ? null : object.id"
 							>
 								<span class="icon icon icon-triangle icon-triangle_right" />
 							</button>
@@ -223,7 +223,7 @@ export default {
 
 <script setup lang="ts">
 import _ from 'lodash';
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useMainStore } from '@/stores/main';
 import {
 	Dictionary,
@@ -250,8 +250,6 @@ const mainStore = useMainStore();
 type DictionaryNameKey = keyof Dictionary['s']['name'];
 type DictionaryDescKey = keyof Dictionary['s']['desc'];
 
-const reading = ref<string | null>(null);
-
 const folders = computed((): Record<string, Folder> => {
 	return mainStore.treeParams[props.what].folders;
 });
@@ -272,6 +270,24 @@ const entities = computed((): SettingsVocRec[] => {
 		default:
 			return [];
 	}
+});
+
+const reading = ref<string | null>(null);
+
+const keyupReadCode = (e: KeyboardEvent): void => {
+	e.preventDefault();
+	e.stopPropagation();
+	if (reading.value === null) return;
+	const rec = mainStore.getSettingsUsersVocPublic[reading.value];
+	if (!rec) { reading.value = null; return; }
+	mainStore.setSetting(rec, e.code);
+	reading.value = null;
+};
+onMounted(() => {
+	document.addEventListener('keyup', keyupReadCode);
+});
+onUnmounted(() => {
+	document.removeEventListener('keyup', keyupReadCode);
 });
 </script>
 

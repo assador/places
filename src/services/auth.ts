@@ -2,7 +2,6 @@ import api from '@/api';
 import { ping } from '@/services/ping';
 import { buffer } from '@/services/buffer';
 import { confirm } from '@/services/confirm';
-import { ennobleError } from '@/shared/response';
 import { useMainStore } from '@/stores/main';
 import type { Router } from 'vue-router';
 
@@ -22,7 +21,7 @@ export const logoutRoutine = async (
 	api.post('logout.php', { userid, sessionid })
 ;
 
-const endSession = (): {
+const killSession = (): {
 	userid: string | null,
 	sessionid: string | null,
 } => {
@@ -56,11 +55,11 @@ export const startSession = async ({
 		ping.init();
 		buffer.init();
 	} catch (error) {
-		endSession();
+		killSession();
 		throw error;
 	}
 };
-export const killSession = async (): Promise<{
+export const endSession = async (sure = false): Promise<{
 	userid: string | null,
 	sessionid: string | null,
 } | false> => {
@@ -71,25 +70,25 @@ export const killSession = async (): Promise<{
 		mainStore.setMessage(mainStore.t.i.text.offlineExit, 3);
 		return false;
 	}
-	if (!mainStore.saved) {
+// TODO />
+
+	if (!mainStore.saved && !sure) {
 		const confirmed = await confirm.open(mainStore.t.i.text.notSaved);
 		if (!confirmed) return false;
 	}
-	return endSession();
+	return killSession();
 };
 
 export const login = async (login: string, password: string): Promise<void> => {
 	await startSession(await loginRoutine(login, password));
 };
-export const logout = async (router: Router): Promise<void> => {
-	const mainStore = useMainStore();
+export const logout = async (router: Router, sure = false): Promise<void> => {
+	const response = await endSession(sure);
+	if (response === false) return;
+	router.push({ name: 'Auth' });
 	try {
-		const response = await killSession();
-		if (response) {
-			router.push({ name: 'Auth' });
-			await logoutRoutine(response.userid, response.sessionid);
-		}
-	} catch (error) {
-		mainStore.setMessage(ennobleError(error));
+		await logoutRoutine(response.userid, response.sessionid);
+	} catch {
+		// Server session will expire automatically.
 	}
 };

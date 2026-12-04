@@ -772,10 +772,7 @@ onMounted(async () => {
 	common.idleTimeInterval = window.setInterval(() => {
 		if (++mainStore.idleTime >= constants.sessionlifetime) {
 			stopIdleTimer();
-			mainStore.$resetToDefault();
-			localStorage.removeItem('places-useruuid');
-			localStorage.removeItem('places-session');
-			router.push({ name: 'Auth' });
+			logout(router, true);
 		}
 	}, 1000);
 	await nextTick();

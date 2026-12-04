@@ -46,6 +46,7 @@ import { ref, onMounted } from 'vue';
 import { useMainStore } from '@/stores/main';
 import { useRouter } from 'vue-router';
 import { accountDeletionRoutine } from '@/services/account';
+import { logout } from '@/services/auth';
 import { ennobleError } from '@/shared/response';
 
 const mainStore = useMainStore();
@@ -74,11 +75,7 @@ const accountDeletionSubmit = async (): Promise<void> => {
 			leavePlaces.value,
 			leaveImages.value,
 		);
-		mainStore.$resetToDefault();
-		localStorage.removeItem('places-useruuid');
-		localStorage.removeItem('places-session');
-		mainStore.setMessage(mainStore.t.m.response.success.ok);
-		router.push({ name: 'Auth' });
+		logout(router, true);
 	} catch (error) {
 		mainStore.setMessage(ennobleError(error));
 	}
