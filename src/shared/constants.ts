@@ -1,5 +1,5 @@
 export const constants = {
-	version: 'v6.8.2:1',
+	version: 'v6.8.3:1',
 	keybindings: {
 		Backquote : 'trigger',
 		Digit1    : 'modeNormal',

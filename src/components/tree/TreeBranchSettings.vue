@@ -1,9 +1,6 @@
 <template>
 	<li
-		:id="
-			(instanceid === 'popupexporttree' ? 'to-export-' : '') +
-			'tree-menu-folder-' + folder.id
-		"
+		:id="'tree-menu-folder-' + folder.id"
 		:srt="folder.srt"
 		:title="mainStore.t.s.desc[folder.description as DictionaryDescKey]"
 		class="folder"
@@ -19,10 +16,6 @@
 				: undefined
 			"
 			class="folder-subs"
-			:class="{
-				'folder_editable': common.folderEditability,
-				'folder-subs-to-export': folder.virtual && instanceid === 'popupexporttree',
-			}"
 		>
 			<div
 				v-if="common.folderEditability"
@@ -30,28 +23,9 @@
 				:class="folder.open ? 'icon-triangle_down' : 'icon-triangle_right'"
 				@click.stop="mainStore.folderOpenClose({ folder })"
 			/>
-			<label
-				v-if="instanceid === 'popupexporttree'"
-				class="tree-item-checkbox-container"
-			>
-				<input
-					:id="'to-export-tree-menu-folder-checkbox-' + folder.id"
-					name="folderCheckbox"
-					type="checkbox"
-					class="tree-item-checkbox"
-					:checked="common.foldersCheckedIds.has(folder.id ?? 'null')"
-					@change="e => selectFolderToExport(
-						folder.id,
-						(e.currentTarget as HTMLInputElement).checked,
-					)"
-				/>
-			</label>
 			<div
 				v-if="common.folderEditability"
-				:id="
-					(instanceid === 'popupexporttree' ? 'to-export-' : '') +
-					'tree-menu-folder-link-' + folder.id
-				"
+				:id="'tree-menu-folder-link-' + folder.id"
 				class="tree-folder__content"
 			>
 				<input
@@ -96,10 +70,7 @@
 				)"
 			>
 				<div
-					:id="
-						(instanceid === 'popupexporttree' ? 'to-export-' : '') +
-						'tree-menu-folder-link-' + folder.id
-					"
+					:id="'tree-menu-folder-link-' + folder.id"
 					class="tree-folder__content"
 				>
 					<div
@@ -140,10 +111,7 @@
 			</ul>
 		</div>
 		<div
-			:id="
-				(instanceid === 'popupexporttree' ? 'to-export-folder-' : '') +
-				folder.id
-			"
+			:id="`${folder.id}`"
 			class="folder-items"
 			:class="{
 				'folder_open': folder.open,
@@ -166,24 +134,6 @@
 					class="tree-item"
 					@click.stop.prevent
 				>
-					<div
-						v-if="instanceid === 'popupexporttree'"
-						class="tree-item-checkbox-container"
-					>
-						<input
-							:id="'to-export-setting-checkbox-' + object.id"
-							name="settingCheckbox"
-							type="checkbox"
-							class="to-export-setting-checkbox tree-item-checkbox"
-							:checked="mainStore.selectedToExport[props.what].includes(object.id)"
-							@change="e => mainStore.selectToExport(
-								props.what,
-								object.id,
-								(e.currentTarget as HTMLInputElement).checked,
-							)"
-							@click.stop
-						/>
-					</div>
 					<div
 						class="tree-item__content"
 						:class="{ placeholder: !object.name }"
@@ -273,7 +223,7 @@ export default {
 
 <script setup lang="ts">
 import _ from 'lodash';
-import { ref, computed, watch } from 'vue';
+import { ref, computed } from 'vue';
 import { useMainStore } from '@/stores/main';
 import {
 	Dictionary,
@@ -307,7 +257,7 @@ const folders = computed((): Record<string, Folder> => {
 });
 const settings = computed((): SettingsVocRec[] => {
 	const array: SettingsVocRec[] = [];
-	const dict = mainStore.settings.usersvoc;
+	const dict = mainStore.getSettingsUsersVocPublic;
 	for (const id in dict) {
 		if (!Object.hasOwn(dict, id)) continue;
 		const s = dict[id];
@@ -323,40 +273,6 @@ const entities = computed((): SettingsVocRec[] => {
 			return [];
 	}
 });
-const selectFolderToExport = (id: string | null, select: boolean): void => {
-	const currentArray = mainStore.selectedToExport[props.what];
-	const descendantsSet = mainStore.getDescendants(id, props.what);
-	if (select) {
-		mainStore.selectedToExport[props.what] = [
-			...new Set(currentArray).union(descendantsSet),
-		];
-	} else {
-		mainStore.selectedToExport[props.what] = [
-			...new Set(currentArray).difference(descendantsSet),
-		];
-	}
-};
-watch(() => mainStore.selectedToExport[props.what], (newIds) => {
-	if (props.what === 'settingsvoc') return;
-	const checkedFolders = new Set<string>();
-	if (newIds) {
-		for (const id of newIds) {
-			const directFolderId =
-				props.what === 'settings'
-					? mainStore[props.what].usersvoc[id]?.folderid
-					: mainStore[props.what][id]?.folderid
-			;
-			if (directFolderId) {
-				checkedFolders.add(directFolderId);
-				const ancestors = mainStore.getAncestors(directFolderId, props.what);
-				for (const ancestorId of ancestors) {
-					checkedFolders.add(ancestorId);
-				}
-			}
-		}
-	}
-	common.foldersCheckedIds = checkedFolders;
-}, { deep: true, immediate: true });
 </script>
 
 <style lang="scss" scoped>
@@ -535,9 +451,6 @@ ul {
 	display: flex;
 	gap: 8px;
 	align-items: center;
-	&-to-export {
-		margin-bottom: 12px;
-	}
 }
 #settings-header {
 	z-index: 10;

@@ -203,7 +203,7 @@ export interface ActionsEntity {
 		entityRecord: Record<string, unknown>,
 	) => string;
 	addPointToCurrent: (point: Point) => void;
-	upsertPointToCurrent: (props: BaseUpsertParams<Point>) => Point;
+	upsertPointToCurrent: (params?: UpsertPointParams) => void;
 }
 export interface ActionsImport {
 	addImported: (p: { mime: string; text: string; }) => Promise<void>;
@@ -211,8 +211,6 @@ export interface ActionsImport {
 	toggleToExport: (type: FolderContext, id: string) => void;
 }
 export interface ActionsInit {
-	reset: () => void;
-	unload: () => void;
 	setServerConfig: () => Promise<void>;
 	setUser: () => Promise<void>;
 	setEntities: () => Promise<void>;

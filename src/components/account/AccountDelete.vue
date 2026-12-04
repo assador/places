@@ -74,7 +74,9 @@ const accountDeletionSubmit = async (): Promise<void> => {
 			leavePlaces.value,
 			leaveImages.value,
 		);
-		mainStore.unload();
+		mainStore.$resetToDefault();
+		localStorage.removeItem('places-useruuid');
+		localStorage.removeItem('places-session');
 		mainStore.setMessage(mainStore.t.m.response.success.ok);
 		router.push({ name: 'Auth' });
 	} catch (error) {

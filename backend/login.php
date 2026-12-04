@@ -15,15 +15,14 @@ apiRun($ctx, function () use ($ctx) {
 			AND `confirmed` = 1
 		LIMIT 1
 	");
-	$query->execute([ ":login" => $data["authLogin"] ]);
+	$query->execute([ ":login" => $data["login"] ]);
 	$result = $query->fetch(PDO::FETCH_ASSOC);
 
-	if (!$result || !password_verify($data["authPassword"], $result["password"]))  {
+	if (!$result || !password_verify($data["password"], $result["password"]))  {
 		throw new ApiException(401, "invalid_credentials");
 	}
-	unset($result["password"]);
-	$result["session"] = createSession($ctx, $result["id"]);
-	$result["id"] = binToUuid($result["id"]);
-
-	apiSuccess($result);
+	apiSuccess([
+		"userid"    => binToUuid($result["id"]),
+		"sessionid" => createSession($ctx, $result["id"]),
+	]);
 });

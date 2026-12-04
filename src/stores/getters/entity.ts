@@ -10,6 +10,7 @@ import {
 	Folder,
 	Identifiable,
 	Image,
+	Measure,
 	Place,
 	Point,
 	PointDescription,
@@ -47,6 +48,13 @@ export function useGettersEntity(
 					?? state.temps.value[state.currentPointId.value]
 					?? null
 			) : null
+		);
+	});
+	const currentPointChain = computed((): Route | Measure | null => {
+		return (
+			state.mode.value === 'routes' ? currentRoute.value :
+			state.mode.value === 'measure' ? state.measure.value :
+			null
 		);
 	});
 	const currentPlace = computed((): Place | null => {
@@ -195,6 +203,7 @@ export function useGettersEntity(
 		notMeasureTempPointIds,
 		homePlace,
 		currentPoint,
+		currentPointChain,
 		currentPlace,
 		currentRoute,
 		getParentFolder,

@@ -699,46 +699,24 @@ export function useActionsEntity(
 		return image;
 	}
 	const addPointToCurrent = (point: Point): void => {
-		switch (store.mode.value) {
-			case 'routes':
-				if (
-					store.currentRoute.value &&
-					point.id !== store.currentRoute.value.points.at(-1)?.id &&
-					!(
-						point.id === store.currentPointId.value &&
-						store.isRoutePoint(point.id, store.currentRoute.value)
-					)
-				) {
-					store.addPointToPoints({
-						point: point,
-						entity: store.currentRoute.value,
-					});
-					return;
-				}
-				break;
-			case 'measure':
-				if (
-					point.id !== store.measure.value.points.at(-1)?.id &&
-					!(
-						point.id === store.currentPointId.value &&
-						store.isMeasurePoint(point.id)
-					)
-				) {
-					store.addPointToPoints({
-						point: point,
-						entity: store.measure.value,
-					});
-					return;
-				}
-				break;
-			default:
-				break;
-		}
+		const chain = store.currentPointChain;
+		if (!chain.value) return;
+		store.addPointToPoints({ point: point, entity: chain.value });
 	}
-	const upsertPointToCurrent = (props: BaseUpsertParams<Point>): Point => {
-		const point = createPoint({ added: true, ...props });
-		addPointToCurrent(point);
-		return point;
+	const upsertPointToCurrent = (params: UpsertPointParams = {}): void => {
+		const chain = store.currentPointChain;
+		if (!chain.value) return;
+		const where =
+			chain.value.type === 'route' ? store.points.value :
+			chain.value.type === 'measure' ? store.temps.value :
+			null
+		;
+		if (where === null) return;
+		upsertPoint({
+			where,
+			whom: chain.value,
+			...params
+		});
 	};
 
 // SEC Deleting Entities

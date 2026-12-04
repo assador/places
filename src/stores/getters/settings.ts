@@ -126,6 +126,17 @@ export function useGettersSettings(
 	const getSettingsUsersVoc = computed((): Record<string, SettingsVocRec> => {
 		return state.settings.value.usersvoc;
 	});
+	const getSettingsUsersVocPublic = computed((): Record<string, SettingsVocRec> => {
+		const voc: Record<string, SettingsVocRec> = {};
+		const dict = state.settings.value.usersvoc;
+		for (const id in dict) {
+			if (!Object.hasOwn(dict, id)) continue;
+			const rec = dict[id];
+			if (!rec.public) continue;
+			voc[id] = rec;
+		}
+		return voc;
+	});
 	const getSettings = computed((): SettingsMain => {
 		return {
 			enums: getSettingsEnums.value,
@@ -149,6 +160,7 @@ export function useGettersSettings(
 		getSettingsToBack,
 		getSettingsUser,
 		getSettingsUsersVoc,
+		getSettingsUsersVocPublic,
 	};
 };
 

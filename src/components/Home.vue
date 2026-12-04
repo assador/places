@@ -772,7 +772,9 @@ onMounted(async () => {
 	common.idleTimeInterval = window.setInterval(() => {
 		if (++mainStore.idleTime >= constants.sessionlifetime) {
 			stopIdleTimer();
-			mainStore.unload();
+			mainStore.$resetToDefault();
+			localStorage.removeItem('places-useruuid');
+			localStorage.removeItem('places-session');
 			router.push({ name: 'Auth' });
 		}
 	}, 1000);
@@ -868,7 +870,7 @@ const keyup = (e: KeyboardEvent): void => {
 					longitude: mainStore.center.longitude,
 				},
 			});
-		} else if (mainStore.mode === 'routes') {
+		} else if (mainStore.mode === 'routes' || mainStore.mode === 'measure') {
 			mainStore.upsertPointToCurrent({
 				props: {
 					latitude: mainStore.center.latitude,
@@ -889,7 +891,7 @@ const keyup = (e: KeyboardEvent): void => {
 		'exchange': () => showPopupExchange.value = true,
 		'save': () => db.saveEntities(),
 		'help': () => router.push({ name: 'HomeText', params: { what: 'about' } }),
-		'quit': () => { logout(); router.push({ name: 'Auth' }); },
+		'quit': () => logout(router),
 		'marks': () => mainStore.markersShowHide(),
 		'center': () => mainStore.centerMarkerShowHide(),
 		'undo': () => mainStore.undo(),

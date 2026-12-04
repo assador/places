@@ -22,11 +22,7 @@
 						id="actions-exit"
 						class="action-button"
 						:title="mainStore.t.i.hints.exit"
-						@click="() => {
-							$nextTick(async () => {
-								if (await logout()) router.push({ name: 'Auth' });
-							});
-						}"
+						@click="logout(router)"
 					>
 						<span class="icon icon-exit" />
 						<span>{{ mainStore.t.i.buttons.exit }}</span>

@@ -30,15 +30,6 @@ export function useActionsInit(
 	store: StoreMain,
 ): ActionsInit {
 
-	const reset = (): void => {
-		store.$resetToDefault();
-	};
-	const unload = (): void => {
-		store.refreshing.value = true;
-		reset();
-		localStorage.removeItem('places-useruuid');
-		localStorage.removeItem('places-session');
-	};
 	const takeAwayFromBuffer = async (): Promise<void> => {
 		if (!store.user.value || store.user.value.testaccount) return;
 
@@ -254,8 +245,6 @@ export function useActionsInit(
 	};
 
 	return {
-		reset,
-		unload,
 		setServerConfig,
 		setUser,
 		setEntities,

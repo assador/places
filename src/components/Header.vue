@@ -34,7 +34,7 @@
 							<button
 								type="button"
 								class="link menu-link message border_1"
-								@click="() => { logout(); router.push({ name: 'Auth' }); }"
+								@click="async () => await logout(router)"
 							>
 								{{ mainStore.t.i.buttons.exit }}
 							</button>

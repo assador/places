@@ -64,8 +64,8 @@
 						{{ mainStore.t.i.buttons.forgot }}
 					</button>
 				</div>
-				<div v-if="login.message">
-					{{ login.message }}
+				<div v-if="messageLogin">
+					{{ messageLogin }}
 				</div>
 			</form>
 			<form
@@ -86,8 +86,8 @@
 						{{ mainStore.t.i.buttons.sendPassword }}
 					</button>
 				</div>
-				<div v-if="forgot.message">
-					{{ forgot.message }}
+				<div v-if="messageForgot">
+					{{ messageForgot }}
 				</div>
 			</form>
 			<form
@@ -179,8 +179,8 @@
 						{{ mainStore.t.i.buttons.register }}
 					</button>
 				</div>
-				<div v-if="reg.message">
-					{{ reg.message }}
+				<div v-if="messageReg">
+					{{ messageReg }}
 				</div>
 			</form>
 			<div class="auth-separator" />
@@ -217,7 +217,7 @@ import { useMainStore } from '@/stores/main';
 import { useRouter } from 'vue-router';
 import type { usePWAInstall } from '@/shared/usepwainstall';
 
-import { logged, loginRoutine } from '@/services/auth';
+import { login } from '@/services/auth';
 import { forgotRoutine } from '@/services/forgot';
 import { regRoutine } from '@/services/reg';
 import { setBusy } from '@/services/common';
@@ -245,9 +245,9 @@ const regEmail = ref('');
 const regPhone = ref('');
 const forgotEmail = ref('');
 
-const login = ref({ message: '' });
-const forgot = ref({ message: '' });
-const reg = ref({ message: '' });
+const messageLogin = ref('');
+const messageForgot = ref('');
+const messageReg = ref('');
 
 const passwordShowHide = (input: HTMLInputElement): void => {
 	input.type = input.type === 'password' ? input.type = 'text' : 'password';
@@ -256,14 +256,10 @@ const authLoginSubmit = async (): Promise<void> => {
 	if (!authLogin.value || !authPassword.value) return;
 	mainStore.setBusy(true);
 	try {
-		await loginRoutine({
-			authLogin: authLogin.value,
-			authPassword: authPassword.value,
-		});
-		await logged();
+		await login(authLogin.value, authPassword.value);
 		router.push({ name: 'Home' });
 	} catch (error) {
-		login.value.message = ennobleError(error);
+		messageLogin.value = ennobleError(error);
 	} finally {
 		mainStore.setBusy(false);
 	}
@@ -282,7 +278,7 @@ const authRegSubmit = async (): Promise<void> => {
 		return;
 	}
 	if (regPassword.value !== regPasswordRepeat.value) {
-		reg.value.message = mainStore.t.m.errors.authreg.passwordsNotMatch;
+		messageReg.value = mainStore.t.m.errors.authreg.passwordsNotMatch;
 		return;
 	}
 	try {
@@ -294,18 +290,18 @@ const authRegSubmit = async (): Promise<void> => {
 			regPhone: regPhone.value,
 		});
 	} catch (error) {
-		reg.value.message = ennobleError(error);
+		messageReg.value = ennobleError(error);
 	}
 };
 const authForgotSubmit = async (): Promise<void> => {
 	if (document.getElementById('forgot-email-input')!.classList.contains('value_wrong')) {
-		forgot.value.message = mainStore.t.m.errors.mail.incorrectEmail;
+		messageForgot.value = mainStore.t.m.errors.mail.incorrectEmail;
 		return;
 	}
 	try {
 		await forgotRoutine(forgotEmail.value);
 	} catch (error) {
-		forgot.value.message = ennobleError(error);
+		messageForgot.value = ennobleError(error);
 	}
 };
 
