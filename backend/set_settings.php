@@ -18,8 +18,11 @@ apiRun($ctx, function () use ($ctx, $config) {
 	if (!isValidSession($ctx, $binUserId, $binSessionId)) {
 		throw new ApiException(401, "invalid_session");
 	}
-	if ($data["userid"] === $config["testaccountuuid"]) {
-		throw new ApiException(403, "test_account");
+	if (!userGroupsSatisfyConditions($ctx, $binUserId, [[
+			"parent" => "management",
+		]])
+	) {
+		throw new ApiException(403, "insufficient_permissions");
 	}
 
 	$ctx->db->beginTransaction();

@@ -352,6 +352,7 @@ export const isPointDescription = (value: unknown): value is PointDescription =>
 export const isMapState = (value: unknown): value is MapState =>
 	isRecord(value) &&
 	typeof value.provider === 'string' &&
+	typeof value.precision === 'number' &&
 	typeof value.zoom === 'number' &&
 	isRecord(value.center) &&
 	typeof value.center.latitude === 'number' &&

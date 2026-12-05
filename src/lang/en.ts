@@ -467,6 +467,7 @@ Your data won’t be saved to your account and will be cleared when you log o
 			'maps.geolocationWhenNoHome': 'Geolocation when no Home',
 			'maps.latitude': 'Default latitude',
 			'maps.longitude': 'Default longitude',
+			'maps.precision': 'Coordinate precision',
 			'maps.provider': 'Default map',
 			'maps.zoom': 'Default zoom',
 			'privacy': 'Privacy',

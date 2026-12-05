@@ -23,19 +23,21 @@ function userGroupsSatisfyConditions(AppContext $ctx, string $binUserId, array $
 		SELECT `id`, `parent` FROM `groups`
 		WHERE `id` IN (
 			SELECT `group` FROM `usergroup`
-			WHERE `user` = :user_id
+			WHERE `user` = :user_id AND `enabled` = 1
 		)
 	";
 	$params = [":user_id" => $binUserId];
 
 	$paramIndex = 0; 
 	$sqlBlocks = [];
+	$allowedFields = ["id", "parent"];
 
 	foreach ($conds as $group) {
 		if (!is_array($group) || empty($group)) continue;
 
 		$groupSqlParts = [];
 		foreach ($group as $key => $val) {
+			if (!in_array($key, $allowedFields, true)) continue;
 			if (!is_string($val) && !is_bool($val)) continue; 
 			$placeholder = ":" . $key . "_" . $paramIndex++;
 			$groupSqlParts[] = "`$key` = $placeholder";
@@ -46,6 +48,7 @@ function userGroupsSatisfyConditions(AppContext $ctx, string $binUserId, array $
 		}
 	}
 	if (!empty($sqlBlocks)) $sql .= " AND " . implode(" AND ", $sqlBlocks);
+	else return false;
 
 	$stmt = $ctx->db->prepare($sql);
 	$stmt->execute($params);

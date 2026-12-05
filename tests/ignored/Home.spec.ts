@@ -80,11 +80,12 @@ function createMainStoreState(): MainState {
 		lang: 'en',
 		map: {
 			center: {
-				latitude: Number(constants.map.initial.latitude),
-				longitude: Number(constants.map.initial.longitude),
+				latitude: 0,
+				longitude: 0,
 			},
+			precision: 7,
 			provider: 'osm',
-			zoom: Number(constants.map.initial.zoom),
+			zoom: 15,
 		},
 		measure: {
 			type: 'measure',

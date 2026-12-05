@@ -54,7 +54,7 @@ export const childrenCount = (
 export const clamp = (val: number, min: number, max: number): number => {
 	return Math.min(max, Math.max(min, val));
 };
-export const roundTo = (num: number, prc: number = constants.map.precision): number => {
+export const roundTo = (num: number, prc: number = 7): number => {
 	return Number(Math.round(Number(num + 'e+' + prc)) + 'e-' + prc);
 };
 

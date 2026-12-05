@@ -467,6 +467,7 @@ export const getT = () => ({
 			'maps.geolocationWhenNoHome': '启动时获取地理位置',
 			'maps.latitude': '默认纬度',
 			'maps.longitude': '默认经度',
+			'maps.precision': '坐标精度',
 			'maps.provider': '默认地图',
 			'maps.zoom': '默认缩放级别',
 			'privacy': '隐私',

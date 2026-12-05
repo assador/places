@@ -14,14 +14,6 @@ export const constants = {
 	backupscount: 10,
 	commonplacesonpagecount: 5,
 	commonroutesonpagecount: 5,
-	map: {
-		initial: {
-			latitude  : 0,
-			longitude : 0,
-			zoom      : 15,
-		},
-		precision: 7,
-	},
 	sidebars: {
 		top    : { act: 95, min: 0, max: Infinity },
 		right  : { act: 250, min: 0, max: Infinity },

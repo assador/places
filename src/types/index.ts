@@ -195,6 +195,7 @@ export interface GeoCoordinates {
 }
 export interface MapState {
 	provider: MapKey;
+	precision: number;
 	center: GeoCoordinates;
 	zoom: number;
 }

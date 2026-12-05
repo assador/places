@@ -162,6 +162,7 @@ export enum SettingKeyEnum {
 	Lang = '1',
 	MapLatitude = '24',
 	MapLongitude = '25',
+	mapPrecision = '27',
 	MapProvider = '3',
 	MapZoom = '26',
 };

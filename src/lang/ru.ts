@@ -467,6 +467,7 @@ export const getT = () => ({
 			'maps.geolocationWhenNoHome': 'Геолокация на старте',
 			'maps.latitude': 'Широта по умолчанию',
 			'maps.longitude': 'Долгота по умолчанию',
+			'maps.precision': 'Точность координат',
 			'maps.provider': 'Карта по умолчанию',
 			'maps.zoom': 'Масштаб по умолчанию',
 			'privacy': 'Приватность',

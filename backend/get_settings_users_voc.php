@@ -16,21 +16,6 @@ apiRun($ctx, function () use ($ctx) {
 		throw new ApiException(401, "invalid_session");
 	}
 
-	$stmt = $ctx->db->prepare("
-		SELECT 1
-		FROM `groups` g
-		INNER JOIN `usergroup` ug
-			ON g.`id` = ug.`group`
-		WHERE
-			ug.`user` = :userid
-			AND ug.`enabled` = 1
-			AND g.`parent` = 'management'
-		LIMIT 1
-	");
-	$stmt->bindValue(":userid", $binUserId, PDO::PARAM_LOB);
-	$stmt->execute();
-	$inManagement = (bool) $stmt->fetchColumn();
-
 	$voc = [];
 
 	$stmt = $ctx->db->query("
@@ -48,8 +33,6 @@ apiRun($ctx, function () use ($ctx) {
 	");
 
 	while ($item = $stmt->fetch(PDO::FETCH_ASSOC)) {
-		if (!(bool) $item["public"] && !$inManagement) continue;
-
 		$id = (int) $item["id"];
 		$type = (int) $item["type"];
 		$baseval = castSettingValue($item["baseval"], $type);

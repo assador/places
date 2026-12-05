@@ -109,11 +109,12 @@ export const useMainStore = defineStore('main', () => {
 		lang: ref<string>(getBrowserLanguage()),
 		map: ref<MapState>({
 			center: {
-				latitude: Number(constants.map.initial.latitude),
-				longitude: Number(constants.map.initial.longitude),
+				latitude: 0,
+				longitude: 0,
 			},
+			precision: 7,
 			provider: 'osm',
-			zoom: Number(constants.map.initial.zoom),
+			zoom: 15,
 		}),
 		measure: ref<Measure>({
 			type: 'measure',
