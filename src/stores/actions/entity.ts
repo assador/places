@@ -147,8 +147,8 @@ export function useActionsEntity(
 	const createPoint = initPointFactory(
 		() => store.user.value?.id ?? null,
 		() => ({
-			latitude: store.center.value.latitude,
-			longitude: store.center.value.longitude
+			latitude: store.map.value.center.latitude,
+			longitude: store.map.value.center.longitude
 		}),
 	);
 	const createPlace = initPlaceFactory(() => store.user.value?.id ?? null);
@@ -170,7 +170,7 @@ export function useActionsEntity(
 		store.currentPointId.value = point?.id ?? null;
 		if (!point) return;
 		if (point.altitude === null) store.setPointAltitude(point);
-		if (center !== false && point) store.center.value = {
+		if (center !== false && point) store.map.value.center = {
 			latitude: point.latitude,
 			longitude: point.longitude,
 		};

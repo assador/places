@@ -52,7 +52,7 @@ export function useGeolocation() {
 				throw error;
 			}
 		}
-		mainStore.center = {
+		mainStore.map.center = {
 			latitude: center.latitude,
 			longitude: center.longitude,
 		};

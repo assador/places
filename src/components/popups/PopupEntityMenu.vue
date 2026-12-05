@@ -89,8 +89,8 @@
 					if (object.type === 'place') {
 						mainStore.upsertPlaceFollowing(object, {
 							props: {
-								latitude: mainStore.center.latitude,
-								longitude: mainStore.center.longitude,
+								latitude: mainStore.map.center.latitude,
+								longitude: mainStore.map.center.longitude,
 							},
 						});
 					} else if (object.type === 'route') {
@@ -104,8 +104,8 @@
 					} else if (object.type === 'folder' && context === 'places') {
 						mainStore.upsertPlace({
 							props: {
-								latitude: mainStore.center.latitude,
-								longitude: mainStore.center.longitude,
+								latitude: mainStore.map.center.latitude,
+								longitude: mainStore.map.center.longitude,
 								folderid: object.id,
 							},
 						});
@@ -386,7 +386,6 @@ const handlePopupUpdate = (show: boolean): void => {
 		&:is(h2) {
 			margin: -30px 0 0 0;
 			padding-right: 40px;
-			max-width: 10em;
 			cursor: default;
 		}
 		.icon {

@@ -246,7 +246,7 @@
 		>
 			<component
 				v-if="showMap"
-				:is="maps[mainStore.activeMapIndex].component"
+				:is="maps[mainStore.map.provider].component"
 			/>
 		</div>
 
@@ -330,7 +330,7 @@
 				<span class="nobr">
 					<input
 						id="center-coordinates-latitude"
-						v-model.number.trim="mainStore.center.latitude"
+						v-model.number.trim="mainStore.map.center.latitude"
 						placeholder="latitude"
 						:title="mainStore.t.i.captions.latitude"
 					/>
@@ -339,7 +339,7 @@
 				<span class="nobr">
 					<input
 						id="center-coordinates-longitude"
-						v-model.number.trim="mainStore.center.longitude"
+						v-model.number.trim="mainStore.map.center.longitude"
 						placeholder="longitude"
 						:title="mainStore.t.i.captions.longitude"
 					/>
@@ -484,20 +484,19 @@
 	<Teleport :to="common.compact === 2 ? '#dashboard-controls-choosemap' : '#bottom-controls-choosemap'">
 		<div class="map-actions">
 			<select
+				v-model="mainStore.map.provider"
 				:title="mainStore.t.i.hints.mapProvider"
-				@change="e => mainStore.activeMapIndex = (e.currentTarget as HTMLSelectElement).selectedIndex"
 			>
 				<option
-					v-for="(map, index) in maps"
-					:key="index"
-					:value="map.componentName"
-					:selected="map.componentName === maps[mainStore.activeMapIndex].componentName"
+					v-for="(map, key) in maps"
+					:key="key"
+					:value="key"
 				>
 					{{ map.name }}
 				</option>
 			</select>
 			<button
-				v-if="mainStore.activeMapIndex === 0"
+				v-if="mainStore.map.provider === 'osm'"
 				type="button"
 				id="actions-tiles"
 				class="action-button"
@@ -621,24 +620,25 @@ import ControlsGeolocation from '@/components/controls/ControlsGeolocation.vue';
 import ControlsOther from '@/components/controls/ControlsOther.vue';
 import ControlsState from '@/components/controls/ControlsState.vue';
 
-const maps = [
-	{
+const mainStore = useMainStore();
+const router = useRouter();
+
+const maps = computed(() => ({
+	osm: {
 		name: 'OpenStreetMap',
 		component: defineAsyncComponent(() =>
 			import('@/components/maps/MapOpenStreetMap.vue')
 		),
 		componentName: 'PlacesMapOpenStreetMap',
-	}, {
+	},
+	yandex: {
 		name: 'Яндекс.Карты',
 		component: defineAsyncComponent(() =>
 			import('@/components/maps/MapYandex.vue')
 		),
 		componentName: 'PlacesMapYandex',
-	}
-];
-const mainStore = useMainStore();
-const router = useRouter();
-
+	},
+}));
 const extmap = ref<any>(null);
 provide('extmap', extmap);
 const showMap = ref(true);
@@ -698,28 +698,6 @@ const commonRoutesOnPageCount = ref(constants.commonroutesonpagecount);
 provide('commonRoutesOnPageCount', commonRoutesOnPageCount);
 const commonPlacesShow = ref(false);
 const commonRoutesShow = ref(false);
-
-const changeMode = (mode: string): void => {
-	switch (mode) {
-		case 'normal':
-			mainStore.mode = 'normal';
-			mainStore.measure.show = false;
-			mainStore.placesShow.show = true;
-			if (mainStore.placesShow.first) mainStore.placesShow.first = false;
-			break;
-		case 'routes':
-			mainStore.mode = 'routes';
-			mainStore.measure.show = false;
-			mainStore.routesShow.show = true;
-			if (mainStore.routesShow.first) mainStore.routesShow.first = false;
-			break;
-		case 'measure':
-			mainStore.mode = 'measure';
-			mainStore.measure.show = true;
-			break;
-	}
-};
-provide('changeMode', changeMode);
 
 const focusCurrent = async (input: HTMLElement | null): Promise<void> => {
 	if (!input) return;
@@ -852,34 +830,30 @@ const keyup = (e: KeyboardEvent): void => {
 		isPrefixActive.value = false;
 		return;
 	}
-	const actionKey =
-		mainStore.getKeybindings.byCode[e.code] ??
-		(constants.keybindings as Record<string, string>)[e.code] ??
-		null
-	;
+	const actionKey = mainStore.getKeybindings.byCode[e.code] ?? null;
 	if (actionKey === null) return;
 	blur();
 	const upsert = (): void => {
 		if (mainStore.mode === 'normal') {
 			mainStore.upsertPlaceFollowing(mainStore.currentPlace, {
 				props: {
-					latitude: mainStore.center.latitude,
-					longitude: mainStore.center.longitude,
+					latitude: mainStore.map.center.latitude,
+					longitude: mainStore.map.center.longitude,
 				},
 			});
 		} else if (mainStore.mode === 'routes' || mainStore.mode === 'measure') {
 			mainStore.upsertPointToCurrent({
 				props: {
-					latitude: mainStore.center.latitude,
-					longitude: mainStore.center.longitude,
+					latitude: mainStore.map.center.latitude,
+					longitude: mainStore.map.center.longitude,
 				},
 			});
 		}
 	}
 	const actions: Record<string, () => void> = {
-		'modeNormal': () => changeMode('normal'),
-		'modeRoutes': () => changeMode('routes'),
-		'modeMeasure': () => changeMode('measure'),
+		'modeNormal': () => mainStore.changeMode('normal'),
+		'modeRoutes': () => mainStore.changeMode('routes'),
+		'modeMeasure': () => mainStore.changeMode('measure'),
 		'showPlaces': () => mainStore.placesShow.show = !mainStore.placesShow.show,
 		'showRoutes': () => mainStore.routesShow.show = !mainStore.routesShow.show,
 		'showTemps': () => mainStore.tempsShow.show = !mainStore.tempsShow.show,

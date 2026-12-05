@@ -46,7 +46,7 @@ const centerTo = (): boolean => {
 		point = mainStore.getPointById(mainStore.currentPointId);
 	}
 	if (point) {
-		mainStore.center = {
+		mainStore.map.center = {
 			latitude: point.latitude,
 			longitude: point.longitude,
 		};

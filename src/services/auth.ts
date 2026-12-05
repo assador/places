@@ -50,6 +50,7 @@ export const startSession = async ({
 		await mainStore.setSettingsOptions();
 		await mainStore.setSettingsUsersVoc();
 		await mainStore.setSettingsUser();
+		mainStore.applySettings();
 		await mainStore.setEntities();
 		mainStore.ready = true;
 		ping.init();

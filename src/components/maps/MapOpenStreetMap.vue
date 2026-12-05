@@ -416,10 +416,10 @@ const map = ref<L.Map>();
 
 const mapCenter = computed(() => ({
 	coords: [
-		mainStore.center.latitude,
-		mainStore.center.longitude,
+		mainStore.map.center.latitude,
+		mainStore.map.center.longitude,
 	],
-	zoom: mainStore.zoom,
+	zoom: mainStore.map.zoom,
 }));
 
 const isOffline = computed(() => mainStore.offlineMode || !mainStore.online);

@@ -1,6 +1,7 @@
 import { Folder, FolderContext } from '@/types';
 import {
 	Setting,
+	SettingKeyEnum,
 	SettingType,
 	SettingsEnum,
 	SettingsOption,
@@ -9,6 +10,7 @@ import {
 } from '@/types/settings';
 import {
 	isFolder,
+	isMapKey,
 	isSetting,
 	isSettingsEnum,
 	isSettingsOption,
@@ -32,6 +34,7 @@ import {
 import { useMainStore } from '@/stores/main';
 import {
 	findInDictByMinMaxKey,
+	getBrowserLanguage,
 	getSrts,
 	nextStringedNumericKey,
 } from '@/shared/common';
@@ -459,8 +462,42 @@ export function useActionsSettings(
 			throw error;
 		}
 	};
+	const applySettings = (): void => {
+		const colorTheme = store.getSettingValue(SettingKeyEnum.ColorTheme);
+		const lang = store.getSettingValue(SettingKeyEnum.Lang);
+		const mapLatitude = store.getSettingValue(SettingKeyEnum.MapLatitude);
+		const mapLongitude = store.getSettingValue(SettingKeyEnum.MapLongitude);
+		const mapProvider = store.getSettingValue(SettingKeyEnum.MapProvider);
+		const mapZoom = store.getSettingValue(SettingKeyEnum.MapZoom);
+
+		store.colorTheme.value = typeof colorTheme === 'string'
+			? colorTheme
+			: 'brown'
+		;
+		store.lang.value = typeof lang === 'string'
+			? lang
+			: getBrowserLanguage()
+		;
+		store.map.value.center.latitude = typeof mapLatitude === 'number'
+			? mapLatitude
+			: 0
+		;
+		store.map.value.center.longitude = typeof mapLongitude === 'number'
+			? mapLongitude
+			: 0
+		;
+		store.map.value.provider = isMapKey(mapProvider)
+			? mapProvider
+			: 'osm'
+		;
+		store.map.value.zoom = typeof mapZoom === 'number'
+			? mapZoom
+			: 15
+		;
+	};
 
 	return {
+		applySettings,
 		clearSettings,
 		clearSettingsEnums,
 		clearSettingsGroups,

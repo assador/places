@@ -1,25 +1,5 @@
 export const constants = {
-	version: 'v6.8.3:1',
-	keybindings: {
-		Backquote : 'trigger',
-		Digit1    : 'modeNormal',
-		Digit2    : 'modeRoutes',
-		Digit3    : 'modeMeasure',
-		KeyP      : 'showPlaces',
-		KeyR      : 'showRoutes',
-		KeyT      : 'showTemps',
-		KeyA      : 'add',
-		KeyD      : 'delete',
-		KeyF      : 'addFolder',
-		KeyE      : 'exchange',
-		KeyS      : 'save',
-		KeyH      : 'help',
-		KeyQ      : 'quit',
-		KeyM      : 'marks',
-		KeyC      : 'center',
-		KeyZ      : 'undo',
-		KeyY      : 'redo',
-	},
+	version: 'v6.8.4:1',
 	dirs: {
 		uploads: {
 			images: {

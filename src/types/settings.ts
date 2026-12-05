@@ -158,8 +158,12 @@ export type BufferSettingCollectionKey = typeof BUFFER_SETTING_COLLECTION_KEYS[n
 export type BufferSettingCollection = SettingCollection;
 
 export enum SettingKeyEnum {
-	Lang = '1',
 	ColorTheme = '2',
+	Lang = '1',
+	MapLatitude = '24',
+	MapLongitude = '25',
+	MapProvider = '3',
+	MapZoom = '26',
 };
 
 export const vocLangs = [

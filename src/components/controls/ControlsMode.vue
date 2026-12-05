@@ -7,7 +7,7 @@
 			:class="{ 'button-pressed': mainStore.mode === 'normal' }"
 			:title="mainStore.t.i.captions.modeNormal"
 			accesskey="m"
-			@click="changeMode('normal')"
+			@click="mainStore.changeMode('normal')"
 		>
 			<span class="icon icon-geomark-1" />
 			<span>{{ mainStore.t.i.buttons.normal }}</span>
@@ -19,7 +19,7 @@
 			:class="{ 'button-pressed': mainStore.mode === 'routes' }"
 			:title="mainStore.t.i.captions.modeRoutes"
 			accesskey="m"
-			@click="changeMode('routes')"
+			@click="mainStore.changeMode('routes')"
 		>
 			<span class="icon icon-route" />
 			<span>{{ mainStore.t.i.buttons.routes }}</span>
@@ -31,7 +31,7 @@
 			:class="{ 'button-pressed': mainStore.mode === 'measure' }"
 			:title="mainStore.t.i.captions.modeMeasure"
 			accesskey="m"
-			@click="changeMode('measure')"
+			@click="mainStore.changeMode('measure')"
 		>
 			<span class="icon icon-ruler" />
 			<span>{{ mainStore.t.i.buttons.measure }}</span>
@@ -40,10 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { inject } from 'vue';
 import { useMainStore } from '@/stores/main';
-
-const changeMode = inject<(mode: string) => void>('changeMode', () => {});
 
 const mainStore = useMainStore();
 </script>

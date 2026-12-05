@@ -6,10 +6,10 @@
 			:settings="{
 				location: {
 					center: [
-						mainStore.center.longitude,
-						mainStore.center.latitude,
+						mainStore.map.center.longitude,
+						mainStore.map.center.latitude,
 					],
-					zoom: mainStore.zoom,
+					zoom: mainStore.map.zoom,
 				},
 			}"
 		>
@@ -489,8 +489,8 @@ createYmapsOptions({ apikey: 'f81dd454-9378-4883-86ae-c84eb24d72d6' });
 
 const mapCenter = computed(() => ({
 	coordinates: [
-		mainStore.center.longitude,
-		mainStore.center.latitude,
+		mainStore.map.center.longitude,
+		mainStore.map.center.latitude,
 	] as LngLat,
 }));
 

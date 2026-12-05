@@ -1,5 +1,17 @@
-import { StoreMain, StoreAdmin, ActionsUI, ActionsUIAdmin } from '@/stores/types';
-import { Place, Route, Folder, GeomarksState, FolderContext } from '@/types';
+import {
+	Folder,
+	FolderContext,
+	GeomarksState,
+	Mode,
+	Place,
+	Route,
+} from '@/types';
+import {
+	ActionsUI,
+	ActionsUIAdmin,
+	StoreAdmin,
+	StoreMain,
+} from '@/stores/types';
 import { isFolder, isPlace, isRoute } from '@/guards';
 import { constants } from '@/shared/constants';
 import { distanceOnSphere } from '@/shared/common';
@@ -8,6 +20,26 @@ export function useActionsUI(
 	store: StoreMain,
 ): ActionsUI {
 
+	const changeMode = (mode: Mode): void => {
+		switch (mode) {
+			case 'normal':
+				store.mode.value = 'normal';
+				store.measure.value.show = false;
+				store.placesShow.value.show = true;
+				if (store.placesShow.value.first) store.placesShow.value.first = false;
+				break;
+			case 'routes':
+				store.mode.value = 'routes';
+				store.measure.value.show = false;
+				store.routesShow.value.show = true;
+				if (store.routesShow.value.first) store.routesShow.value.first = false;
+				break;
+			case 'measure':
+				store.mode.value = 'measure';
+				store.measure.value.show = true;
+				break;
+		}
+	};
 	const setBusy = (busy: boolean = true): void => {
 		if (busy) store.busyCount.value++;
 			else store.busyCount.value = Math.max(0, store.busyCount.value - 1);
@@ -264,12 +296,13 @@ export function useActionsUI(
 		{ latitude, longitude, zoom }:
 		{ latitude?: number; longitude?: number; zoom?: number; }
 	): void => {
-		if (typeof latitude === 'number') store.center.value.latitude = latitude;
-		if (typeof longitude === 'number') store.center.value.longitude = longitude;
-		if (typeof zoom === 'number') store.zoom.value = zoom;
+		if (typeof latitude === 'number') store.map.value.center.latitude = latitude;
+		if (typeof longitude === 'number') store.map.value.center.longitude = longitude;
+		if (typeof zoom === 'number') store.map.value.zoom = zoom;
 	};
 
 	return {
+		changeMode,
 		setBusy,
 		clearMessagesTiming,
 		setMessage,

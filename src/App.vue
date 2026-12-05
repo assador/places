@@ -2,7 +2,7 @@
 	<div
 		ref="container"
 		id="container"
-		:class="[`colortheme-${currentTheme}`]"
+		:class="[`colortheme-${mainStore.colorTheme}`]"
 	>
 		<div id="popup-root" />
 		<PopupConfirm />
@@ -22,9 +22,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, provide, onMounted } from 'vue'
+import { ref, provide, onMounted } from 'vue'
 import { PopupProps } from '@/types';
-import { SettingKeyEnum } from '@/types/settings';
 import { useMainStore } from '@/stores/main';
 import { usePWAInstall } from '@/shared/usepwainstall';
 
@@ -44,11 +43,6 @@ const popupBusy = ref<PopupProps>({
 		bottom: '0',
 		left: '0',
 	},
-});
-const currentTheme = computed(() => {
-	const theme = mainStore.settings.user[SettingKeyEnum.ColorTheme];
-	if (theme && !theme.deleted) return theme.val;
-	return 'brown';
 });
 const isMounted = ref(false);
 

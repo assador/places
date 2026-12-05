@@ -1,4 +1,4 @@
-import { ref, shallowRef, shallowReactive, toRaw, computed, watch } from 'vue';
+import { ref, shallowRef, shallowReactive, toRaw, watch } from 'vue';
 import { defineStore } from 'pinia';
 import { StoreMain, StoreMainStateRefs } from './types';
 import {
@@ -11,11 +11,12 @@ import {
     Dictionary,
     DragEntityPayload,
     FirstShow,
+    MapState,
     Measure,
     Mode,
     Tree,
 } from '@/types';
-import { SettingKeyEnum, SettingsMain } from '@/types/settings';
+import { SettingsMain } from '@/types/settings';
 
 import { constants } from '@/shared/constants';
 import { getT } from '@/lang/ru';
@@ -82,34 +83,13 @@ export const useMainStore = defineStore('main', () => {
 			get entities() { return settings.value.usersvoc; },
 		},
 	});
-	const currentLang = computed(() => {
-		const lang = settings.value.user[SettingKeyEnum.Lang];
-		if (lang && !lang.deleted) return lang.val;
-		return getBrowserLanguage();
-	});
 	const translation = shallowRef<Dictionary>(getT());
 
-	watch(currentLang, async (newLang) => {
-		try {
-			const module = await import(`@/lang/${newLang}.ts`);
-			if (typeof module.getT === 'function') {
-				translation.value = module.getT();
-			}
-		} catch (error) {
-			store.setMessage(`Failed to load dictionary for language: ${newLang}`);
-			throw error;
-		}
-	}, { immediate: false });
-
 	const store = {
-		activeMapIndex: ref<number>(0),
 		backup: ref<boolean>(true),
 		busyCount: ref<number>(0),
-		center: ref<Record<string, number>>({
-			latitude: Number(constants.map.initial.latitude),
-			longitude: Number(constants.map.initial.longitude),
-		}),
 		centerMarkerShow: ref<boolean>(true),
+		colorTheme: ref<string>('brown'),
 		commonMarkersShow: ref<boolean>(false),
 		commonPlaces: ref<Record<string, Place>>({}),
 		commonPlacesOnPageCount: ref<number>(constants.commonplacesonpagecount),
@@ -126,6 +106,15 @@ export const useMainStore = defineStore('main', () => {
 		first: ref<boolean>(true),
 		folders,
 		idleTime: ref<number>(0),
+		lang: ref<string>(getBrowserLanguage()),
+		map: ref<MapState>({
+			center: {
+				latitude: Number(constants.map.initial.latitude),
+				longitude: Number(constants.map.initial.longitude),
+			},
+			provider: 'osm',
+			zoom: Number(constants.map.initial.zoom),
+		}),
 		measure: ref<Measure>({
 			type: 'measure',
 			points: [],
@@ -167,7 +156,6 @@ export const useMainStore = defineStore('main', () => {
 		treeParams,
 		user: ref<User | null>(null),
 		users: ref<Record<string, Partial<User>>>({}),
-		zoom: ref<number>(constants.map.initial.zoom),
 	} as StoreMain;
 
 	const state = shallowReactive({ ...store });
@@ -235,6 +223,18 @@ export const useMainStore = defineStore('main', () => {
 		...actionsUI,
 	};
 	Object.assign(store, actions);
+
+	watch(store.lang, async (newLang) => {
+		try {
+			const module = await import(`@/lang/${newLang}.ts`);
+			if (typeof module.getT === 'function') {
+				translation.value = module.getT();
+			}
+		} catch (error) {
+			store.setMessage(`Failed to load dictionary for language: ${newLang}`);
+			throw error;
+		}
+	}, { immediate: false });
 
 	return store;
 }, {

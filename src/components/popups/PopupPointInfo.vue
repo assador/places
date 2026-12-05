@@ -215,8 +215,8 @@ const copyCoords = async (point: Point) => {
 const distanceFromCenter = computed((): number | undefined  => {
 	if (!common.pointInfo) return;
 	return roundTo(distanceOnSphere(
-		mainStore.center.latitude,
-		mainStore.center.longitude,
+		mainStore.map.center.latitude,
+		mainStore.map.center.longitude,
 		common.pointInfo.point.latitude,
 		common.pointInfo.point.longitude,
 	), 3);

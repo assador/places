@@ -57,14 +57,10 @@ const settings = ref<SettingsMain>({
 // Pinia store shape minimal implementation
 function createMainStoreState(): MainState {
 	return {
-		activeMapIndex: 0,
 		backup: true,
 		busyCount: 0,
-		center: {
-			latitude: Number(constants.map.initial.latitude),
-			longitude: Number(constants.map.initial.longitude),
-		},
 		centerMarkerShow: true,
+		colorTheme: 'brown',
 		commonMarkersShow: false,
 		commonPlaces: {},
 		commonPlacesOnPageCount: constants.commonplacesonpagecount,
@@ -81,6 +77,15 @@ function createMainStoreState(): MainState {
 		first: true,
 		folders: folders.value,
 		idleTime: 0,
+		lang: 'en',
+		map: {
+			center: {
+				latitude: Number(constants.map.initial.latitude),
+				longitude: Number(constants.map.initial.longitude),
+			},
+			provider: 'osm',
+			zoom: Number(constants.map.initial.zoom),
+		},
 		measure: {
 			type: 'measure',
 			points: [],
@@ -142,7 +147,6 @@ function createMainStoreState(): MainState {
 		},
 		user: null,
 		users: {},
-		zoom: Number(constants.map.initial.zoom),
 	};
 }
 

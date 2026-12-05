@@ -10,6 +10,8 @@ import {
 	Image,
 	ImageableContext, IMAGEABLE_CONTEXT,
 	ImageableEntity,
+	MapKey, MAP_KEYS,
+	MapState,
 	Measure,
 	Place,
 	Point,
@@ -346,6 +348,19 @@ export const isPointDescription = (value: unknown): value is PointDescription =>
 		return false;
 	}
 	return true;
+};
+export const isMapState = (value: unknown): value is MapState =>
+	isRecord(value) &&
+	typeof value.provider === 'string' &&
+	typeof value.zoom === 'number' &&
+	isRecord(value.center) &&
+	typeof value.center.latitude === 'number' &&
+	typeof value.center.longitude === 'number' &&
+	isOptionalNumber(value.center.altitude)
+;
+
+export const isMapKey = (value: unknown): value is MapKey => {
+	return typeof value === 'string' && (MAP_KEYS as readonly string[]).includes(value);
 };
 export const isDictKey = (value: unknown): value is DictKey => {
 	return typeof value === 'string' && (DICT_KEYS as readonly string[]).includes(value);

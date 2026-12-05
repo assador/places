@@ -180,6 +180,25 @@ export interface FirstShow {
 	first: boolean;
 }
 
+// SEC Maps
+
+export const MAP_KEYS = [
+	'osm',
+	'yandex',
+] as const;
+export type MapKey = typeof MAP_KEYS[number];
+
+export interface GeoCoordinates {
+	latitude: number;
+	longitude: number;
+	altitude?: number | null;
+}
+export interface MapState {
+	provider: MapKey;
+	center: GeoCoordinates;
+	zoom: number;
+}
+
 // SEC Types
 
 export const DICT_KEYS = [

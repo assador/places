@@ -1,14 +1,8 @@
 <template>
 	<div id="dashboard">
 		<select
+			v-model="mainStore.lang"
 			id="dashboard-langs"
-			:value="mainStore.getSettingValue(SettingKeyEnum.Lang)"
-			@change="e => {
-				mainStore.setSetting(
-					mainStore.settings.usersvoc[SettingKeyEnum.Lang],
-					(e.currentTarget as HTMLSelectElement).value,
-				);
-			}"
 		>
 			<option
 				v-for="(l, i) in
@@ -23,14 +17,8 @@
 			</option>
 		</select>
 		<select
+			v-model="mainStore.colorTheme"
 			id="dashboard-colorthemes"
-			:value="mainStore.getSettingValue(SettingKeyEnum.ColorTheme)"
-			@change="e => {
-				mainStore.setSetting(
-					mainStore.settings.usersvoc[SettingKeyEnum.ColorTheme],
-					(e.currentTarget as HTMLSelectElement).value,
-				);
-			}"
 		>
 			<option
 				v-for="(c, i) in

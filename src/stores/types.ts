@@ -16,6 +16,7 @@ import {
 	Group,
 	Image,
 	ImageableEntity,
+	MapState,
 	Measure,
 	Mode,
 	Place,
@@ -65,11 +66,10 @@ export type UpsertPlaceParams = BaseUpsertParams<PlaceWithCoordinates> & {
 };
 
 export interface MainState {
-	activeMapIndex: number;
 	backup: boolean;
 	busyCount: number;
-	center: Record<string, number>;
 	centerMarkerShow: boolean;
+	colorTheme: string,
 	commonMarkersShow: boolean;
 	commonPlaces: Record<string, Place>;
 	commonPlacesOnPageCount: number;
@@ -86,6 +86,8 @@ export interface MainState {
 	first: boolean;
 	folders: Record<string, Folder>;
 	idleTime: number;
+	lang: string,
+	map: MapState;
 	measure: Measure;
 	messages: string[];
 	messagesMouseOver: boolean;
@@ -119,7 +121,6 @@ export interface MainState {
 	treeParams: Record<string, Tree>;
 	user: User | null;
 	users: Record<string, Partial<User>>;
-	zoom: number;
 }
 
 export type StoreMainStateRefs = {
@@ -232,6 +233,7 @@ export interface ActionsService {
 	setPointAltitude: (entity: Point) => Promise<void>;
 }
 export interface ActionsSettings {
+	applySettings: () => void;
 	clearSettings: () => void;
 	clearSettingsEnums: () => void;
 	clearSettingsGroups: () => void;
@@ -247,6 +249,7 @@ export interface ActionsSettings {
 	setSettingsUser: () => Promise<void>;
 }
 export interface ActionsUI {
+	changeMode: (mode: Mode) => void;
 	setBusy: (busy: boolean) => void;
 	clearMessagesTiming: () => void;
 	setMessage: (message: string, secondsForAll?: number, secondsForOne?: number) => void;

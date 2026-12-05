@@ -168,8 +168,8 @@
 						if (folder.context === 'places') {
 							mainStore.upsertPlaceFollowing(mainStore.currentPlace, {
 								props: {
-									latitude: mainStore.center.latitude,
-									longitude: mainStore.center.longitude,
+									latitude: mainStore.map.center.latitude,
+									longitude: mainStore.map.center.longitude,
 								},
 							});
 							focusCurrent(currentPlaceNameInputRef);
@@ -457,17 +457,18 @@ const contextPlaceRoute = (e: PointerEvent, o: Place | Route): void => {
 	} else {
 		const point = isPlace(o) ? mainStore.getPointById(o.pointid) : undefined;
 		if (!point) return;
-		if (mainStore.mode === 'measure') {
-			mainStore.addPointToPoints({
-				point: point,
-				entity: mainStore.measure,
-			});
-		} else if (mainStore.mode === 'routes') {
+		if (mainStore.mode === 'routes') {
 			const route = mainStore.currentRoute;
 			if (!route) return;
 			mainStore.addPointToPoints({
 				point: point,
 				entity: route,
+			});
+		} else {
+			mainStore.changeMode('measure');
+			mainStore.addPointToPoints({
+				point: point,
+				entity: mainStore.measure,
 			});
 		}
 	}
