@@ -5,6 +5,7 @@ import {
 	Setting,
 	SettingCollection,
 	SettingCollectionToBack,
+	SettingKeyEnum,
 	SettingsAdmin,
 	SettingsEnum,
 	SettingsMain,
@@ -69,6 +70,17 @@ export function useGettersSettings(
 			user: collectModifiedSettings(state.settings.value.user),
 		};
 	});
+	const getSettingValue = (id: string) => {
+		const userRec = state.settings.value.user[id];
+		return userRec && !userRec.deleted
+			? userRec.val
+			: state.settings.value.usersvoc[id]?.baseval
+		;
+	};
+	const getPrecision = computed((): number => {
+		const p = getSettingValue(SettingKeyEnum.mapPrecision);
+		return typeof p === 'number' && p >= 0 && Number.isInteger(p) ? p : 7;
+	});
 	const getOptionLabel = ({ val, extra }: Partial<SettingsOption>): string | undefined => {
 		if (!extra) return String(val);
 		if (Object.hasOwn(state.t.value.s.extra, extra)) {
@@ -83,13 +95,6 @@ export function useGettersSettings(
 			'srt',
 		);
 		return options.length ? options : undefined;
-	};
-	const getSettingValue = (id: string) => {
-		const userRec = state.settings.value.user[id];
-		return userRec && !userRec.deleted
-			? userRec.val
-			: state.settings.value.usersvoc[id]?.baseval
-		;
 	};
 	const getKeybindings = computed((): {
 		byKey: Record<string, string>,
@@ -152,6 +157,7 @@ export function useGettersSettings(
 		getKeybindings,
 		getOptionLabel,
 		getOptionsForEnumId,
+		getPrecision,
 		getSettingValue,
 		getSettings,
 		getSettingsEnums,

@@ -544,7 +544,7 @@
 			</h2>
 			<span v-if="mainStore.measure.points.length > 1">
 				<span class="imp_02">
-					{{ mainStore.getDistance().toFixed(3) }}
+					{{ roundTo(mainStore.getDistance(), 3) }}
 				</span>
 				{{ mainStore.t.i.text.km }}
 			</span>
@@ -595,7 +595,7 @@ import { common, setBusy } from '@/services/common';
 import { logout } from '@/services/auth';
 import { useElementSize } from '@/services/sizes';
 import { useLightPointerDnD } from '@/services/dnd';
-import { clamp } from '@/shared/common';
+import { clamp, roundTo } from '@/shared/common';
 
 import { Place, PopupProps, PopupPosition } from '@/types';
 

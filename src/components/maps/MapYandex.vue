@@ -600,8 +600,8 @@ const markerDragEnd = async (pointId: string, coords: LngLat) => {
 	mainStore.changePoint({
 		entity: point,
 		change: {
-			latitude: Number(coords[1].toFixed(7)),
-			longitude: Number(coords[0].toFixed(7)),
+			latitude: Number(coords[1]),
+			longitude: Number(coords[0]),
 		},
 	});
 };
@@ -639,13 +639,13 @@ const updateState = (payload?: { coords?: (number | undefined)[], zoom?: number 
 	mainStore.updateMap({
 		latitude: Number(
 			payload && payload.coords && payload.coords[0]
-				? payload.coords[0].toFixed(7)
-				: map.value?.center[1].toFixed(7)
+				? payload.coords[0]
+				: map.value?.center[1]
 		),
 		longitude: Number(
 			payload && payload.coords && payload.coords[1]
-				? payload.coords[1].toFixed(7)
-				: map.value?.center[0].toFixed(7)
+				? payload.coords[1]
+				: map.value?.center[0]
 		),
 		zoom: Number(
 			payload && payload.zoom

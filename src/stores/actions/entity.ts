@@ -22,7 +22,7 @@ import {
 
 import { isPoint, isPlace, isRoute, isMeasure } from '@/guards';
 import { useGeolocation } from '@/services/geolocation';
-import { findInDictByMinMaxKey, getSrts } from '@/shared/common';
+import { findInDictByMinMaxKey, getSrts, roundTo } from '@/shared/common';
 
 // SEC Factories
 
@@ -147,8 +147,8 @@ export function useActionsEntity(
 	const createPoint = initPointFactory(
 		() => store.user.value?.id ?? null,
 		() => ({
-			latitude: store.map.value.center.latitude,
-			longitude: store.map.value.center.longitude
+			latitude: roundTo(store.map.value.center.latitude, store.getPrecision.value),
+			longitude: roundTo(store.map.value.center.longitude, store.getPrecision.value),
 		}),
 	);
 	const createPlace = initPlaceFactory(() => store.user.value?.id ?? null);
@@ -332,6 +332,10 @@ export function useActionsEntity(
 				store.newEntityPointId.value = point.id;
 				break;
 		}
+		if (point) {
+			point.latitude = roundTo(point.latitude, store.getPrecision.value);
+			point.longitude = roundTo(point.longitude, store.getPrecision.value);
+		}
 		if (point.altitude === null) store.setPointAltitude(point);
 		if (!silent) {
 			store.saved.value = false;
@@ -366,6 +370,9 @@ export function useActionsEntity(
 			}
 		}
 		const { latitude, longitude, altitude, ...placeProps } = props || {};
+		const prc = store.getPrecision.value;
+		const lat = latitude !== undefined ? roundTo(latitude, prc) : undefined;
+		const lon = longitude !== undefined ? roundTo(longitude, prc) : undefined;
 
 		let srt = 10;
 		if (typeof props?.srt === 'number') {
@@ -387,8 +394,8 @@ export function useActionsEntity(
 				if (object.pointid && store.points.value[object.pointid]) {
 					const pointToChange = store.points.value[object.pointid];
 					const pointChanges: Partial<Point> = { updated: true };
-					if (latitude !== undefined) pointChanges.latitude = latitude;
-					if (longitude !== undefined) pointChanges.longitude = longitude;
+					if (lat !== undefined) pointChanges.latitude = lat;
+					if (lon !== undefined) pointChanges.longitude = lon;
 					if (altitude !== undefined) pointChanges.altitude = altitude;
 					Object.assign(pointToChange, pointChanges);
 				}
@@ -399,8 +406,8 @@ export function useActionsEntity(
 				if (!point) {
 					point = createPoint({
 						added: true,
-						latitude: latitude ?? 0,
-						longitude: longitude ?? 0,
+						latitude: lat ?? 0,
+						longitude: lon ?? 0,
 						altitude: altitude ?? null,
 					});
 					store.points.value[point.id] = point;
@@ -417,11 +424,11 @@ export function useActionsEntity(
 			case 'clone': {
 				if (!object) return null;
 				let pointId = object.pointid;
-				if (latitude !== undefined || longitude !== undefined || altitude !== undefined) {
+				if (lat !== undefined || lon !== undefined || altitude !== undefined) {
 					const pointOriginal = pointId ? store.points.value[pointId] : null;
 					const pointNew = createPoint({
-						latitude: latitude ?? pointOriginal?.latitude ?? 0,
-						longitude: longitude ?? pointOriginal?.longitude ?? 0,
+						latitude: lat ?? pointOriginal?.latitude ?? 0,
+						longitude: lon ?? pointOriginal?.longitude ?? 0,
 						altitude: altitude !== undefined ? altitude : (pointOriginal?.altitude ?? null),
 						added: true,
 					});
@@ -911,6 +918,12 @@ export function useActionsEntity(
 	const changePoint = (
 		{ entity, change }: { entity: Point; change: Partial<Point>; }
 	): void => {
+		if (change.latitude !== undefined) change.latitude =
+			roundTo(change.latitude, store.getPrecision.value)
+		;
+		if (change.longitude !== undefined) change.longitude =
+			roundTo(change.longitude, store.getPrecision.value)
+		;
 		Object.assign(entity, change);
 		entity.updated = true;
 		if (store.newEntityPointId.value === entity.id) store.newEntityPointId.value = null;

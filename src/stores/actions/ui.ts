@@ -14,7 +14,7 @@ import {
 } from '@/stores/types';
 import { isFolder, isPlace, isRoute } from '@/guards';
 import { constants } from '@/shared/constants';
-import { distanceOnSphere } from '@/shared/common';
+import { distanceOnSphere, roundTo } from '@/shared/common';
 
 export function useActionsUI(
 	store: StoreMain,
@@ -296,8 +296,12 @@ export function useActionsUI(
 		{ latitude, longitude, zoom }:
 		{ latitude?: number; longitude?: number; zoom?: number; }
 	): void => {
-		if (typeof latitude === 'number') store.map.value.center.latitude = latitude;
-		if (typeof longitude === 'number') store.map.value.center.longitude = longitude;
+		if (typeof latitude === 'number') {
+			store.map.value.center.latitude = roundTo(latitude, store.getPrecision.value);
+		}
+		if (typeof longitude === 'number') {
+			store.map.value.center.longitude = roundTo(longitude, store.getPrecision.value);
+		}
 		if (typeof zoom === 'number') store.map.value.zoom = zoom;
 	};
 

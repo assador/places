@@ -55,6 +55,7 @@ export const clamp = (val: number, min: number, max: number): number => {
 	return Math.min(max, Math.max(min, val));
 };
 export const roundTo = (num: number, prc: number = 7): number => {
+	if (prc < 0 || !Number.isInteger(prc)) prc = 7;
 	return Number(Math.round(Number(num + 'e+' + prc)) + 'e-' + prc);
 };
 

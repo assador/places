@@ -467,7 +467,7 @@ export function useActionsSettings(
 		const lang = store.getSettingValue(SettingKeyEnum.Lang);
 		const mapLatitude = store.getSettingValue(SettingKeyEnum.MapLatitude);
 		const mapLongitude = store.getSettingValue(SettingKeyEnum.MapLongitude);
-		const mapPrecision = store.getSettingValue(SettingKeyEnum.mapPrecision);
+		const mapPrecision = store.getPrecision;
 		const mapProvider = store.getSettingValue(SettingKeyEnum.MapProvider);
 		const mapZoom = store.getSettingValue(SettingKeyEnum.MapZoom);
 

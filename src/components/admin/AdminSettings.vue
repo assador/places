@@ -234,8 +234,21 @@ const checkAll = (val: boolean): void => {
 	}
 };
 
-const settingsSubmit = (): void => {
-	saveSettingsAdmin();
+const settingsSubmit = async (): Promise<void> => {
+	mainStore.setBusy(true);
+	try {
+		await saveSettingsAdmin();
+		await mainStore.setSettingsEnums();
+		await mainStore.setSettingsOptions();
+		await mainStore.setSettingsGroups();
+		await mainStore.setSettingsUsersVoc();
+		await mainStore.setSettingsUser();
+		mainStore.applySettings();
+	} catch (error) {
+		mainStore.setMessage(ennobleError(error));
+	} finally {
+		mainStore.setBusy(false);
+	}
 };
 const settingsEnumsOptionsReset = async (): Promise<void> => {
 	mainStore.setBusy(true);
