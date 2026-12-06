@@ -365,6 +365,24 @@ export function useGettersSettingsAdmin(
 			...getAllModifiedUsersSettingsVoc.value,
 		};
 	});
+	const getNumberEnums = computed((): Record<string, SettingsEnum> => {
+		const enums: Record<string, SettingsEnum> = {};
+		for (const id in state.settings.value.enums) {
+			if (!Object.hasOwn(state.settings.value.enums, id)) continue;
+			const enm = state.settings.value.enums[id];
+			if (enm.valtype === 2) enums[id] = enm;
+		}
+		return enums;
+	});
+	const getStringEnums = computed((): Record<string, SettingsEnum> => {
+		const enums: Record<string, SettingsEnum> = {};
+		for (const id in state.settings.value.enums) {
+			if (!Object.hasOwn(state.settings.value.enums, id)) continue;
+			const enm = state.settings.value.enums[id];
+			if (enm.valtype === 3) enums[id] = enm;
+		}
+		return enums;
+	});
 	const getSettingsEnums = computed((): Record<string, SettingsEnum> => {
 		return state.settings.value.enums;
 	});
@@ -392,6 +410,7 @@ export function useGettersSettingsAdmin(
 		getAllModifiedSettingsEnums,
 		getAllModifiedSettingsOptions,
 		getAllModifiedUsersSettingsVoc,
+		getNumberEnums,
 		getOptionsForEnumId,
 		getSettings,
 		getSettingsEnums,
@@ -399,6 +418,7 @@ export function useGettersSettingsAdmin(
 		getSettingsOptions,
 		getSettingsToBack,
 		getSettingsUsersVoc,
+		getStringEnums,
 		isValidSettingsEnums,
 		isValidSettingsOptions,
 		isValidSettingsVoc,

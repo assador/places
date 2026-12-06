@@ -137,18 +137,25 @@
 						class="table-item__enumid"
 					>
 						<select
-							v-if="object.valtype > 1 && Object.keys(adminStore.settings.enums).length"
+							v-if="
+								object.valtype === 2 && Object.keys(adminStore.getNumberEnums).length ||
+								object.valtype === 3 && Object.keys(adminStore.getStringEnums).length
+							"
 							class="fieldwidth_100"
 							:class="{ focused: key === adminStore.settingsSortBy }"
 							:value="object.enumid"
 							@change="changeValue(object, 'enumid', $event)"
 						>
 							<option
-								v-for="e in adminStore.settings.enums"
+								v-for="e in
+									object.valtype === 2 ? adminStore.getNumberEnums :
+									object.valtype === 3 ? adminStore.getStringEnums :
+									{}
+								"
 								:key="e.id"
 								:value="e.id"
 							>
-								{{ e.name ? e.name : e.description ? e.id : e.id }}
+								{{ e.name || e.description || e.id }}
 							</option>
 						</select>
 					</div>

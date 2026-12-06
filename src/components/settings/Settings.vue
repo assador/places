@@ -1,10 +1,10 @@
 <template>
 	<div class="settings">
-		<div class="app-cell">
+		<div class="settings-header app-cell">
 			<Header />
 			<Messages />
 		</div>
-		<div class="centered">
+		<div class="settings-body app-cell">
 			<form
 				class="settings-form"
 				@submit.prevent="settingsSubmit"
@@ -70,9 +70,17 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
-.app-cell {
-	overflow: visible;
-	z-index: 1;
+.settings {
+	position: absolute;
+	top: 0; right: 0; bottom: 0; left: 0;
+	display: grid;
+	grid-template-rows: auto 1fr;
+}
+.settings-body {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 .settings-form {
 	display: flex;
