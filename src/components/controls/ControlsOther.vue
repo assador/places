@@ -17,16 +17,30 @@
 		>
 			<span class="icon icon-expand" />
 		</button>
-		<ControlsCenter v-if="common.compact === 2" :compact="true" />
+		<button
+			v-if="common.compact === 2"
+			type="button"
+			class="action-button"
+			:title="mainStore.t.i.captions.mapCenterCoords"
+			@pointerdown.stop
+			@pointerup.stop="e => {
+				popupCenterProps.position = calculatePopupPosition(e);
+				popupCenterProps.show = !popupCenterProps.show;
+			}"
+		>
+			<span class="icon icon-cross" />
+		</button>
+		<PopupCenter v-if="common.compact === 2" />
 	</div>
 </template>
 
 <script setup lang="ts">
-import { ref, Ref, inject } from 'vue';
-import { Point } from '@/types';
+import { ref, Ref, provide, inject } from 'vue';
+import { Point, PopupProps } from '@/types';
 import { common } from '@/services/common';
 import { useMainStore } from '@/stores/main';
-import ControlsCenter from '@/components/controls/ControlsCenter.vue';
+import { calculatePopupPosition } from '@/shared/common';
+import PopupCenter from '@/components/popups/PopupCenter.vue';
 
 const mainStore = useMainStore();
 
@@ -64,4 +78,14 @@ const hideCells = () => {
 		left: false,
 	}
 };
+const popupCenterProps = ref<PopupProps>({
+	show: false,
+	position: {
+		top: 'auto',
+		right: 'auto',
+		bottom: 'auto',
+		left: 'auto',
+	},
+});
+provide('popupCenterProps', popupCenterProps);
 </script>

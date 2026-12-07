@@ -30,12 +30,17 @@
 					onDragEnd: e => updateState({ coords: e.toReversed() }),
 				}"
 				:visible="mainStore.centerMarkerShow"
+				@contextmenu.stop.prevent="(e: PointerEvent) => {
+					popupCenterProps.position = calculatePopupPosition(e);
+					popupCenterProps.show = !popupCenterProps.show;
+				}"
 			>
 				<img
 					class="marker-center"
 					:src="markersOptions.icon_center.iconUrl"
 				/>
 			</yandex-map-marker>
+			<PopupCenter />
 
 <!-- SEC Markers: Place Markers -->
 
@@ -432,11 +437,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef, computed } from 'vue';
+import { ref, shallowRef, computed, provide } from 'vue';
 import { useMainStore } from '@/stores/main';
-import { Point, Place, Route, Measure, PointDescription } from '@/types';
+import { Point, PointDescription, PopupProps, Place, Route, Measure } from '@/types';
 import { common } from '@/services/common';
-import { getPointToSegmentDistance, calculatePopupPosition } from '@/shared/common';
+import { calculatePopupPosition, getPointToSegmentDistance } from '@/shared/common';
 import { mapContextMenu } from '@/shared/map';
 import {
 	YandexMap,
@@ -459,6 +464,7 @@ import type {
 	LngLat,
 	DomEvent,
 } from '@yandex/ymaps3-types';
+import PopupCenter from '@/components/popups/PopupCenter.vue';
 
 const mainStore = useMainStore();
 
@@ -591,6 +597,16 @@ const markerContextMenu = (
 		common.showPopup(calculatePopupPosition(e));
 	}
 };
+const popupCenterProps = ref<PopupProps>({
+	show: false,
+	position: {
+		top: 'auto',
+		right: 'auto',
+		bottom: 'auto',
+		left: 'auto',
+	},
+});
+provide('popupCenterProps', popupCenterProps);
 
 // SEC Other
 

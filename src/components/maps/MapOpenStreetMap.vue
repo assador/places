@@ -33,9 +33,14 @@
 						e.target.getLatLng().lng,
 					],
 				})"
+				@contextmenu="(e: any) => {
+					popupCenterProps.position = calculatePopupPosition(e.originalEvent);
+					popupCenterProps.show = !popupCenterProps.show;
+				}"
 			>
 				<l-icon v-bind="icon_center as {}" />
 			</l-marker>
+			<PopupCenter />
 
 <!-- SEC Markers: Place Markers -->
 
@@ -385,7 +390,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, Ref, computed, inject, watch, nextTick } from 'vue';
+import { ref, Ref, computed, provide, inject, watch, nextTick } from 'vue';
 import { useMainStore } from '@/stores/main';
 import L from 'leaflet';
 import { LatLngExpression, PointExpression, type LatLngTuple } from 'leaflet';
@@ -400,7 +405,7 @@ import {
 	LTileLayer,
 } from '@vue-leaflet/vue-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Point, Place, Route, Measure, PointDescription } from '@/types';
+import { Point, PopupProps, Place, Route, Measure, PointDescription } from '@/types';
 import { isPointDescription } from '@/guards';
 import { common } from '@/services/common';
 import { calculatePopupPosition } from '@/shared/common';
@@ -408,6 +413,7 @@ import { mapContextMenu } from '@/shared/map';
 import {
 	createStrictOfflineLayer,
 } from '@/services/leaflet/strictofflinetilelayer';
+import PopupCenter from '@/components/popups/PopupCenter.vue';
 
 const mainStore = useMainStore();
 
@@ -607,6 +613,16 @@ const markerContextMenu = (
 		common.showPopup(calculatePopupPosition(e.originalEvent));
 	}
 };
+const popupCenterProps = ref<PopupProps>({
+	show: false,
+	position: {
+		top: 'auto',
+		right: 'auto',
+		bottom: 'auto',
+		left: 'auto',
+	},
+});
+provide('popupCenterProps', popupCenterProps);
 
 // SEC Other
 

@@ -10,10 +10,17 @@
 		<template #popupSlot>
 			<button
 				type="button"
-				class="link point-info-copy"
-				@click.stop="copyCoords(common.pointInfo.point)"
+				class="link point-info-copy-coordinates"
+				@click.stop="copy('coords')"
 			>
-				{{ mainStore.t.i.text[copied ? 'copied' : 'copy'] }}
+				{{ mainStore.t.i.text[copiedCoords ? 'copied' : 'copyCoords'] }}
+			</button>
+			<button
+				type="button"
+				class="link point-info-copy-link"
+				@click.stop="copy('link')"
+			>
+				{{ mainStore.t.i.text[copiedLink ? 'copied' : 'copyLink'] }}
 			</button>
 			<div class="point-info-content">
 				<h3 class="point-info-names" v-if="common.pointInfo.name">
@@ -192,27 +199,53 @@
 <script setup lang="ts">
 import { ref, shallowRef, computed, watch } from 'vue';
 import { useMainStore } from '@/stores/main';
-import { Point, Route, Measure } from '@/types';
+import { Route, Measure } from '@/types';
 import { isPlace, isRoute, isFileInput } from '@/guards';
 import { common, addImages } from '@/services/common';
 import { ConfirmInstance } from '@/services/confirm';
 import { roundTo, distanceOnSphere } from '@/shared/common';
-import { point2coords, latitude2string, longitude2string } from '@/shared/converters';
+import {
+	coords2string,
+	latitude2string,
+	longitude2string,
+} from '@/shared/converters';
 import Popup from '@/components/popups/Popup.vue';
 
 const mainStore = useMainStore();
 
 const inputUploadFiles = ref<HTMLInputElement | null>(null);
 
-const copied = ref(false);
-const copyCoords = async (point: Point) => {
-	if (copied.value) return;
-	await navigator.clipboard.writeText(
-		point2coords(point, mainStore.t.i.text.m, mainStore.t.i.text.h)
-	);
+const copiedCoords = ref(false);
+const copiedLink = ref(false);
+
+const dms = computed((): string => {
+	if (!(common.pointInfo?.point)) return '';
+	return coords2string([
+		common.pointInfo.point.latitude,
+		common.pointInfo.point.longitude,
+	]);
+});
+const copy = async (context: 'coords' | 'link') => {
+	const copied = context === 'coords' ? copiedCoords : copiedLink;
+	if (copied.value || !(common.pointInfo?.point)) return;
+
+	let text: string;
+	if (context === 'coords') {
+		if (copiedCoords.value) return;
+		const lat = common.pointInfo.point.latitude;
+		const lon = common.pointInfo.point.longitude;
+		text = `${lat}\n${lon}\n${coords2string([lat, lon])}`;
+	} else {
+		if (copiedLink.value) return;
+		const url = new URL('/to', window.location.origin);
+		url.searchParams.set('dms', dms.value);
+		text = url.href;
+	}
+	await navigator.clipboard.writeText(text);
 	copied.value = true;
-	setTimeout(() => copied.value = false, 2000);
+	setTimeout(() => (copied.value = false), 2000);
 };
+
 const distanceFromCenter = computed((): number | undefined  => {
 	if (!common.pointInfo) return;
 	return roundTo(distanceOnSphere(
@@ -313,16 +346,22 @@ const deletePoint = async (index: number, entity: Route | Measure) => {
 
 <style lang="scss">
 .point-info {
-	padding: 40px 20px 10px 20px !important;
+	min-width: 220px;
+	padding: 55px 20px 10px 20px !important;
 	text-align: right;
 	h3 {
 		text-align: center;
 		margin-bottom: 0 !important;
 	}
-	&-copy {
-		display: block;
+	&-copy-coordinates, &-copy-link {
 		position: absolute;
-		top: 6px; left: 10px;
+		left: 10px;
+	}
+	&-copy-coordinates {
+		top: 6px;
+	}
+	&-copy-link {
+		top: calc(6px + 1lh);
 	}
 	&-content {
 		display: flex;

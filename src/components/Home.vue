@@ -321,7 +321,18 @@
 			</div>
 			<div id="bottom-controls-choosemap" />
 			<div v-if="common.compact !== 2">
-				<ControlsCenter :compact="false" />
+				<button
+					type="button"
+					:title="mainStore.t.i.captions.mapCenterCoords"
+					@pointerdown.stop
+					@pointerup.stop="e => {
+						popupCenterProps.position = calculatePopupPosition(e);
+						popupCenterProps.show = !popupCenterProps.show;
+					}"
+				>
+					{{ mainStore.t.i.captions.center }}
+				</button>
+				<PopupCenter />
 			</div>
 			<span
 				v-if="common.compact !== 2"
@@ -572,7 +583,7 @@ import { common, setBusy } from '@/services/common';
 import { logout } from '@/services/auth';
 import { useElementSize } from '@/services/sizes';
 import { useLightPointerDnD } from '@/services/dnd';
-import { clamp, roundTo } from '@/shared/common';
+import { calculatePopupPosition, clamp, roundTo } from '@/shared/common';
 
 import { Place, PopupProps, PopupPosition } from '@/types';
 
@@ -582,6 +593,7 @@ import Messages from '@/components/Messages.vue';
 import PlaceDetails from '@/components/details/Place.vue';
 import Points from '@/components/Points.vue';
 import Popup from '@/components/popups/Popup.vue';
+import PopupCenter from '@/components/popups/PopupCenter.vue';
 import PopupEntityMenu from '@/components/popups/PopupEntityMenu.vue';
 import PopupExchange from '@/components/popups/PopupExchange.vue';
 import PopupPointInfo from '@/components/popups/PopupPointInfo.vue';
@@ -589,7 +601,6 @@ import PopupTilesImport from '@/components/popups/PopupTilesImport.vue';
 import RouteDetails from '@/components/details/Route.vue';
 import Tree from '@/components/tree/Tree.vue';
 
-import ControlsCenter from '@/components/controls/ControlsCenter.vue';
 import ControlsCommon from '@/components/controls/ControlsCommon.vue';
 import ControlsMode from '@/components/controls/ControlsMode.vue';
 import ControlsRadios from '@/components/controls/ControlsRadios.vue';
@@ -689,6 +700,16 @@ const currentRouteNameInputRef = ref(null);
 provide('currentPlaceNameInputRef', currentPlaceNameInputRef);
 provide('currentRouteNameInputRef', currentRouteNameInputRef);
 
+const popupCenterProps = ref<PopupProps>({
+	show: false,
+	position: {
+		top: 'auto',
+		right: 'auto',
+		bottom: 'auto',
+		left: 'auto',
+	},
+});
+provide('popupCenterProps', popupCenterProps);
 const popupDonate = ref<PopupProps>({
 	show: false,
 	position: {
