@@ -2,9 +2,16 @@
 	<button
 		type="button"
 		class="link copy-center-coordinates"
-		@click.stop="copyCoords"
+		@click.stop="copy('coords')"
 	>
-		{{ mainStore.t.i.text[copied ? 'copied' : 'copy'] }}
+		{{ mainStore.t.i.text[copiedCoords ? 'copied' : 'copyCoords'] }}
+	</button>
+	<button
+		type="button"
+		class="link copy-center-link"
+		@click.stop="copy('link')"
+	>
+		{{ mainStore.t.i.text[copiedLink ? 'copied' : 'copyLink'] }}
 	</button>
 	<div class="center-coordinates">
 		<div class="center-coordinates__lat">
@@ -53,23 +60,42 @@ const onChangeCoords = (e: Event) => {
 	mainStore.map.center.latitude = coords[0];
 	mainStore.map.center.longitude = coords[1];
 };
-const copied = ref(false);
-const copyCoords = async () => {
+
+const copiedCoords = ref(false);
+const copiedLink = ref(false);
+
+const copy = async (context: 'coords' | 'link') => {
+	const copied = context === 'coords' ? copiedCoords : copiedLink;
 	if (copied.value) return;
-	const lat = mainStore.map.center.latitude;
-	const lon = mainStore.map.center.longitude;
-	await navigator.clipboard.writeText(
-		`${lat}\n${lon}\n${coords2string([lat, lon])}`
-	);
+
+	let text: string;
+	if (context === 'coords') {
+		if (copiedCoords.value) return;
+		const lat = mainStore.map.center.latitude;
+		const lon = mainStore.map.center.longitude;
+		text = `${lat}\n${lon}\n${coords2string([lat, lon])}`;
+	} else {
+		if (copiedLink.value) return;
+		const url = new URL('/to', window.location.origin);
+		url.searchParams.set('dms', currentCoords.value);
+		text = url.href;
+	}
+	await navigator.clipboard.writeText(text);
 	copied.value = true;
-	setTimeout(() => copied.value = false, 2000);
+	setTimeout(() => (copied.value = false), 2000);
 };
 </script>
 
 <style lang="scss">
-.copy-center-coordinates {
+.copy-center-coordinates, .copy-center-link {
 	position: absolute;
-	top: 6px; left: 10px;
+	left: 10px;
+}
+.copy-center-coordinates {
+	top: 6px;
+}
+.copy-center-link {
+	top: calc(6px + 1lh);
 }
 .center-coordinates {
 	display: grid;
@@ -78,6 +104,7 @@ const copyCoords = async () => {
 		"dms   dms"
 	;
 	gap: 12px 8px;
+	margin-top: 10px;
 	padding: 20px;
 	&__lat {
 		grid-area: lat;

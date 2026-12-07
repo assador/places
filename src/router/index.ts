@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
+import { processLink } from '@/services/link';
 
 const Account = () => import('@/components/account/Account.vue');
 const AccountDelete = () => import('@/components/account/AccountDelete.vue');
@@ -13,6 +14,14 @@ const Settings = () => import('@/components/settings/Settings.vue');
 
 const routes: RouteRecordRaw[] = [
 	{
+		path: '/to',
+		name: 'To',
+		component: Home,
+		beforeEnter: async (to) => {
+			await processLink(to.query);
+			return { name: 'Home', replace: true };
+		},
+	}, {
 		path: '/auth',
 		name: 'Auth',
 		component: Auth,
@@ -90,7 +99,7 @@ const router = createRouter({
 
 router.beforeEach((to) => {
 	const isAuthenticated = !!localStorage.getItem('places-session');
-	const allowedWithoutAuth = ['Auth', 'About', 'AuthText'];
+	const allowedWithoutAuth = ['Auth', 'About', 'AuthText', 'To'];
 	if (!isAuthenticated && !allowedWithoutAuth.includes(to.name as string)) {
 		return { name: 'Auth' };
 	}

@@ -97,6 +97,8 @@ export const getT = () => ({
 			betweenRoutesInFolder: 'between all routes in order in this folder (exclude / include flights between them)',
 			copied: 'Copied',
 			copy: 'Copy',
+			copyCoords: 'Copy coordinates',
+			copyLink: 'Copy link',
 			descGpx: 'Standard XML format for storing and exchanging GPS data. It is understood by most navigator programs (for example, Locus Map, Navitel, etc.). Only the places themselves are exported. The folder tree is not saved.',
 			descJson: 'A format for storing and exchanging arbitrary data based on JavaScript. Ideal for exchanging user data on this service. Both the places and the folder trees or parts of them are exported.',
 			emailToSendPassword: 'Enter the e-mail address you provided during registration. A link will be sent to create a new password.',

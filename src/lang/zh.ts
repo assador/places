@@ -97,6 +97,8 @@ export const getT = () => ({
 			betweenRoutesInFolder: '按顺序连接此文件夹中的所有路线（排除／包含路线之间的航段）',
 			copied: '已复制',
 			copy: '复制',
+			copyCoords: '复制坐标',
+			copyLink: '复制链接',
 			descGpx: '用于存储和交换 GPS 数据的标准 XML 格式。大多数导航软件都支持此格式（例如 Locus Map、Navitel 等）。仅导出地点本身，不保存文件夹结构。',
 			descJson: 'A format for storing and exchanging arbitrary data based on JavaScript. Ideal for exchanging user data on this service. Both the places and the folder trees or parts of them are exported.',
 			emailToSendPassword: '请输入注册时使用的电子邮件地址。我们将向该地址发送创建新密码的链接。',
