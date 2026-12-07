@@ -45,7 +45,7 @@ export const longitude2string = (longitude: number): string => {
 	const [ d, m, s ] = deg2dms(lon);
 	return `${Math.abs(d)}°${m}'${s.toFixed(2)}"${lon < 0 ? 'W' : 'E'}`;
 };
-export const string2coords = (coords: string): number[] | null => {
+export const string2coords = (coords: string): [number, number] | null => {
 	const parseSafe = (v: string | undefined): number => {
 		if (!v) return 0;
 		const n = parseFloat(v.replace(/,/, '.'));

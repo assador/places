@@ -206,6 +206,7 @@ const inputUploadFiles = ref<HTMLInputElement | null>(null);
 
 const copied = ref(false);
 const copyCoords = async (point: Point) => {
+	if (copied.value) return;
 	await navigator.clipboard.writeText(
 		point2coords(point, mainStore.t.i.text.m, mainStore.t.i.text.h)
 	);

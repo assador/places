@@ -298,6 +298,8 @@ export const runSyncBuffer = async (
 	let modifiedSettings: BufferSettingCollection = {};
 	let hasEntityChanges = false;
 	let hasSettingChanges = false;
+	const home = mainStore.user.homeplace;
+	let hasHomeChanges = false;
 
 	if (!context || context === 'entities') {
 		modifiedEntities = mainStore.getAllModifiedPackage;
@@ -307,6 +309,7 @@ export const runSyncBuffer = async (
 				break;
 			}
 		}
+		hasHomeChanges = buffered.home !== home;
 	}
 	if (!context || context === 'settings') {
 		modifiedSettings = mainStore.getAllModifiedSettings;
@@ -317,7 +320,7 @@ export const runSyncBuffer = async (
 			}
 		}
 	}
-	if (!hasEntityChanges && !hasSettingChanges) return null;
+	if (!hasEntityChanges && !hasSettingChanges && !hasHomeChanges) return null;
 	try {
 		if (hasEntityChanges) {
 			updateInBuffer(entities, structuredClone(toRawDeep(modifiedEntities)));
@@ -327,7 +330,14 @@ export const runSyncBuffer = async (
 			updateInBuffer(settings, structuredClone(toRawDeep(modifiedSettings)));
 			await buffer.setFor(mainStore.user.id).settings(settings);
 		}
-		return { entities, settings };
+		if (hasHomeChanges) {
+			await buffer.setFor(mainStore.user.id).home(home);
+		}
+		return {
+			...(hasEntityChanges && { entities }),
+			...(hasSettingChanges && { settings }),
+			...(hasHomeChanges && { home }),
+		};
 	} catch (error) {
 		mainStore.setMessage(mainStore.t.m.errors.other.cannotSendDataToDb);
 		throw error;

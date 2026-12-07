@@ -45,6 +45,7 @@ export const getT = () => ({
 			listOfValues: 'List of values',
 			login: 'Login',
 			longitude: 'Longitude',
+			mapCenterCoords: 'Map center coordinates',
 			measure: 'Distance',
 			measureChoose: 'Choose places',
 			measurePoint: 'Point',

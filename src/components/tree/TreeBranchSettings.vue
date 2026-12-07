@@ -385,8 +385,6 @@ ul {
 	position: relative;
 	gap: 8px;
 	align-items: center;
-	touch-action: none;
-	user-select: none;
 	h2 {
 		line-height: 1;
 	}

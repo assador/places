@@ -26,13 +26,19 @@ export function useActionsUI(
 				store.mode.value = 'normal';
 				store.measure.value.show = false;
 				store.placesShow.value.show = true;
-				if (store.placesShow.value.first) store.placesShow.value.first = false;
+				if (store.placesShow.value.first) {
+					store.placesShow.value.first = false;
+					store.trees.value.places.open = true;
+				}
 				break;
 			case 'routes':
 				store.mode.value = 'routes';
 				store.measure.value.show = false;
 				store.routesShow.value.show = true;
-				if (store.routesShow.value.first) store.routesShow.value.first = false;
+				if (store.routesShow.value.first) {
+					store.routesShow.value.first = false;
+					store.trees.value.routes.open = true;
+				}
 				break;
 			case 'measure':
 				store.mode.value = 'measure';
@@ -96,12 +102,11 @@ export function useActionsUI(
 		{ folder, open }:
 		{ folder: Folder; open?: boolean; }
 	): void => {
+		if (!folder) return;
 		const targetOpen = open !== undefined ? open : !folder.open;
 		const folders = store.treeParams.value[folder.context].folders;
-		if (folder) {
-			if (folder.virtual) store.trees.value[folder.context].open = targetOpen;
-			else if (folder.id) folders[folder.id].open = targetOpen;
-		}
+		if (folder.virtual) store.trees.value[folder.context].open = targetOpen;
+		else if (folder.id) folders[folder.id].open = targetOpen;
 	};
 	const openTreeTo = (object: Place | Route): void => {
 		if (!object) return;

@@ -228,8 +228,8 @@ export function useActionsInit(
 				id: store.user.value?.homeplace ? store.user.value.homeplace : null,
 				silent: true,
 			});
-			store.setFirstCurrentRoute();
-			store.setFirstCurrentPlace();
+			store.setCurrentPlace(store.user.value?.homeplace ?? null);
+			store.trees.value.places.open = true;
 		} catch (error) {
 			store.setMessage(store.t.value.m.errors.other.cannotGetDataFromDb);
 			await entitiesReady({

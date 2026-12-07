@@ -45,6 +45,7 @@ export const getT = () => ({
 			listOfValues: '值列表',
 			login: '登录',
 			longitude: '经度',
+			mapCenterCoords: '地图中心坐标',
 			measure: '距离',
 			measureChoose: '选择地点',
 			measurePoint: '点',

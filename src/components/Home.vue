@@ -320,31 +320,8 @@
 				</div>
 			</div>
 			<div id="bottom-controls-choosemap" />
-			<div
-				v-if="common.compact !== 2"
-				id="bottom-center-coordinates"
-			>
-				<span class="imp">
-					{{ mainStore.t.i.captions.center }}:
-				</span>
-				<span class="nobr">
-					<input
-						id="center-coordinates-latitude"
-						v-model.number.trim="mainStore.map.center.latitude"
-						placeholder="latitude"
-						:title="mainStore.t.i.captions.latitude"
-					/>
-					<span>°N</span>
-				</span>
-				<span class="nobr">
-					<input
-						id="center-coordinates-longitude"
-						v-model.number.trim="mainStore.map.center.longitude"
-						placeholder="longitude"
-						:title="mainStore.t.i.captions.longitude"
-					/>
-					<span>°E</span>
-				</span>
+			<div v-if="common.compact !== 2">
+				<ControlsCenter :compact="false" />
 			</div>
 			<span
 				v-if="common.compact !== 2"
@@ -612,6 +589,7 @@ import PopupTilesImport from '@/components/popups/PopupTilesImport.vue';
 import RouteDetails from '@/components/details/Route.vue';
 import Tree from '@/components/tree/Tree.vue';
 
+import ControlsCenter from '@/components/controls/ControlsCenter.vue';
 import ControlsCommon from '@/components/controls/ControlsCommon.vue';
 import ControlsMode from '@/components/controls/ControlsMode.vue';
 import ControlsRadios from '@/components/controls/ControlsRadios.vue';

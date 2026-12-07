@@ -554,6 +554,7 @@ $filter-brightness-03: brightness(0%);
 		overflow: auto;
 	}
 	.button, button:not(:where(.link)), input, select, .selectspan, textarea {
+		field-sizing: content;
 		display: inline-block;
 		box-sizing: border-box;
 		height: 22px;

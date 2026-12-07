@@ -17,8 +17,13 @@ apiRun($ctx, function () use ($ctx, $config) {
 	if ($data["userid"] === $config["testaccountuuid"]) {
 		throw new ApiException(403, "test_account");
 	}
-
-	$ctx->db->beginTransaction();
+	$homeplace = $data["data"] === null
+		? null
+		: uuidToBin($data["data"])
+	;
+	if ($data["data"] !== null && $homeplace === null) {
+		throw new ApiException(400, "invalid_homeplace");
+	}
 
 	$stmt = $ctx->db->prepare("
 		UPDATE `users`
@@ -26,9 +31,8 @@ apiRun($ctx, function () use ($ctx, $config) {
 		WHERE `id` = :id
 	");
 	$stmt->bindValue(":id", $binUserId);
-	$stmt->bindValue(":homeplace", $data["data"] == null ? null : uuidToBin($data["data"]));
+	$stmt->bindValue(":homeplace", $homeplace);
 	$stmt->execute();
 
-	$ctx->db->commit();
 	apiSuccess();
 });

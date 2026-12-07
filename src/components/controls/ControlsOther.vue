@@ -17,14 +17,16 @@
 		>
 			<span class="icon icon-expand" />
 		</button>
+		<ControlsCenter v-if="common.compact === 2" :compact="true" />
 	</div>
 </template>
 
 <script setup lang="ts">
 import { ref, Ref, inject } from 'vue';
+import { Point } from '@/types';
 import { common } from '@/services/common';
 import { useMainStore } from '@/stores/main';
-import { Point } from '@/types';
+import ControlsCenter from '@/components/controls/ControlsCenter.vue';
 
 const mainStore = useMainStore();
 
