@@ -4,14 +4,14 @@
 		class="link copy-center-coordinates"
 		@click.stop="copy('coords')"
 	>
-		{{ mainStore.t.i.text[copiedCoords ? 'copied' : 'copyCoords'] }}
+		{{ mainStore.t.i.text[copied.coords.value ? 'copied' : 'copyCoords'] }}
 	</button>
 	<button
 		type="button"
 		class="link copy-center-link"
 		@click.stop="copy('link')"
 	>
-		{{ mainStore.t.i.text[copiedLink ? 'copied' : 'copyLink'] }}
+		{{ mainStore.t.i.text[copied.link.value ? 'copied' : 'copyLink'] }}
 	</button>
 	<div class="center-coordinates">
 		<div class="center-coordinates__lat">
@@ -44,9 +44,23 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { coords2string, string2coords } from '@/shared/converters';
+import { copyCoordsOrLink } from '@/shared/ui';
 import { useMainStore } from '@/stores/main';
 
 const mainStore = useMainStore();
+
+const copied = {
+	coords: ref(false),
+	link: ref(false),
+};
+const copy = (context: 'coords' | 'link') => {
+	copyCoordsOrLink({
+		context,
+		copied: copied[context],
+		lat: mainStore.map.center.latitude,
+		lon: mainStore.map.center.longitude,
+	});
+};
 
 const currentCoords = computed(() => {
 	return coords2string([
@@ -59,30 +73,6 @@ const onChangeCoords = (e: Event) => {
 	if (!coords) return;
 	mainStore.map.center.latitude = coords[0];
 	mainStore.map.center.longitude = coords[1];
-};
-
-const copiedCoords = ref(false);
-const copiedLink = ref(false);
-
-const copy = async (context: 'coords' | 'link') => {
-	const copied = context === 'coords' ? copiedCoords : copiedLink;
-	if (copied.value) return;
-
-	let text: string;
-	if (context === 'coords') {
-		if (copiedCoords.value) return;
-		const lat = mainStore.map.center.latitude;
-		const lon = mainStore.map.center.longitude;
-		text = `${lat}\n${lon}\n${coords2string([lat, lon])}`;
-	} else {
-		if (copiedLink.value) return;
-		const url = new URL('/to', window.location.origin);
-		url.searchParams.set('dms', currentCoords.value);
-		text = url.href;
-	}
-	await navigator.clipboard.writeText(text);
-	copied.value = true;
-	setTimeout(() => (copied.value = false), 2000);
 };
 </script>
 

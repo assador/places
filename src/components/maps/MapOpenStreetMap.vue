@@ -409,7 +409,7 @@ import { Point, PopupProps, Place, Route, Measure, PointDescription } from '@/ty
 import { isPointDescription } from '@/guards';
 import { common } from '@/services/common';
 import { calculatePopupPosition } from '@/shared/common';
-import { mapContextMenu } from '@/shared/map';
+import { putOnMap } from '@/shared/map';
 import {
 	createStrictOfflineLayer,
 } from '@/services/leaflet/strictofflinetilelayer';
@@ -596,7 +596,11 @@ const moveMarker = (e: any, pointId: string, lineId?: string, pointIndex?: numbe
 // SEC Right clicks
 
 const leafletMapContextMenu = (e: any) => {
-	mapContextMenu(e.originalEvent, e.latlng.lat, e.latlng.lng);
+	putOnMap({
+		lat: e.latlng.lat,
+		lon: e.latlng.lng,
+		evt: e.originalEvent,
+	});
 }
 const markerContextMenu = (
 	e: any,

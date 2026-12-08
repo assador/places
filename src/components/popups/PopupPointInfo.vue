@@ -13,14 +13,14 @@
 				class="link point-info-copy-coordinates"
 				@click.stop="copy('coords')"
 			>
-				{{ mainStore.t.i.text[copiedCoords ? 'copied' : 'copyCoords'] }}
+				{{ mainStore.t.i.text[copied.coords.value ? 'copied' : 'copyCoords'] }}
 			</button>
 			<button
 				type="button"
 				class="link point-info-copy-link"
 				@click.stop="copy('link')"
 			>
-				{{ mainStore.t.i.text[copiedLink ? 'copied' : 'copyLink'] }}
+				{{ mainStore.t.i.text[copied.link.value ? 'copied' : 'copyLink'] }}
 			</button>
 			<div class="point-info-content">
 				<h3 class="point-info-names" v-if="common.pointInfo.name">
@@ -204,47 +204,29 @@ import { isPlace, isRoute, isFileInput } from '@/guards';
 import { common, addImages } from '@/services/common';
 import { ConfirmInstance } from '@/services/confirm';
 import { roundTo, distanceOnSphere } from '@/shared/common';
-import {
-	coords2string,
-	latitude2string,
-	longitude2string,
-} from '@/shared/converters';
+import { latitude2string, longitude2string } from '@/shared/converters';
+import { copyCoordsOrLink } from '@/shared/ui';
 import Popup from '@/components/popups/Popup.vue';
 
 const mainStore = useMainStore();
 
-const inputUploadFiles = ref<HTMLInputElement | null>(null);
-
-const copiedCoords = ref(false);
-const copiedLink = ref(false);
-
-const dms = computed((): string => {
-	if (!(common.pointInfo?.point)) return '';
-	return coords2string([
-		common.pointInfo.point.latitude,
-		common.pointInfo.point.longitude,
-	]);
-});
-const copy = async (context: 'coords' | 'link') => {
-	const copied = context === 'coords' ? copiedCoords : copiedLink;
-	if (copied.value || !(common.pointInfo?.point)) return;
-
-	let text: string;
-	if (context === 'coords') {
-		if (copiedCoords.value) return;
-		const lat = common.pointInfo.point.latitude;
-		const lon = common.pointInfo.point.longitude;
-		text = `${lat}\n${lon}\n${coords2string([lat, lon])}`;
-	} else {
-		if (copiedLink.value) return;
-		const url = new URL('/to', window.location.origin);
-		url.searchParams.set('dms', dms.value);
-		text = url.href;
-	}
-	await navigator.clipboard.writeText(text);
-	copied.value = true;
-	setTimeout(() => (copied.value = false), 2000);
+const copied = {
+	coords: ref(false),
+	link: ref(false),
 };
+const copy = (context: 'coords' | 'link') => {
+	if (!(common.pointInfo?.point)) return;
+	const alt = common.pointInfo.point.altitude;
+	copyCoordsOrLink({
+		context,
+		copied: copied[context],
+		lat: common.pointInfo.point.latitude,
+		lon: common.pointInfo.point.longitude,
+		...(alt != null && { alt }),
+	});
+};
+
+const inputUploadFiles = ref<HTMLInputElement | null>(null);
 
 const distanceFromCenter = computed((): number | undefined  => {
 	if (!common.pointInfo) return;

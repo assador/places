@@ -11,6 +11,7 @@
 			"
 			accesskey="o"
 			@click="offlineMode = !offlineMode"
+			@contextmenu.stop.prevent="showTitle"
 		>
 			<span class="icon icon-net-swith" />
 			<span>
@@ -37,6 +38,7 @@
 			:title="mainStore.t.i.hints.undo"
 			accesskey="z"
 			@click="mainStore.undo();"
+			@contextmenu.stop.prevent="showTitle"
 		>
 			<span class="icon icon-undo" />
 			<span>{{ mainStore.t.i.buttons.undo }}</span>
@@ -49,6 +51,7 @@
 			:title="mainStore.t.i.hints.redo"
 			accesskey="y"
 			@click="mainStore.redo();"
+			@contextmenu.stop.prevent="showTitle"
 		>
 			<span class="icon icon-redo" />
 			<span>{{ mainStore.t.i.buttons.redo }}</span>
@@ -60,7 +63,7 @@
 			:class="{ 'button-pressed': !mainStore.saved }"
 			:disabled="mainStore.saved || mainStore.saving"
 			:title="
-				(!mainStore.saved ? (mainStore.t.i.hints.notSaved + '. ') : '') +
+				(!mainStore.saved ? `${mainStore.t.i.hints.notSaved}\n` : '') +
 				mainStore.t.i.hints.saveToDb
 			"
 			accesskey="s"
@@ -71,6 +74,7 @@
 				}
 				db.saveEntities();
 			}"
+			@contextmenu.stop.prevent="showTitle"
 		>
 			<span
 				v-if="!mainStore.saving"
@@ -87,6 +91,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { showTitle } from '@/shared/ui';
 import { useMainStore } from '@/stores/main';
 import * as db from '@/services/db';
 

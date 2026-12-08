@@ -8,6 +8,7 @@
 			:title="mainStore.t.i.hints.exchange"
 			accesskey="e"
 			@click="showPopupExchange = true"
+			@contextmenu.stop.prevent="showTitle"
 		>
 			<span class="icon icon-exchange" />
 			<span>{{ mainStore.t.i.buttons.exchange }}</span>
@@ -19,6 +20,7 @@
 			:title="mainStore.t.i.hints.install"
 			:disabled="!pwa?.installPWAEnabled"
 			@click="() => { if (pwa) pwa.installPWA(); }"
+			@contextmenu.stop.prevent="showTitle"
 		>
 			<span class="icon icon-download" />
 			<span>{{ mainStore.t.i.buttons.install }}</span>
@@ -35,6 +37,7 @@
 					params: { what: 'about' },
 				});
 			"
+			@contextmenu.stop.prevent="showTitle"
 		>
 			<span class="icon icon-empty">?</span>
 			<span>{{ mainStore.t.i.buttons.help }}</span>
@@ -46,6 +49,7 @@
 			:title="mainStore.t.i.hints.exit"
 			accesskey="q"
 			@click="logout(router)"
+			@contextmenu.stop.prevent="showTitle"
 		>
 			<span class="icon icon-exit" />
 			<span>{{ mainStore.t.i.buttons.exit }}</span>
@@ -59,6 +63,7 @@ import { useMainStore } from '@/stores/main';
 import { useRouter } from 'vue-router';
 import { common } from '@/services/common';
 import { logout } from '@/services/auth';
+import { showTitle } from '@/shared/ui';
 import type { usePWAInstall } from '@/shared/usepwainstall';
 import ControlsState from '@/components/controls/ControlsState.vue';
 

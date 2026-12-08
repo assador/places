@@ -8,6 +8,7 @@
 			:title="mainStore.t.i.captions.places"
 			accesskey="p"
 			@click="() => mainStore.placesShow.show = !mainStore.placesShow.show"
+			@contextmenu.stop.prevent="showTitle"
 		>
 			<span class="icon icon-geomark-1" />
 			<span>{{ mainStore.t.i.buttons.places }}</span>
@@ -20,6 +21,7 @@
 			:title="mainStore.t.i.captions.routes"
 			accesskey="t"
 			@click="() => mainStore.routesShow.show = !mainStore.routesShow.show"
+			@contextmenu.stop.prevent="showTitle"
 		>
 			<span class="icon icon-route" />
 			<span>{{ mainStore.t.i.buttons.routes }}</span>
@@ -32,6 +34,7 @@
 			:title="mainStore.t.i.buttons.pointsTemporary"
 			accesskey="t"
 			@click="() => mainStore.tempsShow.show = !mainStore.tempsShow.show"
+			@contextmenu.stop.prevent="showTitle"
 		>
 			<span class="icon icon-geomark-3" />
 			<span>{{ mainStore.t.i.buttons.points }}</span>
@@ -49,6 +52,7 @@
 					? mainStore.showInRange(mainStore.range)
 					: mainStore.showInRange(null)
 			}"
+			@contextmenu.stop.prevent="showTitle"
 		>
 			<span class="icon icon-compas" />
 			<span>{{ mainStore.t.i.buttons.range }}</span>
@@ -61,6 +65,7 @@
 			:title="mainStore.t.i.hints.editFolders"
 			accesskey="c"
 			@click="common.toggleFolderEditability"
+			@contextmenu.stop.prevent="showTitle"
 		>
 			<span class="icon icon-empty icon-empty-small">A|</span>
 			<span>{{ mainStore.t.i.buttons.editFolders }}</span>
@@ -70,6 +75,7 @@
 
 <script setup lang="ts">
 import { common } from '@/services/common';
+import { showTitle } from '@/shared/ui';
 import { useMainStore } from '@/stores/main';
 
 const mainStore = useMainStore();

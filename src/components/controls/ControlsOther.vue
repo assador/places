@@ -1,34 +1,38 @@
 <template>
 	<div class="action-button-group">
 		<button
+			v-if="common.compact === 2"
+			type="button"
+			class="action-button"
+			:title="mainStore.t.i.captions.mapCenterCoords"
+			@click="e => {
+				popupCenterProps.position = calculatePopupPosition(e);
+				popupCenterProps.show = !popupCenterProps.show;
+			}"
+			@contextmenu.stop.prevent="showTitle"
+		>
+			<span class="icon icon-cross" />
+		</button>
+<!--
+		<button
 			type="button"
 			class="action-button"
 			:title="mainStore.t.i.hints.centerTo"
 			@click="() => { if (!centerTo()) mainStore.setMessage('Ахахаха!!!', 3); }"
+			@contextmenu.stop.prevent="showTitle"
 		>
 			<span class="icon icon-cross" />
 		</button>
+-->
 		<button
 			v-if="common.compact === 2"
 			type="button"
 			class="action-button"
 			:title="mainStore.t.i.hints.hideCells"
 			@click="hideCells"
+			@contextmenu.stop.prevent="showTitle"
 		>
 			<span class="icon icon-expand" />
-		</button>
-		<button
-			v-if="common.compact === 2"
-			type="button"
-			class="action-button"
-			:title="mainStore.t.i.captions.mapCenterCoords"
-			@pointerdown.stop
-			@pointerup.stop="e => {
-				popupCenterProps.position = calculatePopupPosition(e);
-				popupCenterProps.show = !popupCenterProps.show;
-			}"
-		>
-			<span class="icon icon-cross" />
 		</button>
 		<PopupCenter v-if="common.compact === 2" />
 	</div>
@@ -36,10 +40,11 @@
 
 <script setup lang="ts">
 import { ref, Ref, provide, inject } from 'vue';
-import { Point, PopupProps } from '@/types';
+import { PopupProps } from '@/types';
 import { common } from '@/services/common';
 import { useMainStore } from '@/stores/main';
 import { calculatePopupPosition } from '@/shared/common';
+import { showTitle } from '@/shared/ui';
 import PopupCenter from '@/components/popups/PopupCenter.vue';
 
 const mainStore = useMainStore();
@@ -56,6 +61,7 @@ const cells = inject<Ref<{
 	left: false,
 }));
 
+/*
 const centerTo = (): boolean => {
 	let point: Point | undefined = undefined;
 	if (mainStore.currentPointId) {
@@ -70,6 +76,7 @@ const centerTo = (): boolean => {
 	}
 	return false;
 };
+*/
 const hideCells = () => {
 	cells.value = {
 		top: false,

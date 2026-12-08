@@ -1,46 +1,50 @@
 import { useMainStore } from '@/stores/main';
 import { common } from '@/services/common';
 import { calculatePopupPosition } from '@/shared/common';
-import { Point, Place } from '@/types'
 
-export const mapContextMenu = (e: PointerEvent, lat: number, lng: number) => {
+export const putOnMap = ({ lat, lon, evt }: {
+	lat: number;
+	lon: number;
+	evt?: PointerEvent;
+}) => {
 	const mainStore = useMainStore();
-	let entity: Point | Place | null;
-	if (mainStore.mode === 'normal' && !e.shiftKey) {
-		if (!mainStore.currentPlaceId) {
-			entity = mainStore.upsertPlace({
-				props: { latitude: lat, longitude: lng },
-				center: false,
-			});
-		} else {
-			entity = mainStore.upsertPlaceFollowing(
-				mainStore.currentPlace,
-				{ props: { latitude: lat, longitude: lng }, center: false },
-			);
+	if (mainStore.mode === 'normal' && !evt?.shiftKey) {
+		if (mainStore.mode === 'normal' && !evt?.shiftKey) {
+			const entity = !mainStore.currentPlaceId
+				? mainStore.upsertPlace({
+					props: { latitude: lat, longitude: lon },
+					center: false,
+				})
+				: mainStore.upsertPlaceFollowing(mainStore.currentPlace, {
+					props: { latitude: lat, longitude: lon },
+					center: false,
+				})
+			;
+			if (entity && evt) {
+				common.setPointInfo({ id: entity.pointid, entity });
+				common.showPopup(calculatePopupPosition(evt));
+			}
 		}
-		if (entity) {
-			common.setPointInfo({ id: entity.pointid, entity });
-			common.showPopup(calculatePopupPosition(e));
-		}
+
 	} else if (mainStore.mode === 'routes' && mainStore.currentRouteId) {
 		const route = mainStore.currentRoute;
 		if (route) {
-			entity = mainStore.upsertPoint({
-				props: { latitude: lat, longitude: lng },
+			const entity = mainStore.upsertPoint({
+				props: { latitude: lat, longitude: lon },
 				where: mainStore.points,
 				whom: route,
 			});
-			if (entity) {
+			if (entity && evt) {
 				common.setPointInfo({ id: entity.id, entity: route });
-				common.showPopup(calculatePopupPosition(e));
+				common.showPopup(calculatePopupPosition(evt));
 			}
 		}
 	} else if (
 	 	mainStore.mode === 'measure' ||
-		mainStore.mode === 'normal' && e.shiftKey
+		(mainStore.mode === 'normal' && evt?.shiftKey)
 	) {
-		entity = mainStore.upsertPoint({
-			props: { latitude: lat, longitude: lng },
+		const entity = mainStore.upsertPoint({
+			props: { latitude: lat, longitude: lon },
 			where: mainStore.temps,
 		});
 		if (mainStore.mode === 'measure' && entity) {

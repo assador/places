@@ -442,7 +442,7 @@ import { useMainStore } from '@/stores/main';
 import { Point, PointDescription, PopupProps, Place, Route, Measure } from '@/types';
 import { common } from '@/services/common';
 import { calculatePopupPosition, getPointToSegmentDistance } from '@/shared/common';
-import { mapContextMenu } from '@/shared/map';
+import { putOnMap } from '@/shared/map';
 import {
 	YandexMap,
 	YandexMapListener,
@@ -576,11 +576,11 @@ const yandexMapContextMenuNative = (e: PointerEvent) => {
 	yandexMapContextMenuEvent.value = e;
 }
 const yandexMapContextMenu = (e: DomEvent) => {
-	if (yandexMapContextMenuEvent.value) mapContextMenu(
-		yandexMapContextMenuEvent.value, // Greetings to the part-time perverts at Yandex.
-		e.coordinates[1],
-		e.coordinates[0],
-	);
+	if (yandexMapContextMenuEvent.value) putOnMap({
+		lat: e.coordinates[1],
+		lon: e.coordinates[0],
+		evt: yandexMapContextMenuEvent.value, // Greetings to the part-time perverts at Yandex.
+	});
 }
 const markerContextMenu = (
 	e: PointerEvent,

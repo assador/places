@@ -304,7 +304,9 @@
 				<div class="control-buttons">
 					<ControlsMode v-if="common.compact === 2" />
 					<ControlsGeolocation />
+<!--
 					<ControlsMarkers />
+-->
 					<ControlsOther />
 					<ControlsState v-if="common.compact === 2" />
 					<button
@@ -584,6 +586,7 @@ import { logout } from '@/services/auth';
 import { useElementSize } from '@/services/sizes';
 import { useLightPointerDnD } from '@/services/dnd';
 import { calculatePopupPosition, clamp, roundTo } from '@/shared/common';
+import { putOnMap } from '@/shared/map';
 
 import { Place, PopupProps, PopupPosition } from '@/types';
 
@@ -832,23 +835,6 @@ const keyup = (e: KeyboardEvent): void => {
 	const actionKey = mainStore.getKeybindings.byCode[e.code] ?? null;
 	if (actionKey === null) return;
 	blur();
-	const upsert = (): void => {
-		if (mainStore.mode === 'normal') {
-			mainStore.upsertPlaceFollowing(mainStore.currentPlace, {
-				props: {
-					latitude: mainStore.map.center.latitude,
-					longitude: mainStore.map.center.longitude,
-				},
-			});
-		} else if (mainStore.mode === 'routes' || mainStore.mode === 'measure') {
-			mainStore.upsertPointToCurrent({
-				props: {
-					latitude: mainStore.map.center.latitude,
-					longitude: mainStore.map.center.longitude,
-				},
-			});
-		}
-	}
 	const actions: Record<string, () => void> = {
 		'modeNormal': () => mainStore.changeMode('normal'),
 		'modeRoutes': () => mainStore.changeMode('routes'),
@@ -856,7 +842,10 @@ const keyup = (e: KeyboardEvent): void => {
 		'showPlaces': () => mainStore.placesShow.show = !mainStore.placesShow.show,
 		'showRoutes': () => mainStore.routesShow.show = !mainStore.routesShow.show,
 		'showTemps': () => mainStore.tempsShow.show = !mainStore.tempsShow.show,
-		'add': () => upsert(),
+		'add': () => putOnMap({
+			lat: mainStore.map.center.latitude,
+			lon: mainStore.map.center.longitude,
+		}),
 		'addFolder': () => router.push({ name: 'HomeFolder' }),
 		'exchange': () => showPopupExchange.value = true,
 		'save': () => db.saveEntities(),
