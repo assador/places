@@ -29,6 +29,7 @@ import {
 } from '@/types';
 import {
 	SettingCollection,
+	SettingKeyEnum,
 	SettingType,
 	SettingsAdmin,
 	SettingsMain,
@@ -233,7 +234,7 @@ export interface ActionsService {
 	setPointAltitude: (entity: Point) => Promise<void>;
 }
 export interface ActionsSettings {
-	applySettings: () => void;
+	applySettings: (preserveKeys?: SettingKeyEnum[]) => void;
 	clearSettings: () => void;
 	clearSettingsEnums: () => void;
 	clearSettingsGroups: () => void;

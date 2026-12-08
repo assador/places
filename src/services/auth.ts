@@ -1,9 +1,15 @@
 import api from '@/api';
+import { SettingKeyEnum } from '@/types/settings';
 import { ping } from '@/services/ping';
 import { buffer } from '@/services/buffer';
 import { confirm } from '@/services/confirm';
 import { useMainStore } from '@/stores/main';
 import type { Router } from 'vue-router';
+
+const preserveSettings = new Set<SettingKeyEnum>();
+export const preserveSetting = (key: SettingKeyEnum): void => {
+	preserveSettings.add(key);
+};
 
 export const loginRoutine = async (
 	login: string,
@@ -50,7 +56,7 @@ export const startSession = async ({
 		await mainStore.setSettingsOptions();
 		await mainStore.setSettingsUsersVoc();
 		await mainStore.setSettingsUser();
-		mainStore.applySettings();
+		mainStore.applySettings([...preserveSettings]);
 		await mainStore.setEntities();
 		mainStore.ready = true;
 		ping.init();

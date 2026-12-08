@@ -1,5 +1,5 @@
 export const constants = {
-	version: 'v6.8.6:1',
+	version: 'v6.8.6:0',
 	dirs: {
 		uploads: {
 			images: {
@@ -45,7 +45,10 @@ export const constants = {
 			email: 'mailto:places@scrofa-tridens.ru',
 		},
 		publications: {
-			habr: 'https://habr.com/ru/articles/1009226/',
+			habr: [
+				'https://habr.com/ru/articles/1009226/',
+				'https://habr.com/ru/articles/1115666/',
+			],
 		},
 		donate: {
 			boosty: 'https://boosty.to/assador/donate',

@@ -243,7 +243,6 @@ const settingsSubmit = async (): Promise<void> => {
 		await mainStore.setSettingsGroups();
 		await mainStore.setSettingsUsersVoc();
 		await mainStore.setSettingsUser();
-		mainStore.applySettings();
 	} catch (error) {
 		mainStore.setMessage(ennobleError(error));
 	} finally {

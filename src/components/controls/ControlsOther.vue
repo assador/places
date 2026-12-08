@@ -13,17 +13,6 @@
 		>
 			<span class="icon icon-cross" />
 		</button>
-<!--
-		<button
-			type="button"
-			class="action-button"
-			:title="mainStore.t.i.hints.centerTo"
-			@click="() => { if (!centerTo()) mainStore.setMessage('Ахахаха!!!', 3); }"
-			@contextmenu.stop.prevent="showTitle"
-		>
-			<span class="icon icon-cross" />
-		</button>
--->
 		<button
 			v-if="common.compact === 2"
 			type="button"
@@ -60,23 +49,6 @@ const cells = inject<Ref<{
 	bottom: false,
 	left: false,
 }));
-
-/*
-const centerTo = (): boolean => {
-	let point: Point | undefined = undefined;
-	if (mainStore.currentPointId) {
-		point = mainStore.getPointById(mainStore.currentPointId);
-	}
-	if (point) {
-		mainStore.map.center = {
-			latitude: point.latitude,
-			longitude: point.longitude,
-		};
-		return true;
-	}
-	return false;
-};
-*/
 const hideCells = () => {
 	cells.value = {
 		top: false,

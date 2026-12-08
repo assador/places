@@ -1,6 +1,6 @@
 # The Places
 
-[Service](https://places.scrofa-tridens.ru/) | [Habr](https://habr.com/ru/articles/1009226/) | [Mail](mailto:places@scrofa-tridens.ru) | [Donate](https://boosty.to/assador/donate)
+[Service](https://places.scrofa-tridens.ru/) | Habr ([1](https://habr.com/ru/articles/1009226/), [2](https://habr.com/ru/articles/1115666/)) | [Mail](mailto:places@scrofa-tridens.ru) | [Donate](https://boosty.to/assador/donate)
 
 1. [Purpose](#1-purpose)
 2. [System Concept](#2-system-concept)
@@ -29,14 +29,15 @@
 		- [Right side](#right-side)
 	- [Current Location](#current-location)
 	- [Hotkeys](#hotkeys)
-5. [Storage and Ordering Principles](#5-storage-and-ordering-principles)
-6. [Basic Workflow](#6-basic-workflow)
+5. [Settings](#5-settings)
+6. [Storage and Ordering Principles](#5-storage-and-ordering-principles)
+7. [Basic Workflow](#6-basic-workflow)
 	- [Creating a Place](#creating-a-place)
 	- [Creating a Route](#creating-a-route)
 	- [Working with Images](#working-with-images)
-7. [Offline Mode](#7-offline-mode)
+8. [Offline Mode](#7-offline-mode)
 	- [Offline OpenStreetMap Maps](#offline-openstreetmap-maps)
-8. [Architectural Features](#8-architectural-features)
+9. [Architectural Features](#8-architectural-features)
 	- [Deletion and Data Safety](#deletion-and-data-safety)
 	- [Saving Principle](#saving-principle)
 
@@ -274,13 +275,34 @@ If you change your mind, pressing the “leader key” again or hitting `Esc
 - `z` — undo the last action
 - `y` — redo the undone action
 
-## 5\. Storage and Ordering Principles
+## 5\. Settings
+
+“The Places” has a centralized settings system that allows users to customize the application’s behavior and appearance. The administrator manages the settings catalog and their default values.
+
+Settings are grouped by purpose. Depending on their type, users can choose from predefined options, enable or disable individual features, or specify their own values.
+
+If a user has not changed a setting, its default value is used. A custom value can be reset at any time, in which case the default value is applied again.
+
+There are two settings sections, both accessible from the menu that opens when clicking the username in the header:
+
+- **Settings**. This section contains the settings for the current account. They are organized as a tree with folder-like groups.
+
+	Each setting can have one of three types:
+	1. *Boolean* — a Yes/No toggle
+	2. *Number*
+	3. *String*
+
+	Numeric and string settings may have a list of allowed values. If no such list is provided, the value can be entered manually.
+
+- **Admin**. This section is available to administrators only. It allows them to add, edit, and delete settings, specify default values and other properties, and create or edit lists of allowed values. Settings can be sorted, organized into folder-like groups, and much more.
+
+## 6\. Storage and Ordering Principles
 
 **Data vs. Order**: Elements are stored by ID. Display order is determined by the `srt` field. This ensures stability during synchronization and independence from JS object ordering.
 
 **Explicit Saving**: An "offline-first" / "deferred saving" model. Changes are marked as "dirty" and sent to the server only when the "Save" button is clicked. This provides control over transactions and allows for batch updates.
 
-## 6\. Basic Workflow
+## 7\. Basic Workflow
 
 ### Creating a Place
 
@@ -304,7 +326,7 @@ A Point can be added multiple times — the system does not create duplicates.
 - Use Drag & Drop to change the preview order.
 - The order is also synchronized with the database.
 
-## 7\. Offline Mode
+## 8\. Offline Mode
 
 You can work with “The Places” completely offline, without internet access. For this, a special **Offline Mode** is provided, which you toggle manually and explicitly. Think of it like “Airplane Mode” for mobile devices.
 
@@ -333,7 +355,7 @@ Specifically for **Offline Mode** (or simply when the network is unavailabl
 
 Thus, by importing maps from a ZIP archive onto your device and switching to **Offline Mode**, you can work completely autonomously, without any network connection.
 
-## 8\. Architectural Features
+## 9\. Architectural Features
 
 - **Frontend**: Vue 3, Pinia, Axios.
 - Centralized state.

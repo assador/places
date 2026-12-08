@@ -462,7 +462,7 @@ export function useActionsSettings(
 			throw error;
 		}
 	};
-	const applySettings = (): void => {
+	const applySettings = (preserveKeys: SettingKeyEnum[] = []): void => {
 		const colorTheme = store.getSettingValue(SettingKeyEnum.ColorTheme);
 		const lang = store.getSettingValue(SettingKeyEnum.Lang);
 		const mapLatitude = store.getSettingValue(SettingKeyEnum.MapLatitude);
@@ -471,14 +471,18 @@ export function useActionsSettings(
 		const mapProvider = store.getSettingValue(SettingKeyEnum.MapProvider);
 		const mapZoom = store.getSettingValue(SettingKeyEnum.MapZoom);
 
-		store.colorTheme.value = typeof colorTheme === 'string'
-			? colorTheme
-			: 'brown'
-		;
-		store.lang.value = typeof lang === 'string'
-			? lang
-			: getBrowserLanguage()
-		;
+		if (!preserveKeys.includes(SettingKeyEnum.ColorTheme)) {
+			store.colorTheme.value = typeof colorTheme === 'string'
+				? colorTheme
+				: 'brown'
+			;
+		}
+		if (!preserveKeys.includes(SettingKeyEnum.Lang)) {
+			store.lang.value = typeof lang === 'string'
+				? lang
+				: getBrowserLanguage()
+			;
+		}
 		store.map.value.center.latitude = typeof mapLatitude === 'number'
 			? mapLatitude
 			: 0

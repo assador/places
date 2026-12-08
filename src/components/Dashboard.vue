@@ -3,6 +3,7 @@
 		<select
 			v-model="mainStore.lang"
 			id="dashboard-langs"
+			@change="preserveSetting(SettingKeyEnum.Lang)"
 		>
 			<option
 				v-for="(l, i) in
@@ -19,6 +20,7 @@
 		<select
 			v-model="mainStore.colorTheme"
 			id="dashboard-colorthemes"
+			@change="preserveSetting(SettingKeyEnum.ColorTheme)"
 		>
 			<option
 				v-for="(c, i) in
@@ -38,11 +40,8 @@
 </template>
 
 <script setup lang="ts">
-import {
-	SettingKeyEnum,
-	vocLangs,
-	vocColorThemes
-} from '@/types/settings';
+import { SettingKeyEnum, vocLangs, vocColorThemes } from '@/types/settings';
+import { preserveSetting } from '@/services/auth';
 import { useMainStore } from '@/stores/main';
 
 const mainStore = useMainStore();

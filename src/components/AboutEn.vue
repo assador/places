@@ -2,12 +2,13 @@
 	<div class="popup-text about readable" @click.stop>
 		<h1 id="manual-top">The Places</h1>
 		<p>{{ constants.version }}</p>
-		<p>
-			<a :href="constants.links.repository" target="_blank">GitHub</a>
-			<a :href="constants.links.publications.habr" target="_blank">Habr</a>
-			<a :href="constants.links.contacts.email" target="_blank">Mail</a>
-			<a :href="constants.links.donate.boosty" target="_blank">Donate</a>
-		</p>
+		<ul class="about__header-links">
+			<li><a :href="constants.links.repository" target="_blank">GitHub</a></li>
+			<li><a :href="constants.links.publications.habr[0]" target="_blank">Habr, 1</a></li>
+			<li><a :href="constants.links.publications.habr[1]" target="_blank">Habr, 2</a></li>
+			<li><a :href="constants.links.contacts.email" target="_blank">Mail</a></li>
+			<li><a :href="constants.links.donate.boosty" target="_blank">Donate</a></li>
+		</ul>
 <ol>
 <li><a href="#1-purpose">Purpose</a></li>
 <li><a href="#2-system-concept">System Concept</a><ul>
@@ -48,18 +49,19 @@
 <li><a href="#hotkeys">Hotkeys</a></li>
 </ul>
 </li>
-<li><a href="#5-storage-and-ordering-principles">Storage and Ordering Principles</a></li>
-<li><a href="#6-basic-workflow">Basic Workflow</a><ul>
+<li><a href="#5-settings">Settings</a></li>
+<li><a href="#6-storage-and-ordering-principles">Storage and Ordering Principles</a></li>
+<li><a href="#7-basic-workflow">Basic Workflow</a><ul>
 <li><a href="#creating-a-place">Creating a Place</a></li>
 <li><a href="#creating-a-route">Creating a Route</a></li>
 <li><a href="#working-with-images">Working with Images</a></li>
 </ul>
 </li>
-<li><a href="#7-offline-mode">Offline Mode</a><ul>
+<li><a href="#8-offline-mode">Offline Mode</a><ul>
 <li><a href="#offline-openstreetmap-maps">Offline OpenStreetMap Maps</a></li>
 </ul>
 </li>
-<li><a href="#8-architectural-features">Architectural Features</a><ul>
+<li><a href="#9-architectural-features">Architectural Features</a><ul>
 <li><a href="#deletion-and-data-safety">Deletion and Data Safety</a></li>
 <li><a href="#saving-principle">Saving Principle</a></li>
 </ul>
@@ -254,10 +256,28 @@ The mode determines the map behavior and Right-Click (RMB) actions.</p>
 <li><code>z</code> — undo the last action</li>
 <li><code>y</code> — redo the undone action</li>
 </ul>
-<h2 id="5-storage-and-ordering-principles">5. Storage and Ordering Principles</h2>
+<h2 id="5-settings">5. Settings</h2>
+<p>“The Places” has a centralized settings system that allows users to customize the application’s behavior and appearance. The administrator manages the settings catalog and their default values.</p>
+<p>Settings are grouped by purpose. Depending on their type, users can choose from predefined options, enable or disable individual features, or specify their own values.</p>
+<p>If a user has not changed a setting, its default value is used. A custom value can be reset at any time, in which case the default value is applied again.</p>
+<p>There are two settings sections, both accessible from the menu that opens when clicking the username in the header:</p>
+<ul>
+<li><p><strong>Settings</strong>. This section contains the settings for the current account. They are organized as a tree with folder-like groups.</p>
+<p>Each setting can have one of three types:</p>
+<ol>
+<li><em>Boolean</em> — a Yes/No toggle</li>
+<li><em>Number</em></li>
+<li><em>String</em></li>
+</ol>
+<p>Numeric and string settings may have a list of allowed values. If no such list is provided, the value can be entered manually.</p>
+</li>
+<li><p><strong>Admin</strong>. This section is available to administrators only. It allows them to add, edit, and delete settings, specify default values and other properties, and create or edit lists of allowed values. Settings can be sorted, organized into folder-like groups, and much more.</p>
+</li>
+</ul>
+<h2 id="6-storage-and-ordering-principles">6. Storage and Ordering Principles</h2>
 <p><strong>Data vs. Order</strong>: Elements are stored by ID. Display order is determined by the <code>srt</code> field. This ensures stability during synchronization and independence from JS object ordering.</p>
 <p><strong>Explicit Saving</strong>: An “offline-first” / “deferred saving” model. Changes are marked as “dirty” and sent to the server only when the “Save” button is clicked. This provides control over transactions and allows for batch updates.</p>
-<h2 id="6-basic-workflow">6. Basic Workflow</h2>
+<h2 id="7-basic-workflow">7. Basic Workflow</h2>
 <h3 id="creating-a-place">Creating a Place</h3>
 <ol>
 <li>Add a Place (into a folder or after another item).</li>
@@ -279,7 +299,7 @@ The mode determines the map behavior and Right-Click (RMB) actions.</p>
 <li>Use Drag &amp; Drop to change the preview order.</li>
 <li>The order is also synchronized with the database.</li>
 </ul>
-<h2 id="7-offline-mode">7. Offline Mode</h2>
+<h2 id="8-offline-mode">8. Offline Mode</h2>
 <p>
 	You can work with “The Places” completely offline, without internet access.
 	For this, a special <strong>Offline Mode</strong> is provided, which you
@@ -359,7 +379,7 @@ The mode determines the map behavior and Right-Click (RMB) actions.</p>
 	to <strong>Offline Mode</strong>, you can work completely autonomously,
 	without any network connection.
 </p>
-<h2 id="8-architectural-features">8. Architectural Features</h2>
+<h2 id="9-architectural-features">9. Architectural Features</h2>
 <ul>
 <li><strong>Frontend</strong>: Vue 3, Pinia, Axios.</li>
 <li>Centralized state.</li>
@@ -409,6 +429,22 @@ ul {
 		&::before {
 			content: none;
 		}
+	}
+}
+.about__header-links {
+	display: flex;
+	flex-flow: row nowrap;
+	gap: 8px;
+	padding-left: 0;
+	li {
+		display: block;
+		&:not(:last-child)::after {
+			content: "|";
+			margin-left: 7px;
+		}
+	}
+	a::after {
+		display: none;
 	}
 }
 </style>

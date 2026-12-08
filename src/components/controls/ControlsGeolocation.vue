@@ -23,6 +23,7 @@
 			<span class="icon icon-plus-net" />
 		</button>
 		<button
+			v-if="common.compact === 2"
 			type="button"
 			class="action-button"
 			:title="
