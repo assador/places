@@ -1,17 +1,24 @@
 import api from '@/api';
-import { watch } from 'vue';
+import { watch, type WatchStopHandle } from 'vue';
 import { useMainStore } from '@/stores/main';
+
+const PING_INTERVAL = 7000;
+const PING_TIMEOUT = 3000;
+const PING_FAILURE_TOLERANCE = 3;
 
 class PingService {
 	private store: ReturnType<typeof useMainStore> | null = null;
+	private stopWatching: WatchStopHandle | null = null;
 	private pingIntervalId: number | null = null;
 	private isPinging = false;
-	private intervalDuration = 7000;
+	private failedPings = 0;
+	private intervalDuration = PING_INTERVAL;
 	private pingUrl = 'ping.php';
 
 	init(): void {
+		if (this.stopWatching) return;
 		this.store = useMainStore();
-		watch(
+		this.stopWatching = watch(
 			() => this.store?.offlineMode,
 			(isOffline) => {
 				if (isOffline) {
@@ -25,14 +32,20 @@ class PingService {
 	}
 
 	destroy(): void {
+		this.stopWatching?.();
+		this.stopWatching = null;
 		this.stopPingLoop();
+		this.store = null;
 	}
 
 	private async checkServer(): Promise<boolean> {
 		if (this.isPinging) return false;
 		this.isPinging = true;
 		const controller = new AbortController();
-		const timeoutId = setTimeout(() => controller.abort(), 3000);
+		const timeoutId = setTimeout(
+			() => controller.abort(),
+			PING_TIMEOUT,
+		);
 		try {
 			await api.get(this.pingUrl, {
 				signal: controller.signal,
@@ -52,29 +65,42 @@ class PingService {
 		}
 	}
 
-	private startPingLoop() {
-		if (this.pingIntervalId) return;
+	private startPingLoop(): void {
+		if (this.pingIntervalId !== null) return;
 		this.executePing();
-		this.pingIntervalId = window.setInterval(() => {
-			this.executePing();
-		}, this.intervalDuration);
+		this.pingIntervalId = window.setInterval(
+			() => this.executePing(),
+			this.intervalDuration,
+		);
 	}
 
-	private stopPingLoop() {
-		if (this.pingIntervalId) {
+	private stopPingLoop(): void {
+		if (this.pingIntervalId !== null) {
 			clearInterval(this.pingIntervalId);
 			this.pingIntervalId = null;
 		}
+		this.failedPings = 0;
 	}
 
-	private async executePing() {
-		if (!this.store) return;
-		if (this.store.offlineMode) return;
+	private async executePing(): Promise<void> {
+		if (!this.store || this.store.offlineMode) return;
 		const isAlive = await this.checkServer();
-		if (this.store.online !== isAlive) {
-			this.store.online = isAlive;
-			if (!isAlive) this.store.onServerOut();
-			else this.store.onServerOn();
+		if (!this.store || this.store.offlineMode) return;
+		if (isAlive) {
+			this.failedPings = 0;
+			if (!this.store.online) {
+				this.store.online = true;
+				this.store.onServerOn();
+			}
+		} else {
+			this.failedPings++;
+			if (
+				this.failedPings >= PING_FAILURE_TOLERANCE &&
+				this.store.online
+			) {
+				this.store.online = false;
+				this.store.onServerOut();
+			}
 		}
 	}
 }

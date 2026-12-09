@@ -1,4 +1,4 @@
-import axios, { type AxiosResponse } from 'axios';
+import axios, { type AxiosRequestConfig, type AxiosResponse } from 'axios';
 import { setBusy } from '@/services/common';
 
 interface ApiResponse {
@@ -71,10 +71,10 @@ const request = async (request: Promise<AxiosResponse<ApiResponse>>) => {
 	}
 };
 const api = {
-	get: (url: string, config?: object) =>
+	get: (url: string, config?: AxiosRequestConfig) =>
 		request(axiosApi.get(url, config))
 	,
-	post: (url: string, data?: unknown, config?: object) =>
+	post: (url: string, data?: unknown, config?: AxiosRequestConfig) =>
 		request(axiosApi.post(url, data, config))
 	,
 };
