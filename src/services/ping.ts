@@ -11,11 +11,12 @@ class PingService {
 	private stopWatching: WatchStopHandle | null = null;
 	private pingIntervalId: number | null = null;
 	private isPinging = false;
-	private failedPings = 0;
+	private allFailedPingsCount = 0;
+	private curFailedPingsCount = 0;
 	private intervalDuration = PING_INTERVAL;
 	private pingUrl = 'ping.php';
 
-	init(): void {
+	activate(): void {
 		if (this.stopWatching) return;
 		this.store = useMainStore();
 		this.stopWatching = watch(
@@ -31,15 +32,22 @@ class PingService {
 		);
 	}
 
-	destroy(): void {
+	deactivate(): void {
 		this.stopWatching?.();
 		this.stopWatching = null;
 		this.stopPingLoop();
 		this.store = null;
 	}
 
-	private async checkServer(): Promise<boolean> {
-		if (this.isPinging) return false;
+	get allFailedPings(): number {
+		return this.allFailedPingsCount;
+	}
+	get curFailedPings(): number {
+		return this.curFailedPingsCount;
+	}
+
+	private async checkServer(): Promise<boolean | null> {
+		if (this.isPinging) return null;
 		this.isPinging = true;
 		const controller = new AbortController();
 		const timeoutId = setTimeout(
@@ -79,23 +87,25 @@ class PingService {
 			clearInterval(this.pingIntervalId);
 			this.pingIntervalId = null;
 		}
-		this.failedPings = 0;
+		this.curFailedPingsCount = 0;
 	}
 
 	private async executePing(): Promise<void> {
 		if (!this.store || this.store.offlineMode) return;
 		const isAlive = await this.checkServer();
+		if (isAlive === null) return;
 		if (!this.store || this.store.offlineMode) return;
 		if (isAlive) {
-			this.failedPings = 0;
+			this.curFailedPingsCount = 0;
 			if (!this.store.online) {
 				this.store.online = true;
 				this.store.onServerOn();
 			}
 		} else {
-			this.failedPings++;
+			this.allFailedPingsCount++;
+			this.curFailedPingsCount++;
 			if (
-				this.failedPings >= PING_FAILURE_TOLERANCE &&
+				this.curFailedPingsCount >= PING_FAILURE_TOLERANCE &&
 				this.store.online
 			) {
 				this.store.online = false;

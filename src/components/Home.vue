@@ -304,9 +304,7 @@
 				<div class="control-buttons">
 					<ControlsMode v-if="common.compact === 2" />
 					<ControlsGeolocation />
-<!--
 					<ControlsMarkers />
--->
 					<ControlsOther />
 					<ControlsState v-if="common.compact === 2" />
 					<button
@@ -322,7 +320,37 @@
 				</div>
 			</div>
 			<div id="bottom-controls-choosemap" />
-			<div v-if="common.compact !== 2">
+			<div
+				v-if="common.compact !== 2"
+				class="status-bar"
+			>
+				<div
+					v-if="common.compact === 0"
+					class="failed-pings-caption imp"
+				>
+					{{ mainStore.t.i.text.failedPings }}:
+				</div>
+				<div
+					class="failed-pings-inrow"
+					:title="`${mainStore.t.i.text.failedPings} ${mainStore.t.i.text.inRow}`"
+					@contextmenu.stop.prevent="showTitle"
+				>
+					<span class="imp_01">{{ ping.curFailedPings }}</span>
+					{{ mainStore.t.i.text.inRow }},
+				</div>
+				<div
+					class="failed-pings-intotal"
+					:title="`${mainStore.t.i.text.failedPings} ${mainStore.t.i.text.inTotal}`"
+					@contextmenu.stop.prevent="showTitle"
+				>
+					<span class="imp_01">{{ ping.allFailedPings }}</span>
+					{{ mainStore.t.i.text.inTotal }}
+				</div>
+			</div>
+			<div
+				v-if="common.compact !== 2"
+				class="bottom-buttons"
+			>
 				<button
 					type="button"
 					:title="mainStore.t.i.captions.mapCenterCoords"
@@ -335,45 +363,39 @@
 					{{ mainStore.t.i.captions.center }}
 				</button>
 				<PopupCenter />
-			</div>
-			<span
-				v-if="common.compact !== 2"
-				id="bottom-donate"
-				class="nobr"
-			>
 				<button
 					type="button"
 					@click="popupDonate.show = !popupDonate.show"
 				>
 					{{ mainStore.t.i.buttons.donate }}
 				</button>
-			</span>
-			<Popup
-				:show="popupDonate.show"
-				:position="popupDonate.position"
-				:closeOnClick="true"
-				class="center column"
-				@update:show="popupDonate.show = $event"
-			>
-				<template #popupSlot>
-					<div>
-						<h2>Boosty</h2>
+				<Popup
+					:show="popupDonate.show"
+					:position="popupDonate.position"
+					:closeOnClick="true"
+					class="center column"
+					@update:show="popupDonate.show = $event"
+				>
+					<template #popupSlot>
 						<div>
-							<img src="@/assets/images/assador-donate.png" />
+							<h2>Boosty</h2>
+							<div>
+								<img src="@/assets/images/assador-donate.png" />
+							</div>
 						</div>
-					</div>
-					<div>
-						<h2>Open Collective</h2>
 						<div>
-							Поддержать через
-							<a href="https://opencollective.com/places" target="_blank">
-								Open Collective
-							</a>
-							(USD/EUR)
+							<h2>Open Collective</h2>
+							<div>
+								Поддержать через
+								<a href="https://opencollective.com/places" target="_blank">
+									Open Collective
+								</a>
+								(USD/EUR)
+							</div>
 						</div>
-					</div>
-				</template>
-			</Popup>
+					</template>
+				</Popup>
+			</div>
 		</div>
 		<div id="ui-buttons-left" />
 		<div id="ui-buttons-right">
@@ -576,19 +598,20 @@ import {
 	nextTick,
 	defineAsyncComponent,
 } from 'vue';
+import { Place, PopupProps, PopupPosition } from '@/types';
 import { useMainStore } from '@/stores/main';
 import { useRouter } from 'vue-router';
 
 import { constants } from '@/shared/constants';
 import * as db from '@/services/db';
 import { common, setBusy } from '@/services/common';
+import { ping } from '@/services/ping';
 import { logout } from '@/services/auth';
 import { useElementSize } from '@/services/sizes';
 import { useLightPointerDnD } from '@/services/dnd';
 import { calculatePopupPosition, clamp, roundTo } from '@/shared/common';
 import { putOnMap } from '@/shared/map';
-
-import { Place, PopupProps, PopupPosition } from '@/types';
+import { showTitle } from '@/shared/ui';
 
 import Header from '@/components/Header.vue';
 import MeasureDetails from '@/components/helpers/Measure.vue';
@@ -1075,5 +1098,20 @@ const onTilesUpdated = () => {
 			display: none;
 		}
 	}
+}
+.status-bar, .bottom-buttons {
+	display: flex;
+	flex-flow: row nowrap;
+	align-items: baseline;
+}
+.status-bar {
+	gap: 8px;
+	justify-content: right;
+	& > * {
+		white-space: nowrap;
+	}
+}
+.bottom-buttons {
+	gap: 12px;
 }
 </style>

@@ -33,7 +33,7 @@ const killSession = (): {
 } => {
 	const userid = localStorage.getItem('places-useruuid');
 	const sessionid = localStorage.getItem('places-session');
-	ping.destroy();
+	ping.deactivate();
 	useMainStore().$resetToDefault();
 	localStorage.removeItem('places-useruuid');
 	localStorage.removeItem('places-session');
@@ -59,7 +59,7 @@ export const startSession = async ({
 		mainStore.applySettings([...preserveSettings]);
 		await mainStore.setEntities();
 		mainStore.ready = true;
-		ping.init();
+		ping.activate();
 		buffer.init();
 	} catch (error) {
 		killSession();

@@ -6,6 +6,7 @@ class BufferService {
 	private buffer: LocalForage | null = null;
 
 	init(): void {
+		if (this.buffer) return;
 		this.buffer = localforage.createInstance({
 			driver: localforage.INDEXEDDB,
 			name: 'PlacesApp',

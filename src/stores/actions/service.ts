@@ -71,11 +71,6 @@ export function useActionsService(
 	const setOffline = (offlineMode?: boolean): void => {
 		store.offlineMode.value = offlineMode ?? true;
 		if (offlineMode) onServerOut();
-		store.setMessage(
-			offlineMode
-				? store.t.value.i.text.offline + '\n' + store.t.value.i.text.offlineSaving
-				: store.t.value.i.text.online + '\n' + store.t.value.i.text.onlineSaving
-		, 5);
 	};
 	const setPointAltitude = async (entity: Point): Promise<void> => {
 		const id = entity.id;
