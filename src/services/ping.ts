@@ -1,5 +1,5 @@
 import api from '@/api';
-import { watch, type WatchStopHandle } from 'vue';
+import { ref, watch, type WatchStopHandle } from 'vue';
 import { useMainStore } from '@/stores/main';
 
 const PING_INTERVAL = 7000;
@@ -11,8 +11,8 @@ class PingService {
 	private stopWatching: WatchStopHandle | null = null;
 	private pingIntervalId: number | null = null;
 	private isPinging = false;
-	private allFailedPingsCount = 0;
-	private curFailedPingsCount = 0;
+	private allFailedPingsCount = ref(0);
+	private curFailedPingsCount = ref(0);
 	private intervalDuration = PING_INTERVAL;
 	private pingUrl = 'ping.php';
 
@@ -40,10 +40,10 @@ class PingService {
 	}
 
 	get allFailedPings(): number {
-		return this.allFailedPingsCount;
+		return this.allFailedPingsCount.value;
 	}
 	get curFailedPings(): number {
-		return this.curFailedPingsCount;
+		return this.curFailedPingsCount.value;
 	}
 
 	private async checkServer(): Promise<boolean | null> {
@@ -87,7 +87,7 @@ class PingService {
 			clearInterval(this.pingIntervalId);
 			this.pingIntervalId = null;
 		}
-		this.curFailedPingsCount = 0;
+		this.curFailedPingsCount.value = 0;
 	}
 
 	private async executePing(): Promise<void> {
@@ -96,16 +96,16 @@ class PingService {
 		if (isAlive === null) return;
 		if (!this.store || this.store.offlineMode) return;
 		if (isAlive) {
-			this.curFailedPingsCount = 0;
+			this.curFailedPingsCount.value = 0;
 			if (!this.store.online) {
 				this.store.online = true;
 				this.store.onServerOn();
 			}
 		} else {
-			this.allFailedPingsCount++;
-			this.curFailedPingsCount++;
+			this.allFailedPingsCount.value++;
+			this.curFailedPingsCount.value++;
 			if (
-				this.curFailedPingsCount >= PING_FAILURE_TOLERANCE &&
+				this.curFailedPingsCount.value >= PING_FAILURE_TOLERANCE &&
 				this.store.online
 			) {
 				this.store.online = false;
