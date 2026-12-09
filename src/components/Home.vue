@@ -331,12 +331,12 @@
 					{{ mainStore.t.i.text.failedPings }}:
 				</div>
 				<div
-					class="failed-pings-inrow"
-					:title="`${mainStore.t.i.text.failedPings} ${mainStore.t.i.text.inRow}`"
+					class="failed-pings-current"
+					:title="`${mainStore.t.i.text.failedPings} ${mainStore.t.i.text.current}`"
 					@contextmenu.stop.prevent="showTitle"
 				>
 					<span class="imp_01">{{ ping.curFailedPings }}</span>
-					{{ mainStore.t.i.text.inRow }},
+					{{ mainStore.t.i.text.current }},
 				</div>
 				<div
 					class="failed-pings-intotal"
@@ -344,7 +344,19 @@
 					@contextmenu.stop.prevent="showTitle"
 				>
 					<span class="imp_01">{{ ping.allFailedPings }}</span>
-					{{ mainStore.t.i.text.inTotal }}
+					{{ mainStore.t.i.text.inTotal }}.
+				</div>
+				<div
+					class="failed-pings-caption imp"
+				>
+					{{ mainStore.t.i.text.disconnections }}:
+				</div>
+				<div
+					class="failed-pings-disconnections"
+					:title="`${mainStore.t.i.text.disconnections}`"
+					@contextmenu.stop.prevent="showTitle"
+				>
+					<span class="imp_01">{{ ping.disconnections }}</span>.
 				</div>
 			</div>
 			<div
@@ -386,7 +398,6 @@
 						<div>
 							<h2>Open Collective</h2>
 							<div>
-								Поддержать через
 								<a href="https://opencollective.com/places" target="_blank">
 									Open Collective
 								</a>

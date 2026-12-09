@@ -34,7 +34,7 @@ export const generateGPX = ({
 		const wp = pointsDict[p.pointid];
 		if (!wp) return '';
 		let node = `<wpt lat="${wp.latitude}" lon="${wp.longitude}">`;
-		if (wp.altitude) node += `<ele>${wp.altitude}</ele>`;
+		if (wp.altitude != null) node += `<ele>${wp.altitude}</ele>`;
 		if (p.name) node += `<name>${escapeXML(p.name)}</name>`;
 		if (p.description) node += `<desc>${escapeXML(p.description)}</desc>`;
 		if (p.link) node += `<link href="${escapeXML(p.link)}"></link>`;
@@ -66,12 +66,13 @@ export const generateJSON = ({
 				Object.entries(f).filter(([key]) =>
 					![
 						'type',
+						'geomarks',
+						'open',
 						'show',
+						'enabled',
 						'added',
 						'deleted',
 						'updated',
-						'geomarks',
-						'open',
 					].includes(key),
 				),
 			);
@@ -84,12 +85,13 @@ export const generateJSON = ({
 			Object.entries(p).filter(([key]) =>
 				![
 					'type',
+					'images',
+					'geomark',
 					'show',
+					'enabled',
 					'added',
 					'deleted',
 					'updated',
-					'geomark',
-					'images',
 				].includes(key),
 			),
 		);
@@ -102,7 +104,14 @@ export const generateJSON = ({
 		if (!p) return null;
 		return Object.fromEntries(
 			Object.entries(p).filter(([key]) =>
-				![ 'type', 'show', 'added', 'deleted', 'updated' ].includes(key),
+				![
+					'type',
+					'show',
+					'enabled',
+					'added',
+					'deleted',
+					'updated',
+				].includes(key),
 			),
 		);
 	}).filter((p) => p !== null);
@@ -124,10 +133,12 @@ export const entitiesFromJSON = (text: string): EntityCollection => {
 	try {
 		data = JSON.parse(text);
 	} catch {
-		throw new Error(mainStore.t.m.popup.parsingImportError);
+		mainStore.setMessage(mainStore.t.m.popup.parsingImportError);
+		return {};
 	}
 	if (!isEntityCollection(data)) {
-		throw new Error(mainStore.t.m.popup.parsingImportError);
+		mainStore.setMessage(mainStore.t.m.popup.parsingImportError);
+		return {};
 	}
 	return data;
 };
@@ -148,7 +159,10 @@ export const entitiesFromGPX = (text: string): EntityCollection => {
 		const parser = new DOMParser();
 		const xml = parser.parseFromString(text, 'application/xml');
 
-		if (xml.getElementsByTagName('parsererror').length) return {};
+		if (xml.getElementsByTagName('parsererror').length) {
+			mainStore.setMessage(mainStore.t.m.popup.parsingImportError);
+			return {};
+		}
 
 		for (const wpt of Array.from(xml.getElementsByTagName('wpt'))) {
 			const pointId = crypto.randomUUID();
@@ -196,11 +210,13 @@ export const entitiesFromGPX = (text: string): EntityCollection => {
 			(entities.routes ??= []).push(route);
 		}
 		if (!isEntityCollection(entities)) {
-			throw new Error(mainStore.t.m.popup.parsingImportError);
+			mainStore.setMessage(mainStore.t.m.popup.parsingImportError);
+			return {};
 		}
 		return entities;
 	} catch {
-		throw new Error(mainStore.t.m.popup.parsingImportError);
+		mainStore.setMessage(mainStore.t.m.popup.parsingImportError);
+		return {};
 	}
 }
 export const exportPlaces = (format: ImportExportFormat = 'json'): void => {

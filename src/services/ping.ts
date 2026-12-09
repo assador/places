@@ -13,6 +13,7 @@ class PingService {
 	private isPinging = false;
 	private allFailedPingsCount = ref(0);
 	private curFailedPingsCount = ref(0);
+	private disconnectionsCount = ref(0);
 	private intervalDuration = PING_INTERVAL;
 	private pingUrl = 'ping.php';
 
@@ -44,6 +45,9 @@ class PingService {
 	}
 	get curFailedPings(): number {
 		return this.curFailedPingsCount.value;
+	}
+	get disconnections(): number {
+		return this.disconnectionsCount.value;
 	}
 
 	private async checkServer(): Promise<boolean | null> {
@@ -108,6 +112,7 @@ class PingService {
 				this.curFailedPingsCount.value >= PING_FAILURE_TOLERANCE &&
 				this.store.online
 			) {
+				this.disconnectionsCount.value++;
 				this.store.online = false;
 				this.store.onServerOut();
 			}
