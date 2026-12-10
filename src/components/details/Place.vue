@@ -3,10 +3,7 @@
 		v-if="mainStore.placesShow.show && mainStore.currentPlace"
 		id="place-description"
 	>
-		<h2
-			v-if="mainStore.routesShow.show"
-				class="color-01"
-		>
+		<h2 class="color-01">
 			{{ mainStore.t.i.captions.currentPlace }}
 		</h2>
 		<dl

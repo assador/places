@@ -320,10 +320,7 @@
 				</div>
 			</div>
 			<div id="bottom-controls-choosemap" />
-			<div
-				v-if="common.compact !== 2"
-				class="status-bar"
-			>
+			<div class="status-bar">
 				<div
 					v-if="common.compact === 0"
 					class="failed-pings-caption imp"
@@ -347,6 +344,7 @@
 					{{ mainStore.t.i.text.inTotal }}.
 				</div>
 				<div
+					v-if="common.compact === 0"
 					class="failed-pings-caption imp"
 				>
 					{{ mainStore.t.i.text.disconnections }}:
@@ -356,7 +354,10 @@
 					:title="`${mainStore.t.i.text.disconnections}`"
 					@contextmenu.stop.prevent="showTitle"
 				>
-					<span class="imp_01">{{ ping.disconnections }}</span>.
+					<span class="imp_01">{{ ping.disconnections }}</span>
+					<span v-if="common.compact > 0">
+						{{ ` ${mainStore.t.i.text.disconnections.slice(0, 3)}` }}
+					</span>.
 				</div>
 			</div>
 			<div
@@ -1120,9 +1121,22 @@ const onTilesUpdated = () => {
 	justify-content: right;
 	& > * {
 		white-space: nowrap;
+		&:is(:not(.failed-pings-caption)) {
+			text-transform: lowercase;
+		}
 	}
 }
 .bottom-buttons {
 	gap: 12px;
+}
+@media screen and (max-width: 800px) {
+	.status-bar {
+		position: relative;
+		top: 0.5em;
+		line-height: 0;
+		* {
+			line-height: 0;
+		}
+	}
 }
 </style>
