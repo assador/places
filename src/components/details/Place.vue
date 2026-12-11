@@ -250,7 +250,7 @@ const currentPlaceAlt = computed<number | null | undefined>(() => {
 	return mainStore.points[mainStore.currentPlace.pointid].altitude;
 });
 const currentDegMinSec = computed(() => {
-	if (!currentPlaceLat.value || !currentPlaceLon.value) return null;
+	if (currentPlaceLat.value == null || currentPlaceLon.value == null) return null;
 	return coords2string([currentPlaceLat.value, currentPlaceLon.value]);
 });
 const onChangeLatitude = (e: Event) => {
