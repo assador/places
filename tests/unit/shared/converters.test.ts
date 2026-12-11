@@ -12,10 +12,94 @@ import {
 	string2coords,
 	point2coords,
 } from '@/shared/converters';
+import { roundTo } from '@/shared/common';
 
-type TestPoint = Pick<Point, 'latitude' | 'longitude'> & {
-	altitude?: number | null;
-};
+// ========================
+// roundTo
+// ========================
+
+describe('roundTo', () => {
+	it.each([
+		[1.005, 2, 1.01],
+		[-1.005, 2, -1.01],
+		[2.5, 0, 3],
+		[-2.5, 0, -3],
+		[1.499, 0, 1],
+		[1.5, 0, 2],
+		[1.501, 0, 2],
+		[-1.499, 0, -1],
+		[-1.5, 0, -2],
+		[-1.501, 0, -2],
+	])('roundTo(%s, %s) = %s', (num, prc, expected) => {
+		expect(roundTo(num, prc)).toBe(expected);
+	});
+
+	it('rounding across decimal boundaries', () => {
+		expect(roundTo(9.999, 2)).toBe(10);
+		expect(roundTo(99.999, 2)).toBe(100);
+		expect(roundTo(0.999, 2)).toBe(1);
+		expect(roundTo(0.00999, 2)).toBe(0.01);
+		expect(roundTo(0.000999, 3)).toBe(0.001);
+		expect(roundTo(999.999, 0)).toBe(1000);
+		expect(roundTo(9999.5, 0)).toBe(10000);
+		expect(roundTo(-9999.5, 0)).toBe(-10000);
+		expect(roundTo(9.999999, 5)).toBe(10);
+	});
+
+	it('respects decimal precision', () => {
+		expect(roundTo(1.23456789, 0)).toBe(1);
+		expect(roundTo(1.23456789, 2)).toBe(1.23);
+		expect(roundTo(1.23456789, 7)).toBe(1.2345679);
+		expect(roundTo(1.23456789, 10)).toBe(1.23456789);
+		expect(roundTo(1.23456789, 100)).toBe(1.23456789);
+		expect(roundTo(1.23456789, 1000)).toBe(1.23456789);
+	});
+
+	it('uses default precision for invalid precision', () => {
+		expect(roundTo(1.23456789)).toBe(1.2345679);
+		expect(roundTo(1.23456789, -1)).toBe(1.2345679);
+		expect(roundTo(1.23456789, 1.5)).toBe(1.2345679);
+		expect(roundTo(1.23456789, NaN)).toBe(1.2345679);
+		expect(roundTo(1.23456789, Infinity)).toBe(1.2345679);
+	});
+
+	it('handles exponential notation', () => {
+		expect(roundTo(1e-7, 7)).toBe(1e-7);
+		expect(roundTo(1.5e-7, 7)).toBe(2e-7);
+		expect(roundTo(8.185452315956354e-11, 2)).toBe(0);
+		expect(roundTo(5e-8, 7)).toBe(1e-7);
+		expect(roundTo(-5e-8, 7)).toBe(-1e-7);
+		expect(roundTo(4.9e-8, 7)).toBe(0);
+		expect(roundTo(5.1e-8, 7)).toBe(1e-7);
+		expect(roundTo(1e-7, 6)).toBe(0);
+		expect(roundTo(1e-7, 8)).toBe(1e-7);
+	});
+
+	it('handles very small and very large numbers', () => {
+		expect(roundTo(1e-20, 7)).toBe(0);
+		expect(roundTo(-1e-20, 7)).toBe(0);
+		expect(roundTo(1e-323, 7)).toBe(0);
+		expect(roundTo(Number.MIN_VALUE, 7)).toBe(0);
+		expect(roundTo(-Number.MIN_VALUE, 7)).toBe(0);
+
+		expect(roundTo(1e21, 7)).toBe(1e21);
+		expect(roundTo(Number.MAX_VALUE, 7)).toBe(Number.MAX_VALUE);
+		expect(roundTo(Number.MAX_VALUE, 0)).toBe(Number.MAX_VALUE);
+		expect(roundTo(-Number.MAX_VALUE, 0)).toBe(-Number.MAX_VALUE);
+		expect(roundTo(Number.MAX_VALUE, 1000)).toBe(Number.MAX_VALUE);
+	});
+
+	it('preserves non-finite values', () => {
+		expect(Number.isNaN(roundTo(NaN, 7))).toBe(true);
+		expect(roundTo(Infinity, 7)).toBe(Infinity);
+		expect(roundTo(-Infinity, 7)).toBe(-Infinity);
+	});
+
+	it('preserves zero', () => {
+		expect(roundTo(0, 7)).toBe(0);
+		expect(Object.is(roundTo(-0, 7), -0)).toBe(true);
+	});
+});
 
 // ========================
 // normalizeLat / normalizeLon
@@ -194,6 +278,10 @@ describe('string2coords', () => {
 // ========================
 // point2coords
 // ========================
+
+type TestPoint = Pick<Point, 'latitude' | 'longitude'> & {
+	altitude?: number | null;
+};
 
 describe('point2coords', () => {
 	it('altitude = 0 (should be included)', () => {
