@@ -55,8 +55,29 @@ export const clamp = (val: number, min: number, max: number): number => {
 	return Math.min(max, Math.max(min, val));
 };
 export const roundTo = (num: number, prc: number = 7): number => {
+	if (!Number.isFinite(num) || num === 0) return num;
 	if (prc < 0 || !Number.isInteger(prc)) prc = 7;
-	return Number(Math.round(Number(num + 'e+' + prc)) + 'e-' + prc);
+
+	const [mantissa, exponent = '0'] = Math.abs(num).toString().split('e');
+	const [integer, fraction = ''] = mantissa.split('.');
+	const digits = integer + fraction;
+	const shift = integer.length + Number(exponent) + prc;
+
+	if (shift >= digits.length) return num;
+	if (shift < 0) return 0;
+
+	const divisor = 10n ** BigInt(digits.length - shift);
+	let rounded = BigInt(digits) / divisor;
+	const remainder = BigInt(digits) % divisor;
+
+	if (remainder * 2n >= divisor) rounded += 1n;
+
+	const result = rounded.toString().padStart(prc + 1, '0');
+	const decimal = prc
+		? `${result.slice(0, -prc)}.${result.slice(-prc)}`
+		: result
+	;
+	return Number(`${num < 0 ? '-' : ''}${decimal}`);
 };
 
 /**
