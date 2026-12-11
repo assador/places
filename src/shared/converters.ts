@@ -1,5 +1,6 @@
+import { Point, Route, EntityCollection, type EntityCollectionKey } from '@/types';
+import { isEntityCollection, isEntityCollectionKey } from '@/guards';
 import { roundTo } from '@/shared/common';
-import { Point } from '@/types';
 
 export const normalizeLon = (longitude: number): number => {
 	return ((longitude + 180) % 360 + 360) % 360 - 180;
@@ -88,4 +89,80 @@ export const unixTimestampToISO8601 = (ms: number | undefined): string => {
 };
 export const iso8601ToUnixTimestamp = (str: string | undefined): number | undefined => {
 	return str ? new Date(str + ':00Z').getTime() : undefined;
+};
+export const reassignIdsInEntityCollection = (source: EntityCollection): EntityCollection => {
+	if (!isEntityCollection(source)) return {};
+	const target: EntityCollection = {};
+	const maps: Partial<Record<EntityCollectionKey, Map<string, string>>> = {};
+	for (const key of Object.keys(source)) {
+		if (!isEntityCollectionKey(key)) continue;
+		maps[key] = new Map();
+		for (const entity of source[key] ?? []) {
+			if (entity.id !== null && entity.id !== undefined) {
+				maps[key].set(entity.id, crypto.randomUUID());
+			}
+		}
+	}
+	if (source.points) {
+		target.points = [];
+		for (const point of source.points) {
+			const entity = { ...point };
+			if (entity.id && maps.points?.has(entity.id)) {
+				entity.id = maps.points.get(entity.id);
+			}
+			target.points.push(entity);
+		}
+	}
+	if (source.folders) {
+		target.folders = [];
+		for (const folder of source.folders) {
+			const entity = { ...folder };
+			if (entity.id && maps.folders?.has(entity.id)) {
+				entity.id = maps.folders.get(entity.id);
+			}
+			if (entity.parent && maps.folders?.has(entity.parent)) {
+				entity.parent = maps.folders.get(entity.parent);
+			}
+			target.folders.push(entity);
+		}
+	}
+	if (source.places) {
+		target.places = [];
+		for (const place of source.places) {
+			const entity = { ...place };
+			if (entity.id && maps.places?.has(entity.id)) {
+				entity.id = maps.places.get(entity.id);
+			}
+			if (entity.folderid && maps.folders?.has(entity.folderid)) {
+				entity.folderid = maps.folders.get(entity.folderid);
+			}
+			if (entity.pointid && maps.points?.has(entity.pointid)) {
+				entity.pointid = maps.points.get(entity.pointid);
+			}
+			target.places.push(entity);
+		}
+	}
+	if (source.routes) {
+		target.routes = [];
+		for (const route of source.routes) {
+			const { points, ...wp } = route;
+			const entity: Partial<Route> = { ...wp };
+			if (entity.id && maps.routes?.has(entity.id)) {
+				entity.id = maps.routes.get(entity.id);
+			}
+			if (entity.folderid && maps.folders?.has(entity.folderid)) {
+				entity.folderid = maps.folders.get(entity.folderid);
+			}
+			entity.points = [];
+			for (const pd of points ?? []) {
+				const id = maps.points?.get(pd.id);
+				if (!id) continue;
+				const p = { ...pd };
+				p.id = id;
+				entity.points.push(p);
+			}
+			target.routes.push(entity);
+		}
+	}
+	return target;
 };

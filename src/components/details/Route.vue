@@ -40,9 +40,10 @@
 						class="fieldwidth_100"
 						@change="mainStore.changeRoute({
 							entity: mainStore.currentRoute,
-							change: {
-								[field]: ($event.target as HTMLInputElement).value.trim(),
-							},
+							change: { [field]: field === 'srt'
+								? Number(($event.target as HTMLInputElement).value) || 10
+								: ($event.target as HTMLInputElement).value.trim()
+							}
 						})"
 					/>
 				</dd>
@@ -58,7 +59,9 @@
 						class="fieldwidth_100"
 						@change="mainStore.changeRoute({
 							entity: mainStore.currentRoute,
-							change: { [field]: iso8601ToUnixTimestamp(($event.target as HTMLInputElement).value) },
+							change: { [field]: iso8601ToUnixTimestamp(
+								($event.target as HTMLInputElement).value)
+							},
 						})"
 					/>
 				</dd>
@@ -72,8 +75,8 @@
 							type="checkbox"
 							@change="mainStore.changeRoute({
 								entity: mainStore.currentRoute,
-								change: {
-									[field]: ($event.target as HTMLInputElement).checked,
+								change: { [field]:
+									($event.target as HTMLInputElement).checked,
 								},
 							})"
 						/>
@@ -100,8 +103,8 @@
 						class="fieldwidth_100"
 						@change="mainStore.changeRoute({
 							entity: mainStore.currentRoute,
-							change: {
-								[field]: ($event.target as HTMLTextAreaElement).value.trim(),
+							change: { [field]:
+								($event.target as HTMLTextAreaElement).value.trim(),
 							},
 						})"
 					/>

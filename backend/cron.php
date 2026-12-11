@@ -3,7 +3,6 @@ require_once __DIR__ . "/bootstrap.php";
 
 $now = (int) (microtime(true) * 1000);
 
-$ctx->db->exec("SET FOREIGN_KEY_CHECKS = 0");
 // Clean out orphan points.
 $ctx->db->exec("
 	DELETE pt

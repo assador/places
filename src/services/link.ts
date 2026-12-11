@@ -47,5 +47,4 @@ export const processLink = async (query: LocationQuery): Promise<void> => {
 		mainStore.map.center.latitude = coords.latitude;
 		mainStore.map.center.longitude = coords.longitude;
 	}
-	console.log(`Всё, вроде, заебись… Продолжаем разговор!\n${query}\n${coords}`);
 };

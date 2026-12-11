@@ -9,78 +9,68 @@ export function useActionsImport(
 
 	const addImportedFolders = (
 		foldersArray: unknown[],
-		idMap: Map<string, string>,
 	): void => {
-		for (const f of foldersArray) {
-			if (!isRecord(f)) continue;
-			if (!Object.hasOwn(f, 'type')) f.type = 'folder';
-			if (!isFolder(f) || !f.id) continue;
+		for (const item of foldersArray) {
+			if (!isRecord(item)) continue;
 
-			const existing = store.folders.value[f.id];
-			const targetId = existing ? existing.id! : f.id;
-			idMap.set(f.id, targetId);
-
-			let mappedParent: string | null = null;
-			if (f.parent) mappedParent = idMap.get(f.parent) ?? f.parent;
+			const folder = Object.hasOwn(item, 'type')
+				? item
+				: { ...item, type: 'folder' }
+			;
+			if (!isFolder(folder) || !folder.id) continue;
 
 			store.upsertFolder({
-				object: existing,
-				mode: existing ? 'change' : 'new',
+				mode: 'new',
 				props: {
-					...f,
-					id: targetId,
-					parent: mappedParent,
-					userid: store.user.value?.id ?? f.userid,
+					...folder,
+					userid: store.user.value?.id ?? folder.userid,
 				},
 				silent: true,
 			});
 		}
 	};
+
 	const addImportedPlaces = (
 		placesArray: unknown[],
-		idMap: Map<string, string>,
-		pointsRecord: Record<string, Point>,
+		points: Map<string, Point>,
 	): void => {
-		for (const p of placesArray) {
-			if (!isRecord(p)) continue;
-			if (!Object.hasOwn(p, 'type')) p.type = 'place';
-			if (!isPlace(p) || !p.id) continue;
+		const pointIds = new Set<string>();
 
-			const existing = store.places.value[p.id];
+		for (const item of placesArray) {
+			if (!isRecord(item)) continue;
 
-			const ptImported = pointsRecord[p.pointid];
-			if (!ptImported) continue;
-			const existingPoint = store.points.value[p.pointid];
-			const pointId = existingPoint ? existingPoint.id : p.pointid;
-			idMap.set(p.pointid, pointId);
+			const place = Object.hasOwn(item, 'type')
+				? item
+				: { ...item, type: 'place' }
+			;
+			if (!isPlace(place) || !place.id) continue;
 
-			store.upsertPoint({
-				object: existingPoint,
-				mode: existingPoint ? 'change' : 'new',
-				props: { ...ptImported, id: pointId },
-				silent: true,
-			});
-			const mappedFolderId = p.folderid ? (idMap.get(p.folderid) ?? p.folderid) : null;
+			const point = points.get(place.pointid);
+			if (!point) continue;
+			if (!pointIds.has(place.pointid)) {
+				store.upsertPoint({
+					mode: 'new',
+					props: point,
+					silent: true,
+				});
+				pointIds.add(place.pointid);
+			}
+
 			store.upsertPlace({
-				object: existing,
-				mode: existing ? 'change' : 'new',
+				mode: 'new',
 				props: {
-					...p,
-					id: p.id,
-					pointid: pointId,
-					folderid: mappedFolderId,
-					userid: store.user.value?.id ?? p.userid,
+					...place,
+					userid: store.user.value?.id ?? place.userid,
 				},
 				silent: true,
 			});
 		}
 	};
+
 	const addImported = async (
 		{ mime, text }: { mime: string; text: string }
 	): Promise<void> => {
 		let entities: EntityCollection = {};
-		const idMap = new Map<string, string>();
-
 		switch (mime) {
 			case 'application/json':
 				entities = entitiesFromJSON(text);
@@ -89,43 +79,35 @@ export function useActionsImport(
 				entities = entitiesFromGPX(text);
 				break;
 		}
-
-		if (entities.folders) addImportedFolders(entities.folders, idMap);
+		if (entities.folders) addImportedFolders(entities.folders);
 		store.inspectOrphanFolders();
 
-		if (!entities.points) {
-			store.saved.value = false;
-			store.backupState();
-			return;
+		const points = new Map<string, Point>();
+		for (const point of entities.points ?? []) {
+			if (point?.id) points.set(point.id, point as Point);
 		}
 
-		const points: Record<string, Point> = {};
-		for (const pt of entities.points) {
-			if (pt && pt.id) {
-				points[pt.id] = pt as Point;
-			}
-		}
-
-		if (entities.places) addImportedPlaces(entities.places, idMap, points);
+		if (entities.places) addImportedPlaces(entities.places, points);
 		store.inspectOrphanPlaces();
 
 		store.saved.value = false;
 		store.backupState();
 	};
-	const selectToExport = (type: FolderContext, id: string, checked: boolean): void => {
-		const set = store.selectedToExport.value[type];
-		if (checked) {
-			if (!set.includes(id)) set.push(id);
-		} else {
-			const index = set.indexOf(id);
-			if (index !== -1) set.splice(index, 1);
-		}
-	};
-	const toggleToExport = (type: FolderContext, id: string): void => {
+
+	const selectToExport = (
+		type: FolderContext,
+		id: string,
+		checked: boolean,
+	): void => {
 		const set = store.selectedToExport.value[type];
 		const index = set.indexOf(id);
-		if (index !== -1) set.splice(index, 1);
-		else set.push(id);
+		if (checked && index === -1) set.push(id);
+		else if (!checked && index !== -1) set.splice(index, 1);
+	};
+
+	const toggleToExport = (type: FolderContext, id: string): void => {
+		const set = store.selectedToExport.value[type];
+		selectToExport(type, id, !set.includes(id));
 	};
 
 	return {
@@ -133,4 +115,4 @@ export function useActionsImport(
 		selectToExport,
 		toggleToExport,
 	};
-};
+}

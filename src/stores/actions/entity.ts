@@ -943,7 +943,6 @@ export function useActionsEntity(
 	const changePlace = (
 		{ entity, change }: { entity: Place; change: Partial<Place>; }
 	): void => {
-		if (Object.hasOwn(change, 'srt')) entity.srt = Number(change.srt) || 0;
 		Object.assign(entity, change);
 		entity.updated = true;
 		store.saved.value = false;
@@ -952,7 +951,6 @@ export function useActionsEntity(
 	const changeRoute = (
 		{ entity, change }: { entity: Route; change: Partial<Route>; }
 	): void => {
-		if (Object.hasOwn(change, 'srt')) entity.srt = Number(change.srt) || 0;
 		Object.assign(entity, change);
 		entity.updated = true;
 		store.saved.value = false;

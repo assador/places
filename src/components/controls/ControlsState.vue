@@ -68,10 +68,10 @@
 			"
 			accesskey="s"
 			@click="() => {
-				if (!mainStore.user) return;
-				if (mainStore.user.testaccount) {
+				if (mainStore.user?.testaccount) {
 					mainStore.setMessage(mainStore.t.m.popup.testOnSave, 8);
 				}
+				if (!mainStore.user || mainStore.user.testaccount) return;
 				db.saveEntities();
 			}"
 			@contextmenu.stop.prevent="showTitle"

@@ -8,6 +8,7 @@ import {
 	ImportExportFormat,
 } from '@/types';
 import { isEntityCollection } from '@/guards';
+import { reassignIdsInEntityCollection } from '@/shared/converters';
 
 // SEC Export
 
@@ -140,7 +141,7 @@ export const entitiesFromJSON = (text: string): EntityCollection => {
 		mainStore.setMessage(mainStore.t.m.popup.parsingImportError);
 		return {};
 	}
-	return data;
+	return reassignIdsInEntityCollection(data);
 };
 export const entitiesFromGPX = (text: string): EntityCollection => {
 	const mainStore = useMainStore();

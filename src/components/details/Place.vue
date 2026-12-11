@@ -37,7 +37,10 @@
 						class="fieldwidth_100"
 						@change="mainStore.changePlace({
 							entity: mainStore.currentPlace,
-							change: { [field]: ($event.target as HTMLInputElement).value.trim() }
+							change: { [field]: field === 'srt'
+								? Number(($event.target as HTMLInputElement).value) || 10
+								: ($event.target as HTMLInputElement).value.trim()
+							}
 						})"
 						:placeholder="field"
 					/>
@@ -112,7 +115,9 @@
 						class="fieldwidth_100"
 						@change="mainStore.changePlace({
 							entity: mainStore.currentPlace,
-							change: { [field]: iso8601ToUnixTimestamp(($event.target as HTMLInputElement).value) },
+							change: { [field]: iso8601ToUnixTimestamp(
+								($event.target as HTMLInputElement).value)
+							},
 						})"
 					/>
 				</dd>
@@ -126,8 +131,8 @@
 							type="checkbox"
 							@change="mainStore.changePlace({
 								entity: mainStore.currentPlace,
-								change: {
-									[field]: ($event.target as HTMLInputElement).checked,
+								change: { [field]:
+									($event.target as HTMLInputElement).checked,
 								},
 							})"
 						/>
@@ -183,8 +188,8 @@
 						class="fieldwidth_100"
 						@change="mainStore.changePlace({
 							entity: mainStore.currentPlace,
-							change: {
-								[field]: ($event.target as HTMLTextAreaElement).value.trim(),
+							change: { [field]:
+								($event.target as HTMLTextAreaElement).value.trim(),
 							},
 						})"
 					/>

@@ -5,9 +5,9 @@ ini_set("display_errors", "0");
 
 require_once __DIR__ . "/bootstrap.php";
 
-// SEC Statements cache
-
+const MAX_SYNC_ENTITIES = 1000;
 $stmtCache = [];
+$filesToDelete = [];
 
 function getCachedStmt(AppContext $ctx, string $key, string $sql): PDOStatement {
 	global $stmtCache;
@@ -19,53 +19,71 @@ function getCachedStmt(AppContext $ctx, string $key, string $sql): PDOStatement 
 
 // Helpers
 
-function getById(AppContext $ctx, string $table, string $id) {
+function getById(
+	AppContext $ctx,
+	string $table,
+	string $id,
+	bool $forUpdate = false,
+): array|false {
 	$sql = "
 		SELECT * FROM `$table`
 		WHERE id = :id
 		LIMIT 1
 	";
-	$stmt = getCachedStmt($ctx, "get_by_$table", $sql);
+	if ($forUpdate) $sql .= " FOR UPDATE";
+	$key = "get_by_$table" . ($forUpdate ? "_lock" : "");
+	$stmt = getCachedStmt($ctx, $key, $sql);
 	$stmt->execute([":id" => uuidToBin($id)]);
 	return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
-function deleteById(AppContext $ctx, string $table, string $id): void {
-	$sql = "
-		DELETE FROM `$table`
-		WHERE id = :id
-		LIMIT 1
-	";
-	$stmt = getCachedStmt($ctx, "del_by_$table", $sql);
-	$stmt->execute([":id" => uuidToBin($id)]);
+function getEntityForUser(
+	AppContext $ctx,
+	string $table,
+	string $id,
+	string $binUserId,
+): array|false|null {
+	$entity = getById($ctx, $table, $id, true);
+	if (!$entity) return null;
+	if ($entity["userid"] !== $binUserId) return false;
+	return $entity;
 }
 
-function pointByCoords(AppContext $ctx, float $latitude, float $longitude) {
+function userPointIds(AppContext $ctx, string $binUserId): array {
 	$sql = "
-		SELECT * FROM points
-		WHERE latitude = :latitude
-			AND longitude = :longitude
+		SELECT pointid
+		FROM places
+		WHERE userid = :userid
+		UNION
+		SELECT pr.pointid
+		FROM pointroute pr
+		JOIN routes r ON r.id = pr.routeid
+		WHERE r.userid = :userid
 	";
-	$stmt = getCachedStmt($ctx, "point_by_coords", $sql);
-	$stmt->execute([
-		":latitude" => $latitude,
-		":longitude" => $longitude,
-	]);
-	return $stmt->fetch(PDO::FETCH_ASSOC);
+	$pointRefsStmt = getCachedStmt($ctx, "user_point_ids", $sql);
+	$pointRefsStmt->execute([":userid" => $binUserId]);
+	$pointIds = [];
+	while ($id = $pointRefsStmt->fetchColumn()) {
+		$pointIds[$id] = true;
+	}
+	return $pointIds;
 }
 
-function cleanupPointIfOrphaned(AppContext $ctx, ?string $pointIdBin): void {
-	if ($pointIdBin === null) return;
+function cleanupPointIfOrphaned(AppContext $ctx, ?string $binPointId): void {
+	if ($binPointId === null) return;
 	$sqlCount = "
 		SELECT COUNT(*) AS refcount
 		FROM (
-			SELECT pointid FROM places WHERE pointid = :pointid
+			SELECT pointid FROM places WHERE pointid = :placepointid
 			UNION ALL
-			SELECT pointid FROM pointroute WHERE pointid = :pointid
+			SELECT pointid FROM pointroute WHERE pointid = :routepointid
 		) t;
 	";
 	$pointRefsStmt = getCachedStmt($ctx, "count_point_refs", $sqlCount);
-	$pointRefsStmt->execute([":pointid" => $pointIdBin]);
+	$pointRefsStmt->execute([
+		":placepointid" => $binPointId,
+		":routepointid" => $binPointId,
+	]);
 	$pointRefs = $pointRefsStmt->fetch(PDO::FETCH_ASSOC);
 
 	if ((int) $pointRefs["refcount"] === 0) {
@@ -74,15 +92,15 @@ function cleanupPointIfOrphaned(AppContext $ctx, ?string $pointIdBin): void {
 			WHERE id = :pointid
 		";
 		$delPointStmt = getCachedStmt($ctx, "del_orphan_point", $sqlDel);
-		$delPointStmt->execute([":pointid" => $pointIdBin]);
+		$delPointStmt->execute([":pointid" => $binPointId]);
 	}
 }
 
 // SEC Images
 
-function updateImagesOf(AppContext $ctx, array $entity, string $binEntityId) {
+function updateImagesOf(AppContext $ctx, array $entity, string $binEntityId): void {
 	if ($entity["type"] !== "place" && $entity["type"] !== "route") return;
-	global $config;
+	global $config, $filesToDelete;
 
 	$idField = $entity["type"] === "place" ? "placeid" : "routeid";
 
@@ -120,10 +138,15 @@ function updateImagesOf(AppContext $ctx, array $entity, string $binEntityId) {
 			";
 			$del = getCachedStmt($ctx, "delete_image_by_id", $sqlDelImg);
 			$del->execute([":id" => $img["id"]]);
-			$pathBig = $config["dirs"]["uploads"]["images"]["big"] . $img["file"];
-			$pathSmall = $config["dirs"]["uploads"]["images"]["small"] . $img["file"];
-			if (is_file($pathBig)) unlink($pathBig);
-			if (is_file($pathSmall)) unlink($pathSmall);
+
+			if ($del->rowCount()) {
+				$filesToDelete[
+					$config["dirs"]["uploads"]["images"]["big"] . $img["file"]
+				] = true;
+				$filesToDelete[
+					$config["dirs"]["uploads"]["images"]["small"] . $img["file"]
+				] = true;
+			}
 		} else {
 			$sqlUpdImg = "
 				UPDATE images
@@ -221,7 +244,7 @@ function addPlace(AppContext $ctx, array $row, string $binUserId): void {
 	$stmt = getCachedStmt($ctx, "add_place", $sql);
 
 	$binPlaceId = uuidToBin($row["id"]);
-	$folderId = isset($row["folderid"]) && $row["folderid"] !== null
+	$binFolderId = isset($row["folderid"]) && $row["folderid"] !== null
 		? uuidToBin($row["folderid"])
 		: null
 	;
@@ -234,28 +257,28 @@ function addPlace(AppContext $ctx, array $row, string $binUserId): void {
 		":description" => $row["description"] ?? null,
 		":link"        => $row["link"] ?? null,
 		":time"        => $time,
-		":srt"         => (float) ($row["srt"] ?? 0),
+		":srt"         => (float) ($row["srt"] ?? 10.0),
 		":geomark"     => (int) ($row["geomark"] ?? 0),
 		":common"      => (int) ($row["common"] ?? 0),
 		":userid"      => $binUserId,
-		":folderid"    => $folderId,
+		":folderid"    => $binFolderId,
 	]);
 	updateImagesOf($ctx, $row, $binPlaceId);
 }
 
 function updatePlace(AppContext $ctx, array $row, string $binUserId): void {
-	$pointIdBin = !empty($row["pointid"])
+	$binPointId = !empty($row["pointid"])
 		? uuidToBin($row["pointid"])
 		: null
 	;
-	$folderId = isset($row["folderid"]) && $row["folderid"] !== null
+	$binFolderId = isset($row["folderid"]) && $row["folderid"] !== null
 		? uuidToBin($row["folderid"])
 		: null
 	;
 	$time = !empty($row["time"]) ? (int) $row["time"] : null;
 	$binPlaceId = uuidToBin($row["id"]);
 
-	if ($pointIdBin !== null) {
+	if ($binPointId !== null) {
 		$sql = "
 			UPDATE places
 			SET
@@ -272,7 +295,7 @@ function updatePlace(AppContext $ctx, array $row, string $binUserId): void {
 				AND userid = :userid
 		";
 		$stmt = getCachedStmt($ctx, "update_place_with_point", $sql);
-		$bindingArray = [":pointid" => $pointIdBin];
+		$bindingArray = [":pointid" => $binPointId];
 	} else {
 		$sql = "
 			UPDATE places
@@ -297,11 +320,11 @@ function updatePlace(AppContext $ctx, array $row, string $binUserId): void {
 		":description" => $row["description"] ?? null,
 		":link"        => $row["link"] ?? null,
 		":time"        => $time,
-		":srt"         => (float) ($row["srt"] ?? 0),
+		":srt"         => (float) ($row["srt"] ?? 10.0),
 		":geomark"     => (int) ($row["geomark"] ?? 0),
 		":common"      => (int) ($row["common"] ?? 0),
 		":userid"      => $binUserId,
-		":folderid"    => $folderId,
+		":folderid"    => $binFolderId,
 	];
 
 	$stmt->execute($bindingArray);
@@ -321,15 +344,13 @@ function deletePlace(AppContext $ctx, array $row, string $binUserId): void {
 		":id" => $binPlaceId,
 		":userid" => $binUserId,
 	]);
-	$pointIdBin = !empty($row["pointid"]) ? uuidToBin($row["pointid"]) : null;
-	cleanupPointIfOrphaned($ctx, $pointIdBin);
 }
 
 // SEC Routes
 
 function addRoute(AppContext $ctx, array $row, string $binUserId): void {
-	$idBin = uuidToBin($row["id"]);
-	$folderId = isset($row["folderid"]) && $row["folderid"] !== null
+	$binRouteId = uuidToBin($row["id"]);
+	$binFolderId = isset($row["folderid"]) && $row["folderid"] !== null
 		? uuidToBin($row["folderid"])
 		: null
 	;
@@ -337,33 +358,50 @@ function addRoute(AppContext $ctx, array $row, string $binUserId): void {
 
 	$sqlRoute = "
 		INSERT INTO routes (
-			id, userid, name, description, folderid, srt, time, link, geomarks, common
+			id, folderid, name, description, link, time, srt, geomarks, common, userid
 		) VALUES (
 			:id,
-			:userid,
+			:folderid,
 			:name,
 			:description,
-			:folderid,
-			:srt,
-			:time,
 			:link,
+			:time,
+			:srt,
 			:geomarks,
-			:common
+			:common,
+			:userid
 		)
+		ON DUPLICATE KEY UPDATE
+			folderid    = VALUES(folderid),
+			name        = VALUES(name),
+			description = VALUES(description),
+			link        = VALUES(link),
+			time        = VALUES(time),
+			srt         = VALUES(srt),
+			geomarks    = VALUES(geomarks),
+			common      = VALUES(common)
 	";
 	$stmtRoute = getCachedStmt($ctx, "add_route", $sqlRoute);
 	$stmtRoute->execute([
-		":id"          => $idBin,
-		":userid"      => $binUserId,
+		":id"          => $binRouteId,
+		":folderid"    => $binFolderId,
 		":name"        => $row["name"] ?? null,
 		":description" => $row["description"] ?? null,
-		":folderid"    => $folderId,
-		":srt"         => (float) ($row["srt"] ?? 0),
+		":srt"         => (float) ($row["srt"] ?? 10.0),
 		":time"        => $time,
 		":link"        => $row["link"] ?? null,
 		":geomarks"    => (int) ($row["geomarks"] ?? 0),
 		":common"      => (int) ($row["common"] ?? 0),
+		":userid"      => $binUserId,
 	]);
+
+	$sqlDelPR = "
+		DELETE FROM pointroute
+		WHERE routeid = :id
+	";
+	$delPRStmt = getCachedStmt($ctx, "delete_pointroute_by_route", $sqlDelPR);
+	$delPRStmt->execute([":id" => $binRouteId]);
+
 	if (!empty($row["points"]) && is_array($row["points"])) {
 		$sqlPR = "
 			INSERT INTO pointroute (routeid, pointid, name, description, srt)
@@ -373,7 +411,7 @@ function addRoute(AppContext $ctx, array $row, string $binUserId): void {
 		foreach ($row["points"] as $index => $pMeta) {
 			if (!empty($pMeta["id"])) {
 				$insPR->execute([
-					":id"          => $idBin,
+					":id"          => $binRouteId,
 					":pid"         => uuidToBin($pMeta["id"]),
 					":name"        => $pMeta["name"] ?? null,
 					":description" => $pMeta["description"] ?? null,
@@ -382,12 +420,12 @@ function addRoute(AppContext $ctx, array $row, string $binUserId): void {
 			}
 		}
 	}
-	updateImagesOf($ctx, $row, $idBin);
+	updateImagesOf($ctx, $row, $binRouteId);
 }
 
 function updateRoute(AppContext $ctx, array $row, string $binUserId): void {
-	$idBin = uuidToBin($row["id"]);
-	$folderId = isset($row["folderid"]) && $row["folderid"] !== null
+	$binRouteId = uuidToBin($row["id"]);
+	$binFolderId = isset($row["folderid"]) && $row["folderid"] !== null
 		? uuidToBin($row["folderid"])
 		: null
 	;
@@ -396,43 +434,37 @@ function updateRoute(AppContext $ctx, array $row, string $binUserId): void {
 	$sqlRoute = "
 		UPDATE routes
 		SET
-			name = :name,
+			folderid    = :folderid,
+			name        = :name,
 			description = :description,
-			folderid = :folderid,
-			srt = :srt,
-			time = :time,
-			link = :link,
-			geomarks = :geomarks,
-			common = :common
+			time        = :time,
+			link        = :link,
+			srt         = :srt,
+			geomarks    = :geomarks,
+			common      = :common
 		WHERE id = :id
 			AND userid = :userid
 	";
 	$stmtRoute = getCachedStmt($ctx, "update_route", $sqlRoute);
 	$stmtRoute->execute([
+		":folderid"    => $binFolderId,
 		":name"        => $row["name"] ?? null,
 		":description" => $row["description"] ?? null,
-		":folderid"    => $folderId,
-		":srt"         => (int) ($row["srt"] ?? 0),
 		":time"        => $time,
 		":link"        => $row["link"] ?? null,
+		":srt"         => (float) ($row["srt"] ?? 10.0),
 		":geomarks"    => (int) ($row["geomarks"] ?? 0),
 		":common"      => (int) ($row["common"] ?? 0),
-		":id"          => $idBin,
+		":id"          => $binRouteId,
 		":userid"      => $binUserId,
 	]);
-	$sqlOldPoints = "
-		SELECT pointid FROM pointroute
-		WHERE routeid = :id
-	";
-	$oldPointsStmt = getCachedStmt($ctx, "get_route_old_points", $sqlOldPoints);
-	$oldPointsStmt->execute([":id" => $idBin]);
-	$oldPointIds = $oldPointsStmt->fetchAll(PDO::FETCH_COLUMN);
+
 	$sqlDelPR = "
 		DELETE FROM pointroute
 		WHERE routeid = :id
 	";
 	$delPRStmt = getCachedStmt($ctx, "delete_pointroute_by_route", $sqlDelPR);
-	$delPRStmt->execute([":id" => $idBin]);
+	$delPRStmt->execute([":id" => $binRouteId]);
 
 	if (!empty($row["points"]) && is_array($row["points"])) {
 		$sqlPR = "
@@ -443,7 +475,7 @@ function updateRoute(AppContext $ctx, array $row, string $binUserId): void {
 		foreach ($row["points"] as $index => $pMeta) {
 			if (!empty($pMeta["id"])) {
 				$insPR->execute([
-					":id"          => $idBin,
+					":id"          => $binRouteId,
 					":pid"         => uuidToBin($pMeta["id"]),
 					":name"        => $pMeta["name"] ?? null,
 					":description" => $pMeta["description"] ?? null,
@@ -452,28 +484,18 @@ function updateRoute(AppContext $ctx, array $row, string $binUserId): void {
 			}
 		}
 	}
-	foreach (array_unique($oldPointIds) as $pointIdBin) {
-		cleanupPointIfOrphaned($ctx, $pointIdBin);
-	}
-	updateImagesOf($ctx, $row, $idBin);
+	updateImagesOf($ctx, $row, $binRouteId);
 }
 
 function deleteRoute(AppContext $ctx, array $row, string $binUserId): void {
-	$idBin = uuidToBin($row["id"]);
-	updateImagesOf($ctx, $row, $idBin);
-	$sqlOldPoints = "
-		SELECT pointid FROM pointroute
-		WHERE routeid = :id
-	";
-	$routePointIdsStmt = getCachedStmt($ctx, "get_route_old_points", $sqlOldPoints);
-	$routePointIdsStmt->execute([":id" => $idBin]);
-	$routePointIds = $routePointIdsStmt->fetchAll(PDO::FETCH_COLUMN);
+	$binRouteId = uuidToBin($row["id"]);
+	updateImagesOf($ctx, $row, $binRouteId);
 	$sqlDelPR = "
 		DELETE FROM pointroute
 		WHERE routeid = :id
 	";
 	$delPRStmt = getCachedStmt($ctx, "delete_pointroute_by_route", $sqlDelPR);
-	$delPRStmt->execute([":id" => $idBin]);
+	$delPRStmt->execute([":id" => $binRouteId]);
 	$sqlDelRoute = "
 		DELETE FROM routes
 		WHERE id = :id
@@ -481,12 +503,9 @@ function deleteRoute(AppContext $ctx, array $row, string $binUserId): void {
 	";
 	$delRouteStmt = getCachedStmt($ctx, "delete_route", $sqlDelRoute);
 	$delRouteStmt->execute([
-		":id"     => $idBin,
+		":id"     => $binRouteId,
 		":userid" => $binUserId,
 	]);
-	foreach (array_unique($routePointIds) as $pointIdBin) {
-		cleanupPointIfOrphaned($ctx, $pointIdBin);
-	}
 }
 
 // SEC Folders
@@ -514,7 +533,7 @@ function addFolder(AppContext $ctx, array $row, string $binUserId): void {
 		":context"     => $row["context"] ?? "places",
 		":name"        => $row["name"] ?? null,
 		":description" => $row["description"] ?? null,
-		":srt"         => (float) ($row["srt"] ?? 0),
+		":srt"         => (float) ($row["srt"] ?? 10.0),
 		":geomarks"    => (int) ($row["geomarks"] ?? 0),
 	]);
 }
@@ -540,26 +559,19 @@ function updateFolder(AppContext $ctx, array $row, string $binUserId): void {
 		":context"     => $row["context"] ?? "places",
 		":name"        => $row["name"] ?? "",
 		":description" => $row["description"] ?? "",
-		":srt"         => (float) ($row["srt"] ?? 0),
+		":srt"         => (float) ($row["srt"] ?? 10.0),
 		":geomarks"    => (int) ($row["geomarks"] ?? 0),
 	]);
 }
 
 // SEC Transaction
 
-apiRun($ctx, function () use ($ctx, $config) {
+apiRun($ctx, function () use ($ctx, $config, &$filesToDelete) {
 	$raw = file_get_contents("php://input");
 	$data = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
 	$binUserId = uuidToBin($data["userid"]);
 	$binSessionId = uuidToBin($data["sessionid"]);
 	$list = $data["data"] ?? [];
-
-	$faults = [];
-	/*
-	4: places limit,
-	5: routes limit,
-	6: folders limit
-	*/
 
 	if (!isValidSession($ctx, $binUserId, $binSessionId)) {
 		throw new ApiException(401, "invalid_session");
@@ -567,6 +579,23 @@ apiRun($ctx, function () use ($ctx, $config) {
 	if ($data["userid"] === $config["testaccountuuid"]) {
 		throw new ApiException(403, "test_account");
 	}
+
+	$entitiesCount = 0;
+	if (isset($list["points"])) $entitiesCount += count($list["points"]);
+	if (isset($list["places"])) $entitiesCount += count($list["places"]);
+	if (isset($list["routes"])) $entitiesCount += count($list["routes"]);
+	if (isset($list["folders"])) $entitiesCount += count($list["folders"]);
+	if ($entitiesCount > MAX_SYNC_ENTITIES) {
+		throw new ApiException(413, "sync_entities_number_exceeded");
+	}
+
+	$faults = [];
+	/*
+	3: points limit,
+	4: places limit,
+	5: routes limit,
+	6: folders limit
+	*/
 
 	$ctx->db->beginTransaction();
 
@@ -585,17 +614,23 @@ apiRun($ctx, function () use ($ctx, $config) {
 // SEC Transaction Points
 
 	if (!empty($list["points"])) {
-		$sqlDelPoint = "
-			DELETE FROM points
-			WHERE id = :id
-		";
-		$delPointStmt = getCachedStmt($ctx, "bulk_del_point", $sqlDelPoint);
-
+		$pointsLimit = $groupId && isset($config["rights"]["pointscount"][$groupId])
+			? (int) $config["rights"]["pointscount"][$groupId] : 0
+		;
+		$pointids = userPointIds($ctx, $binUserId);
+		$pointscount = count($pointids);
 		foreach ($list["points"] as $row) {
-			if (!empty($row["deleted"])) {
-				$delPointStmt->execute([":id" => uuidToBin($row["id"])]);
+			$id = uuidToBin($row["id"]);
+			if (!empty($row["deleted"]) && isset($pointids[$id])) {
+				unset($pointids[$id]);
+				$pointscount--;
 			} elseif (!empty($row["added"])) {
+				if ($pointsLimit >= 0 && $pointscount >= $pointsLimit) {
+					if (!in_array(3, $faults, true)) $faults[] = 3;
+					continue;
+				}
 				addPoint($ctx, $row);
+				$pointscount++;
 			} elseif (!empty($row["updated"])) {
 				updatePoint($ctx, $row);
 			}
@@ -621,21 +656,28 @@ apiRun($ctx, function () use ($ctx, $config) {
 		")->fetch(PDO::FETCH_ASSOC)["c"];
 
 		foreach ($list["folders"] as $row) {
+			$existing = getEntityForUser($ctx, "folders", $row["id"], $binUserId);
+			if ($existing === false) continue;
 			if (!empty($row["deleted"])) {
+				if ($existing === null) continue;
 				$delFolderStmt->execute([
 					":id"     => uuidToBin($row["id"]),
 					":userid" => $binUserId,
 				]);
+				$folderscount--;
 			} elseif (!empty($row["added"])) {
-				if ($foldersLimit >= 0 && $folderscount >= $foldersLimit) {
+				if (
+					$existing === null &&
+					$foldersLimit >= 0 &&
+					$folderscount >= $foldersLimit
+				) {
 					if (!in_array(6, $faults, true)) $faults[] = 6;
 					continue;
 				}
-				if ($foldersLimit >= 0) {
-					$folderscount++;
-				}
 				addFolder($ctx, $row, $binUserId);
+				if ($existing === null) $folderscount++;
 			} elseif (!empty($row["updated"])) {
+				if ($existing === null) continue;
 				updateFolder($ctx, $row, $binUserId);
 			}
 		}
@@ -653,16 +695,25 @@ apiRun($ctx, function () use ($ctx, $config) {
 		")->fetch(PDO::FETCH_ASSOC)["c"];
 
 		foreach ($list["places"] as $row) {
+			$existing = getEntityForUser($ctx, "places", $row["id"], $binUserId);
+			if ($existing === false) continue;
 			if (!empty($row["deleted"])) {
+				if ($existing === null) continue;
 				deletePlace($ctx, $row, $binUserId);
-			} elseif (!empty($row["added"]) && getById($ctx, "points", $row["pointid"])) {
-				if ($placesLimit >= 0 && $placescount >= $placesLimit) {
+				$placescount--;
+			} elseif (!empty($row["added"])) {
+				if (
+					$existing === null &&
+					$placesLimit >= 0 &&
+					$placescount >= $placesLimit
+				) {
 					if (!in_array(4, $faults, true)) $faults[] = 4;
 					continue;
 				}
-				$placescount++;
 				addPlace($ctx, $row, $binUserId);
+				if ($existing === null) $placescount++;
 			} elseif (!empty($row["updated"])) {
+				if ($existing === null) continue;
 				updatePlace($ctx, $row, $binUserId);
 			}
 		}
@@ -680,21 +731,43 @@ apiRun($ctx, function () use ($ctx, $config) {
 		")->fetch(PDO::FETCH_ASSOC)["c"];
 
 		foreach ($list["routes"] as $row) {
+			$existing = getEntityForUser($ctx, "routes", $row["id"], $binUserId);
+			if ($existing === false) continue;
 			if (!empty($row["deleted"])) {
+				if ($existing === null) continue;
 				deleteRoute($ctx, $row, $binUserId);
+				$routescount--;
 			} elseif (!empty($row["added"])) {
-				if ($routesLimit >= 0 && $routescount >= $routesLimit) {
+				if (
+					$existing === null &&
+					$routesLimit >= 0 &&
+					$routescount >= $routesLimit
+				) {
 					if (!in_array(5, $faults, true)) $faults[] = 5;
 					continue;
 				}
-				$routescount++;
 				addRoute($ctx, $row, $binUserId);
+				if ($existing === null) $routescount++;
 			} elseif (!empty($row["updated"])) {
+				if ($existing === null) continue;
 				updateRoute($ctx, $row, $binUserId);
 			}
 		}
 	}
 
+// SEC Transaction Points orphans
+
+	foreach ($list["points"] ?? [] as $row) {
+		if (!empty($row["deleted"])) {
+			cleanupPointIfOrphaned($ctx, uuidToBin($row["id"]));
+		}
+	}
+
 	$ctx->db->commit();
+
+	foreach (array_keys($filesToDelete) as $path) {
+		unlink($path);
+	}
+
 	apiSuccess($faults);
 });
