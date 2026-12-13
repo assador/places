@@ -1,85 +1,84 @@
-# The Places (Geo-Organizer)
-**v6.8.7:0** | [Русская версия](README.ru.md) | [Service](https://places.scrofa-tridens.ru/) | [Habr](https://habr.com/ru/articles/1009226/) | [User manual](MANUAL.md) | [Mail](mailto:places@scrofa-tridens.ru) | [Donate](https://boosty.to/assador/donate) | [Open Collective](https://opencollective.com/places)
+# The Places (Geo Organizer)
+**v6.8.7:0** | [Русская версия](README.ru.md) | [Live service](https://places.scrofa-tridens.ru/) | [Habr](https://habr.com/ru/articles/1009226/) | [User manual](MANUAL.md) | [Contact](mailto:places@scrofa-tridens.ru) | [Boosty](https://boosty.to/assador/donate) | [Open Collective](https://opencollective.com/places)
 
-Not just another map-based note app.  
-The Places is a structured personal GIS designed for long-term, consistent management of geographic data.
+This is more than just another app for taking notes on a map.  
+**The Places** is a personal GIS built around a structured approach to the long-term, systematic management of geographic data.
 
-## Core Idea
+## Core concept
 
 Everything is built on **atomic Points**.  
-Points are reusable and can be referenced by higher-level entities such as:
+Points can be reused and serve as the foundation for more complex entities, such as:
 
 - Places
 - Routes
-- (and future spatial structures)
+- other spatial structures
 
-This creates a **normalized spatial model** instead of fragmented, duplicated data.
+This creates a **normalized spatial model**, rather than a collection of disconnected, duplicated data.
 
 ## Why it matters
 
-Most map apps store data like this: `marker → text`.
+Most applications follow a  simple pattern: `marker → text`.
 
-The Places treats your data as a system:
+The Places treats data as a system of interconnected components:
 
 - reusable coordinates
-- relational structure
+- linked structures
 - consistent spatial references
 
-This makes the data scalable, composable, and future-proof.
+This makes data scalable, composable, and resilient to future changes.
 
 ![UI: Distance measurement mode](public/raw/places-screenshot-1.png)
 
-## Sync Model
+## Synchronization model
 
-The Places uses a **deterministic batch-based synchronization system**:
+The Places uses a **deterministic batch synchronization system**:
 
-- entities are tracked as `added / updated / deleted`
-- updates are sent as structured packages
-- backend processes them predictably
+- entities are tracked as `added / updated / deleted`
+- changes are transmitted in structured batches
+- the server processes them in a predictable manner
 
 This approach:
 
 - simplifies state management
-- avoids hidden mutations
-- prepares the system for **offline-first workflows**
+- prevents hidden changes
+- lays the groundwork for **offline-first scenarios**
 
 ![UI: Routes mode](public/raw/places-screenshot-2.png)
 
-## Tech Stack
+## Technology stack
 
-- Frontend: Vue.js + Pinia
-- Backend: PHP + MariaDB / MySQL
+- Frontend: Vue.js + Pinia
+- Backend: PHP + MariaDB / MySQL
 - Maps: OpenStreetMap, Yandex.Maps
 
 ## Roadmap
 
-- Seamless real-world data capture on mobile (GPS, photos, instant place creation)
-- PostgreSQL + PostGIS (advanced spatial queries)
-- improved offline support
-- data import/export
-- API & integrations
+- PostgreSQL + PostGIS (advanced spatial queries)
+- More comprehensive data import and export
+- Full-text search and replacement across all entity fields
 
 ## Philosophy
 
-The Places is built as a **privacy-first alternative** to proprietary map platforms.
+The Places is being developed as a **privacy-focused alternative to proprietary mapping platforms**.
 
-You own your data.  
+Your data belongs to you.  
 You control your infrastructure.
 
 ## Status
 
-The Places is built as a **privacy-first alternative** to proprietary map platforms.
+The project is in beta, but is already fully functional and in practical use.  
+**Official public instance:** <https://places.scrofa-tridens.ru/>
 
-## Installation and Deployment
+## Installation and deployment
 
-1.  **Clone:** `git clone https://github.com/assador/places.git`
-2.  **Database:** Create a MariaDB/MySQL database and import the schema from `/mezzanine/db_places.sql`.
-3.  **Configuration:** Edit `/src/shared/constants.js`. Copy `/backend/config.sample.php` as `/backend/config.php` and edit the last one.
-4.  **Permissions:** Ensure `/dist/uploads/images/` subdirectories (big, small, and their orphaned counterparts) are writable.
-5.  **Cron:** Set up a cron job for `/backend/dist/cron.php` to clean up orphaned images and points.
-6.  **Build:**
-    ```bash
-    npm install
-    npm run build
-    ```
-7.  **Server:** Point your web server root to the `/dist` directory.
+1. **Clone the repository:** `git clone https://github.com/assador/places.git`
+2. **Database:** Create a database and import the dump from `/mezzanine/db_places.sql`.
+3. **Configuration:** Edit the settings in `/src/shared/constants.js`. Copy `/backend/config.sample.php` to `/backend/config.php`, then edit the settings there as well.
+4. **File permissions:** Make sure the directories under `/dist/uploads/images/` are writable.
+5. **Cron:** Schedule `/backend/dist/cron.php` to run periodically to clean up temporary data.
+6. **Build:**
+   ```bash
+   npm install
+   npm run build
+   ```
+7. **Web server:** Configure your web server to use `/dist` as its document root.
