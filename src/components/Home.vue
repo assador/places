@@ -611,6 +611,7 @@ import {
 	defineAsyncComponent,
 } from 'vue';
 import { Place, PopupProps, PopupPosition } from '@/types';
+import { SettingKeyEnum } from '@/types/settings';
 import { useMainStore } from '@/stores/main';
 import { useRouter } from 'vue-router';
 
@@ -619,6 +620,7 @@ import * as db from '@/services/db';
 import { common, setBusy } from '@/services/common';
 import { ping } from '@/services/ping';
 import { logout } from '@/services/auth';
+import { useGeolocation } from '@/services/geolocation';
 import { useElementSize } from '@/services/sizes';
 import { useLightPointerDnD } from '@/services/dnd';
 import { calculatePopupPosition, clamp, roundTo } from '@/shared/common';
@@ -649,6 +651,7 @@ import ControlsState from '@/components/controls/ControlsState.vue';
 
 const mainStore = useMainStore();
 const router = useRouter();
+const geoLocation = useGeolocation();
 
 const maps = computed(() => ({
 	osm: {
@@ -804,6 +807,9 @@ onMounted(async () => {
 			setTimeout(() => {
 				mainStore.setMessage(mainStore.t.m.popup.testAccount, 8);
 			}, 1000);
+		}
+		if (mainStore.getSettingValue(SettingKeyEnum.MapGeolocationOnLogin)) {
+			geoLocation.centerTo();
 		}
 	}
 });

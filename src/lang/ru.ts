@@ -472,7 +472,7 @@ export const getT = () => ({
 			'keybindings.trigger': 'Клавиша-триггер',
 			'keybindings.undo': 'Отменить действие',
 			'maps': 'Карты',
-			'maps.geolocationWhenNoHome': 'Геолокация на старте',
+			'maps.geolocationOnLogin': 'Определять местоположение при входе',
 			'maps.latitude': 'Широта по умолчанию',
 			'maps.longitude': 'Долгота по умолчанию',
 			'maps.precision': 'Точность координат',

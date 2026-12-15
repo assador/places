@@ -160,6 +160,7 @@ export type BufferSettingCollection = SettingCollection;
 export enum SettingKeyEnum {
 	ColorTheme = '2',
 	Lang = '1',
+	MapGeolocationOnLogin = '4',
 	MapLatitude = '24',
 	MapLongitude = '25',
 	mapPrecision = '27',

@@ -1,5 +1,5 @@
 export const constants = {
-	version: 'v6.8.7:0',
+	version: 'v6.8.8:0',
 	dirs: {
 		uploads: {
 			images: {

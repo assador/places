@@ -472,7 +472,7 @@ export const getT = () => ({
 			'keybindings.trigger': '触发键',
 			'keybindings.undo': '撤销操作',
 			'maps': '地图',
-			'maps.geolocationWhenNoHome': '启动时获取地理位置',
+			'maps.geolocationOnLogin': '登录时获取我的位置',
 			'maps.latitude': '默认纬度',
 			'maps.longitude': '默认经度',
 			'maps.precision': '坐标精度',

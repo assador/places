@@ -17,53 +17,13 @@
 			"
 			class="folder-subs"
 		>
-			<div
-				v-if="common.folderEditability"
-				class="icon icon-triangle"
-				:class="folder.open ? 'icon-triangle_down' : 'icon-triangle_right'"
-				@click.stop="mainStore.folderOpenClose({ folder })"
-			/>
-			<div
-				v-if="common.folderEditability"
-				:id="'tree-menu-folder-link-' + folder.id"
-				class="tree-folder__content"
-			>
-				<input
-					:value="mainStore.t.s.name[folder.name as DictionaryNameKey]"
-					:placeholder="mainStore.t.i.captions.name"
-					class="tree-folder__name fieldwidth_100"
-					@change="e => {
-						if (!props.editable) return;
-						mainStore.changeFolder({
-							entity: folder,
-							change: { name: (e.currentTarget as HTMLInputElement).value },
-						});
-					}"
-					@click.stop.prevent
-				/>
-				<textarea
-					:value="mainStore.t.s.desc[folder.description as DictionaryDescKey]"
-					rows="2"
-					:placeholder="mainStore.t.i.captions.description"
-					class="tree-folder__description fieldwidth_100"
-					@change="e => {
-						if (!props.editable) return;
-						mainStore.changeFolder({
-							entity: folder,
-							change: { description: (e.currentTarget as HTMLInputElement).value },
-						});
-					}"
-					@click.stop.prevent
-				/>
-			</div>
 
 <!-- SEC Folder -->
 
 			<div
-				v-if="!common.folderEditability"
 				class="tree-folder"
 			    @click.stop="mainStore.folderOpenClose({ folder })"
-				@contextmenu.stop.prevent="e => common.toggleEntityMenuPopup(
+				@contextmenu.stop="e => common.toggleEntityMenuPopup(
 					e,
 					folder.id ? folders[folder.id] : mainStore.trees[folder.context],
 					props.what,
@@ -126,13 +86,13 @@
 				v-for="object in entities"
 				:key="object.id"
 			>
-				<label
+				<div
 					:id="'setting-' + object.id"
 					:type="object.type"
 					:srt="object.srt"
 					:title="mainStore.t.s.name[object.name as DictionaryNameKey]"
 					class="tree-item"
-					@click.stop.prevent
+					@click.stop
 				>
 					<div
 						class="tree-item__content"
@@ -157,7 +117,7 @@
 								:title="mainStore.t.i.buttons.read"
 								@click="reading = reading === object.id ? null : object.id"
 							>
-								<span class="icon icon icon-triangle icon-triangle_right" />
+								<span class="icon icon-triangle icon-triangle_right" />
 							</button>
 							<select
 								v-if="object.enumid !== undefined"
@@ -209,7 +169,7 @@
 							@click.stop="mainStore.resetSettingsUser([object.id])"
 						/>
 					</div>
-				</label>
+				</div>
 			</template>
 		</div>
 	</li>
@@ -275,9 +235,9 @@ const entities = computed((): SettingsVocRec[] => {
 const reading = ref<string | null>(null);
 
 const keyupReadCode = (e: KeyboardEvent): void => {
+	if (reading.value === null) return;
 	e.preventDefault();
 	e.stopPropagation();
-	if (reading.value === null) return;
 	const rec = mainStore.getSettingsUsersVocPublic[reading.value];
 	if (!rec) { reading.value = null; return; }
 	mainStore.setSetting(rec, e.code);

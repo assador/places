@@ -1,5 +1,5 @@
 # The Places (Geo Organizer)
-**v6.8.7:0** | [Русская версия](README.ru.md) | [Live service](https://places.scrofa-tridens.ru/) | [Habr](https://habr.com/ru/articles/1009226/) | [User manual](MANUAL.md) | [Contact](mailto:places@scrofa-tridens.ru) | [Boosty](https://boosty.to/assador/donate) | [Open Collective](https://opencollective.com/places)
+**v6.8.8:0** | [Русская версия](README.ru.md) | [Live service](https://places.scrofa-tridens.ru/) | [Habr](https://habr.com/ru/articles/1009226/) | [User manual](MANUAL.md) | [Contact](mailto:places@scrofa-tridens.ru) | [Boosty](https://boosty.to/assador/donate) | [Open Collective](https://opencollective.com/places)
 
 This is more than just another app for taking notes on a map.  
 **The Places** is a personal GIS built around a structured approach to the long-term, systematic management of geographic data.

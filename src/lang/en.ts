@@ -472,7 +472,7 @@ Your data won’t be saved to your account and will be cleared when you log o
 			'keybindings.trigger': 'Trigger key',
 			'keybindings.undo': 'Undo action',
 			'maps': 'Maps',
-			'maps.geolocationWhenNoHome': 'Geolocation when no Home',
+			'maps.geolocationOnLogin': 'Detect my location on login',
 			'maps.latitude': 'Default latitude',
 			'maps.longitude': 'Default longitude',
 			'maps.precision': 'Coordinate precision',
