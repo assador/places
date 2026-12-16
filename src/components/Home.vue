@@ -775,29 +775,9 @@ const commonPlaces = computed<Record<string, Place>>(() => {
 	}, {} as Record<string, Place>);
 });
 
-const stopIdleTimer = () => {
-	if (common.idleTimeInterval) {
-		window.clearInterval(common.idleTimeInterval);
-		common.idleTimeInterval = null;
-	}
-};
-
 // SEC Hooks
 
 onMounted(async () => {
-	mainStore.idleTime = 0;
-	stopIdleTimer();
-	common.idleTimeInterval = window.setInterval(() => {
-		const t = mainStore.getSessionInactivityTimeout;
-		if (t === 0) {
-			mainStore.idleTime = 0;
-			return;
-		}
-		if (++mainStore.idleTime >= t * 60) {
-			stopIdleTimer();
-			logout(router, true);
-		}
-	}, 1000);
 	await nextTick();
 	windowResize();
 	document.addEventListener('keyup', keyup, false);
@@ -821,7 +801,6 @@ onMounted(async () => {
 onUnmounted(() => {
 	document.removeEventListener('keyup', keyup);
 	window.removeEventListener('resize', windowResize);
-	stopIdleTimer();
 });
 
 const firstUpdate = ref(true);

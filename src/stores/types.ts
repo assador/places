@@ -86,7 +86,6 @@ export interface MainState {
 	currentRouteId: string | null;
 	first: boolean;
 	folders: Record<string, Folder>;
-	idleTime: number;
 	lang: string,
 	map: MapState;
 	measure: Measure;

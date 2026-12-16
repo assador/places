@@ -22,9 +22,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, provide, onMounted } from 'vue'
+import { ref, provide, onMounted, onUnmounted, watch } from 'vue'
 import { PopupProps } from '@/types';
+import { session } from '@/services/session';
+import { logout } from '@/services/auth';
 import { useMainStore } from '@/stores/main';
+import { useRouter } from 'vue-router';
 import { usePWAInstall } from '@/shared/usepwainstall';
 
 import PopupConfirm from '@/components/popups/PopupConfirm.vue';
@@ -34,6 +37,7 @@ const pwa = usePWAInstall();
 provide('pwa', pwa);
 
 const mainStore = useMainStore();
+const router = useRouter();
 
 const popupBusy = ref<PopupProps>({
 	show: false,
@@ -45,18 +49,27 @@ const popupBusy = ref<PopupProps>({
 	},
 });
 const isMounted = ref(false);
+let stopWatchingActions: (() => void) | null = null;
 
 onMounted(() => {
 	isMounted.value = true;
-	mainStore.$onAction(({
-		after,
-	}): void => {
-		after(() => {
-			mainStore.idleTime = 0;
-		});
-	});
 	mainStore.restoreObjectsAsLinks();
+	if (mainStore.ready) session.activate();
+	stopWatchingActions = mainStore.$onAction((): void => {
+		session.onActivity();
+	});
 });
+
+onUnmounted(() => {
+	stopWatchingActions?.();
+});
+
+watch(
+	() => session.isTimedOut,
+	(isTimedOut) => {
+		if (isTimedOut) logout(router, true);
+	},
+);
 </script>
 
 <style lang="scss">

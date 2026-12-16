@@ -22,7 +22,6 @@ import { SettingCollection, SettingsEnum, SettingsOption, SettingsVocRec } from 
 
 const _compact = ref(0);
 const _folderEditability = ref(false);
-const _idleTimeInterval = ref<number | null>(null);
 const _foldersCheckedIds = ref(new Set<string>());
 const _popupProps = ref<PopupProps>({
 	show: false,
@@ -56,12 +55,6 @@ export const common = {
 	},
 	set compact(value: number) {
 		_compact.value = value;
-	},
-	get idleTimeInterval(): number | null {
-		return _idleTimeInterval.value;
-	},
-	set idleTimeInterval(value: number | null) {
-		_idleTimeInterval.value = value;
 	},
 	get foldersCheckedIds(): Set<string> {
 		return _foldersCheckedIds.value;

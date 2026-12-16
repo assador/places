@@ -1,5 +1,6 @@
 import api from '@/api';
 import { SettingKeyEnum } from '@/types/settings';
+import { session } from '@/services/session';
 import { ping } from '@/services/ping';
 import { buffer } from '@/services/buffer';
 import { confirm } from '@/services/confirm';
@@ -33,6 +34,7 @@ const killSession = (): {
 } => {
 	const userid = localStorage.getItem('places-useruuid');
 	const sessionid = localStorage.getItem('places-session');
+	session.deactivate();
 	ping.deactivate();
 	useMainStore().$resetToDefault();
 	localStorage.removeItem('places-useruuid');
@@ -59,6 +61,7 @@ export const startSession = async ({
 		mainStore.applySettings([...preserveSettings]);
 		await mainStore.setEntities();
 		mainStore.ready = true;
+		session.activate();
 		ping.activate();
 		buffer.init();
 	} catch (error) {

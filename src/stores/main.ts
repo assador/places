@@ -41,7 +41,6 @@ import { useActionsUI } from './actions/ui';
 const skipKeys = new Set([
 	'busyCount',
 	'currentDrag',
-	'idleTime',
 	'messages',
 	'messagesInterval',
 	'messagesMouseOver',
@@ -105,7 +104,6 @@ export const useMainStore = defineStore('main', () => {
 		currentRouteId: ref<string | null>(null),
 		first: ref<boolean>(true),
 		folders,
-		idleTime: ref<number>(0),
 		lang: ref<string>(getBrowserLanguage()),
 		map: ref<MapState>({
 			center: {

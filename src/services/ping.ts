@@ -14,7 +14,6 @@ class PingService {
 	private allFailedPingsCount = ref(0);
 	private curFailedPingsCount = ref(0);
 	private disconnectionsCount = ref(0);
-	private intervalDuration = PING_INTERVAL;
 	private pingUrl = 'ping.php';
 
 	activate(): void {
@@ -82,7 +81,7 @@ class PingService {
 		this.executePing();
 		this.pingIntervalId = window.setInterval(
 			() => this.executePing(),
-			this.intervalDuration,
+			PING_INTERVAL,
 		);
 	}
 

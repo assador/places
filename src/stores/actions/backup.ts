@@ -11,7 +11,6 @@ const BACKUP_IGNORE_KEYS = new Set<string>([
 	'messages',
 	'messagesInterval',
 	'messagesTimeout',
-	'idleTime',
 	'currentDrag',
 	't',
 ]);

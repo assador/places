@@ -76,7 +76,6 @@ function createMainStoreState(): MainState {
 		currentRouteId: null,
 		first: true,
 		folders: folders.value,
-		idleTime: 0,
 		lang: 'en',
 		map: {
 			center: {
@@ -159,7 +158,6 @@ async function mountHome(options: { shallow?: boolean } = {}) {
 	});
 	// Injects required by Home.vue
 	const provide = {
-		idleTimeInterval: ref<number | undefined>(undefined),
 		toDB: vi.fn(),
 		toDBCompletely: vi.fn(),
 		handleDrop: vi.fn(),
