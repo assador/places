@@ -2,7 +2,6 @@
 	<div class="settings">
 		<div class="settings-header app-cell">
 			<Header />
-			<Messages />
 		</div>
 		<div class="settings-body app-cell">
 			<form
@@ -37,6 +36,7 @@
 			</form>
 			<router-view />
 		</div>
+		<Messages />
 	</div>
 </template>
 

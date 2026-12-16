@@ -66,7 +66,7 @@ You control your infrastructure.
 
 ## Status
 
-The project is in beta, but is already fully functional and in practical use.  
+The Places is a fully functional, publicly available GIS, actively developed and maintained.  
 **Official public instance:** <https://places.scrofa-tridens.ru/>
 
 ## Installation and deployment

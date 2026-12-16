@@ -479,6 +479,8 @@ Your data won’t be saved to your account and will be cleared when you log o
 			'maps.provider': 'Default map',
 			'maps.zoom': 'Default zoom',
 			'privacy': 'Privacy',
+			'session': 'Session',
+			'session.inactivityTimeout': 'Inactivity timeout',
 			'ui': 'UI',
 			'ui.lang': 'Language',
 			'ui.colortheme': 'Colors',

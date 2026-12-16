@@ -479,6 +479,8 @@ export const getT = () => ({
 			'maps.provider': '默认地图',
 			'maps.zoom': '默认缩放级别',
 			'privacy': '隐私',
+			'session': '会话',
+			'session.inactivityTimeout': '无操作超时时间',
 			'ui': '界面',
 			'ui.lang': '语言',
 			'ui.colortheme': '配色',

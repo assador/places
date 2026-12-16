@@ -788,7 +788,12 @@ onMounted(async () => {
 	mainStore.idleTime = 0;
 	stopIdleTimer();
 	common.idleTimeInterval = window.setInterval(() => {
-		if (++mainStore.idleTime >= constants.sessionlifetime) {
+		const t = mainStore.getSessionInactivityTimeout;
+		if (t === 0) {
+			mainStore.idleTime = 0;
+			return;
+		}
+		if (++mainStore.idleTime >= t * 60) {
 			stopIdleTimer();
 			logout(router, true);
 		}

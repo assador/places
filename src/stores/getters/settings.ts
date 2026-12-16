@@ -15,6 +15,7 @@ import {
 import {
 	isOptionalNullNumericString,
 	isSetting,
+	isValidSessionInactivityTimeout,
 	isValidSettingsEnum,
 	isValidSettingsOption,
 	isValidSettingsVocRec,
@@ -78,8 +79,12 @@ export function useGettersSettings(
 		;
 	};
 	const getPrecision = computed((): number => {
-		const p = getSettingValue(SettingKeyEnum.mapPrecision);
+		const p = getSettingValue(SettingKeyEnum.MapPrecision);
 		return typeof p === 'number' && p >= 0 && Number.isInteger(p) ? p : 7;
+	});
+	const getSessionInactivityTimeout = computed((): number => {
+		const t = getSettingValue(SettingKeyEnum.SessionInactivityTimeout);
+		return isValidSessionInactivityTimeout(t) ? t : 0;
 	});
 	const getOptionLabel = ({ val, extra }: Partial<SettingsOption>): string | undefined => {
 		if (!extra) return String(val);
@@ -158,6 +163,7 @@ export function useGettersSettings(
 		getOptionLabel,
 		getOptionsForEnumId,
 		getPrecision,
+		getSessionInactivityTimeout,
 		getSettingValue,
 		getSettings,
 		getSettingsEnums,

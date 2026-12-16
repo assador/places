@@ -163,9 +163,10 @@ export enum SettingKeyEnum {
 	MapGeolocationOnLogin = '4',
 	MapLatitude = '24',
 	MapLongitude = '25',
-	mapPrecision = '27',
+	MapPrecision = '27',
 	MapProvider = '3',
 	MapZoom = '26',
+	SessionInactivityTimeout = '28',
 };
 
 export const vocLangs = [

@@ -35,6 +35,7 @@ import {
 	SettingsVocRec,
 } from '@/types/settings';
 import { StoreMainStateRefs, StoreAdminStateRefs } from '@/stores/types';
+import { constants } from './shared/constants';
 
 export const isOptionalString = (value: unknown): boolean =>
 	value === undefined || typeof value === 'string'
@@ -431,6 +432,14 @@ export const isStoreAdminStateRefs = (value: unknown): value is StoreAdminStateR
 		Object.hasOwn(value, 'users')
 	);
 };
+
+// SEC Settings
+
+export const isValidSessionInactivityTimeout = (t: unknown): t is number =>
+	typeof t === 'number' &&
+	Number.isFinite(t) &&
+	(t === 0 || t >= constants.sessionMinInactivityTimeout)
+;
 
 // SEC Import
 

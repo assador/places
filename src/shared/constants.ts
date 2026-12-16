@@ -10,7 +10,7 @@ export const constants = {
 			},
 		},
 	},
-	sessionlifetime: 3600,
+	sessionMinInactivityTimeout: 0.5,
 	backupscount: 10,
 	commonplacesonpagecount: 5,
 	commonroutesonpagecount: 5,

@@ -479,6 +479,8 @@ export const getT = () => ({
 			'maps.provider': 'Карта по умолчанию',
 			'maps.zoom': 'Масштаб по умолчанию',
 			'privacy': 'Приватность',
+			'session': 'Сессия',
+			'session.inactivityTimeout': 'Таймаут бездействия',
 			'ui': 'UI',
 			'ui.lang': 'Язык',
 			'ui.colortheme': 'Цвета',
