@@ -11,8 +11,8 @@
 			<l-control-layers />
 			<template v-if="!isOffline">
 				<l-tile-layer
-					v-for="(provider, index) in providers"
-					:key="'key' + index"
+					v-for="provider in providers"
+					:key="provider.name"
 					:name="provider.name"
 					:url="provider.url"
 					:visible="provider.visible"
@@ -391,7 +391,15 @@
 
 <script setup lang="ts">
 import { ref, Ref, computed, provide, inject, watch, nextTick } from 'vue';
-import { useMainStore } from '@/stores/main';
+import {
+	Measure,
+	Place,
+	Point,
+	PointDescription,
+	PopupProps,
+	Route,
+} from '@/types';
+import { isPointDescription } from '@/guards';
 import L from 'leaflet';
 import { LatLngExpression, PointExpression, type LatLngTuple } from 'leaflet';
 import {
@@ -405,9 +413,9 @@ import {
 	LTileLayer,
 } from '@vue-leaflet/vue-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Point, PopupProps, Place, Route, Measure, PointDescription } from '@/types';
-import { isPointDescription } from '@/guards';
+import { useMainStore } from '@/stores/main';
 import { common } from '@/services/common';
+import { constants } from '@/shared/constants';
 import { calculatePopupPosition } from '@/shared/common';
 import { putOnMap } from '@/shared/map';
 import {
@@ -738,39 +746,14 @@ const icon_common_active = ref({
 	shadowAnchor: [2, 24],
 });
 
-const providers = ref([{
-	name: mainStore.t.i.maps.osm,
-	url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-	visible: true,
-}, {
-	name: mainStore.t.i.maps.satellite,
-	url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-	visible: false,
-}, {
-	name: mainStore.t.i.maps.topography,
-	url: 'https://{s}.tile.thunderforest.com/landscape/{z}/{x}/{y}.png?apikey=4857a14b2e4941b6a587f313a2ae6144',
-	visible: false,
-}, {
-	name: mainStore.t.i.maps.tourists,
-	url: 'https://{s}.tile.thunderforest.com/outdoors/{z}/{x}/{y}.png?apikey=4857a14b2e4941b6a587f313a2ae6144',
-	visible: false,
-}, {
-	name: mainStore.t.i.maps.transport,
-	url: 'https://{s}.tile.thunderforest.com/transport/{z}/{x}/{y}.png?apikey=4857a14b2e4941b6a587f313a2ae6144',
-	visible: false,
-}, {
-	name: mainStore.t.i.maps.aero,
-	url: 'https://tileserver.memomaps.de/tilegen/{z}/{x}/{y}.png',
-	visible: false,
-}, {
-	name: mainStore.t.i.maps.bicycles,
-	url: 'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',
-	visible: false,
-}, {
-	name: mainStore.t.i.maps.railroads,
-	url: 'https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png',
-	visible: false,
-}]);
+const providers = ref(
+	(Object.keys(constants.leafletProviders) as (keyof typeof constants.leafletProviders)[])
+		.map(key => ({
+			url: constants.leafletProviders[key],
+			name: mainStore.t.i.maps[key],
+			visible: key === 'osm',
+		})),
+);
 
 // SEC Offline shenanigans
 

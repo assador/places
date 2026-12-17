@@ -668,6 +668,7 @@ CREATE TABLE `settings_users_voc` (
   `description` varchar(2044) DEFAULT NULL,
   `public` tinyint(1) NOT NULL DEFAULT 1,
   `srt` double NOT NULL DEFAULT 10,
+  `extra` longtext DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `groupid` (`groupid`),
   KEY `enumid` (`enumid`),
@@ -809,4 +810,4 @@ SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS;
 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-12-02 21:15:09
+-- Dump completed on 2026-12-17 13:48:01

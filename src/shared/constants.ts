@@ -54,4 +54,14 @@ export const constants = {
 			boosty: 'https://boosty.to/assador/donate',
 		},
 	},
+	leafletProviders: {
+		osm: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+		satellite: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+		topography: 'https://api.thunderforest.com/landscape/{z}/{x}/{y}.png?apikey=4857a14b2e4941b6a587f313a2ae6144',
+		tourists: 'https://api.thunderforest.com/outdoors/{z}/{x}/{y}.png?apikey=4857a14b2e4941b6a587f313a2ae6144',
+		transport: 'https://api.thunderforest.com/transport/{z}/{x}/{y}.png?apikey=4857a14b2e4941b6a587f313a2ae6144',
+		aero: 'https://tileserver.memomaps.de/tilegen/{z}/{x}/{y}.png',
+		bicycles: 'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',
+		railroads: 'https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png',
+	},
 };
