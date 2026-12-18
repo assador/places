@@ -199,7 +199,7 @@ The header contains the main controls and settings.
 #### Center Area
 
 - **Profile**: Link to account settings (password change, e-mail management, account deletion).
-- **Language**: Toggle between **RU** (Russian) and **EN** (English).
+- **Language**: A drop-down menu for the current interface language. Seven languages are currently supported: English, Russian, Chinese, Spanish, French, German, and Hindi.
 - **Theme**: Switch between **Dark** and **Light** interface themes.
 
 ### Main Area
