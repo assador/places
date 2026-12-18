@@ -170,14 +170,18 @@ export enum SettingKeyEnum {
 };
 
 export const vocLangs = [
+	{ val: 'de' , extra: 'langDe' },
 	{ val: 'en' , extra: 'langEn' },
+	{ val: 'es' , extra: 'langEs' },
+	{ val: 'fr' , extra: 'langFr' },
+	{ val: 'hi' , extra: 'langHi' },
 	{ val: 'ru' , extra: 'langRu' },
 	{ val: 'zh' , extra: 'langZh' },
 ];
 export const vocColorThemes = [
 	{ val: 'brown'        , extra: 'colorthemeBrown'       },
 	{ val: 'blue'         , extra: 'colorthemeBlue'        },
-	{ val: 'pink'         , extra: 'colorthemePink'        },
+	{ val: 'purple'       , extra: 'colorthemePurple'      },
 	{ val: 'green'        , extra: 'colorthemeGreen'       },
 	{ val: 'pink-light'   , extra: 'colorthemePinkLight'   },
 	{ val: 'blue-light'   , extra: 'colorthemeBlueLight'   },
