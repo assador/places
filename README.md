@@ -1,5 +1,5 @@
 # The Places (GeoOrganizer)
-**v6.8.9:0** | [Русская версия](README.ru.md) | [Service](https://places.scrofa-tridens.ru/) | [Habr (in Russian)](https://habr.com/ru/articles/1009226/) | [User Manual](MANUAL.md) | [Contact](mailto:places@scrofa-tridens.ru) | [Boosty](https://boosty.to/assador/donate) | [Open Collective](https://opencollective.com/places)
+**v6.8.10:0** | [Русская версия](README.ru.md) | [Service](https://places.scrofa-tridens.ru/) | Habr (in Russian: [1](https://habr.com/ru/articles/1009226/), [2](https://habr.com/ru/articles/1115666/)) | [User Manual](MANUAL.md) | [Contact](mailto:places@scrofa-tridens.ru) | [Boosty](https://boosty.to/assador/donate) | [Open Collective](https://opencollective.com/places)
 
 **The Places is a personal system for managing geographic data.** It lets you collect, organize, and link information about places, routes, and other geographic objects, gradually building your own structured base of spatial knowledge.
 

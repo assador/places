@@ -1,5 +1,5 @@
 # Места (ГеоОрганайзер)
-**v6.8.9:0** | [English version](README.md) | [Сервис](https://places.scrofa-tridens.ru/) | [Хабр](https://habr.com/ru/articles/1009226/) | [Руководство пользователя](MANUAL.ru.md) | [Написать](mailto:places@scrofa-tridens.ru) | [Boosty](https://boosty.to/assador/donate) | [Open Collective](https://opencollective.com/places)
+**v6.8.10:0** | [English version](README.md) | [Сервис](https://places.scrofa-tridens.ru/) | Хабр ([1](https://habr.com/ru/articles/1009226/), [2](https://habr.com/ru/articles/1115666/)) | [Руководство пользователя](MANUAL.ru.md) | [Написать](mailto:places@scrofa-tridens.ru) | [Boosty](https://boosty.to/assador/donate) | [Open Collective](https://opencollective.com/places)
 
 **«Места» — персональная система управления географическими данными.** Она позволяет собирать, систематизировать и связывать информацию о местах, маршрутах и других географических объектах, постепенно создавая собственную структурированную базу пространственных знаний.
 

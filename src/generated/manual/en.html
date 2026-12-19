@@ -1,0 +1,412 @@
+<h1 id="theplaces">The Places</h1>
+<p><a href="https://places.scrofa-tridens.ru/" target="_blank" rel="noopener">Service</a> | Habr (in Russian: <a href="https://habr.com/ru/articles/1009226/" target="_blank" rel="noopener">1</a>, <a href="https://habr.com/ru/articles/1115666/" target="_blank" rel="noopener">2</a>) | <a href="mailto:places@scrofa-tridens.ru">Contact</a> | <a href="https://boosty.to/assador/donate" target="_blank" rel="noopener">Boosty</a></p>
+<ol>
+<li><a href="#1-what-it-is">What It Is</a></li>
+<li><a href="#2-system-concept">System Concept</a><ul>
+<li><a href="#point">Point</a></li>
+<li><a href="#place">Place</a></li>
+<li><a href="#route">Route</a></li>
+<li><a href="#folder">Folder</a></li>
+<li><a href="#images">Images</a></li>
+<li><a href="#temporary-points">Temporary Points</a></li>
+<li><a href="#active-points">Active Points</a></li>
+</ul>
+</li>
+<li><a href="#3-operating-modes">Operating Modes</a><ul>
+<li><a href="#normal-mode">Normal Mode</a></li>
+<li><a href="#routes-mode">Routes Mode</a></li>
+<li><a href="#ruler-mode">Ruler Mode</a></li>
+</ul>
+</li>
+<li><a href="#4-interface">Interface</a><ul>
+<li><a href="#top-panel-header">Top Panel (Header)</a><ul>
+<li><a href="#upper-left-area--toggle-buttons">Upper Left Area — Toggle Buttons</a></li>
+<li><a href="#upper-right-area--global-action-buttons">Upper Right Area — Global Action Buttons</a></li>
+<li><a href="#upper-middle-area">Upper Middle Area</a></li>
+</ul>
+</li>
+<li><a href="#main-area">Main Area</a><ul>
+<li><a href="#left-panel--structure">Left Panel — Structure</a></li>
+<li><a href="#right-panel--viewedit">Right Panel — View/Edit</a></li>
+<li><a href="#center-area--map">Center Area — Map</a></li>
+</ul>
+</li>
+<li><a href="#bottom-panel-footer">Bottom Panel (Footer)</a><ul>
+<li><a href="#lower-left-area--toggle-buttons">Lower Left Area — Toggle Buttons</a></li>
+<li><a href="#main-lower-area">Main Lower Area</a></li>
+</ul>
+</li>
+<li><a href="#current-location">Current Location</a></li>
+<li><a href="#hotkeys">Hotkeys</a></li>
+</ul>
+</li>
+<li><a href="#5-settings">Settings</a></li>
+<li><a href="#6-storage-and-ordering-principles">Storage and Ordering Principles</a><ul>
+<li><a href="#separation-of-data-and-order">Separation of Data and Order</a></li>
+<li><a href="#explicit-saving-of-changes">Explicit Saving of Changes</a></li>
+</ul>
+</li>
+<li><a href="#7-basic-workflow">Basic Workflow</a><ul>
+<li><a href="#creating-a-place">Creating a Place</a></li>
+<li><a href="#creating-a-route">Creating a Route</a></li>
+<li><a href="#working-with-images">Working with Images</a></li>
+</ul>
+</li>
+<li><a href="#8-offline-mode">Offline Mode</a><ul>
+<li><a href="#offline-openstreetmap-maps">Offline OpenStreetMap Maps</a></li>
+</ul>
+</li>
+<li><a href="#9-architectural-features">Architectural Features</a><ul>
+<li><a href="#deletion-and-data-safety">Deletion and Data Safety</a></li>
+<li><a href="#saving-principle">Saving Principle</a></li>
+</ul>
+</li>
+</ol>
+<h2 id="1-what-it-is">1. What It Is</h2>
+<p><strong>The Places</strong> is a GeoOrganizer. It’s a personal GIS — a tool for organizing your personal geographic data.</p>
+<p>It’s a tool for the meaningful storage and organization of spatial information. You’re not just managing markers on a map. You manage and structure your own collections of geographic points, the places tied to them, routes, and related materials in a single logical model.</p>
+<p><strong>Example</strong>:<br>
+A bar on the riverbank where you regularly meet your friends.
+You can save the point itself on the map, add a description and photos, and then include it in an evening walk route.</p>
+<p><strong>The Places</strong> is a free, open-source project (AGPL-3.0). It’s completely free of charge, and you can use it freely — as they say, no sign-up and no strings attached :o) Well, to be precise, if you want an account to store your data — places, routes, and all those photos — then creating the account itself is of course required. So welcome: use it, fork it, scold it, praise it. I’m open to suggestions, collaborations, feedback, bug reports, pull requests, GitHub stars, and, of course, donations :o)</p>
+<h2 id="2-system-concept">2. System Concept</h2>
+<p>The Places is built on the separation of entities. There are only four of them:</p>
+<ul>
+<li><strong>Point</strong></li>
+<li><strong>Place</strong></li>
+<li><strong>Route</strong></li>
+<li><strong>Folder</strong></li>
+</ul>
+<p>If you understand the difference between them, you understand the system.</p>
+<h3 id="point">Point</h3>
+<p>A geographic coordinate (latitude, longitude, altitude).<br>
+Pure spatial data with no description.</p>
+<p>A Point is a specific set of geographic coordinates: latitude, longitude, altitude. Plus its own unique identifier — an ID.</p>
+<p>And nothing more. It doesn’t “belong” to a Place or a Route. It doesn’t even know about them.<br>
+It exists on its own.</p>
+<p>Every Place is tied to one Point.<br>
+Routes consist of a sequence of Points.</p>
+<p>The main principle:</p>
+<p><strong>One point — one geography. It can be used many times.</strong></p>
+<h3 id="place">Place</h3>
+<p><strong>A meaningful description of a Point</strong>.</p>
+<p>It contains:</p>
+<ul>
+<li>a name,</li>
+<li>a text description,</li>
+<li>images,</li>
+<li>a link to one specific Point.</li>
+</ul>
+<p>And plenty of other optional information you may want to add.</p>
+<p>When a Place is created, the system automatically creates a new Point and “ties” the Place to it. This technical detail is hidden from the user to keep the interface simple.</p>
+<p>The <strong>Place itself doesn’t store geographic coordinates</strong>. It is meaning, a meta-description of exactly that place in your life. Which, naturally, has its own geography (a Point).</p>
+<p><strong>Example</strong>:
+“The gazebo where Masha and I first kissed.”
+You can save this place (already with a Point on the map), add a description and photos, and then include it in an evening nostalgic walk route.</p>
+<p>Technically, though, when a Place is included in a route, it isn’t the Place itself that goes into the route, but the Point linked to it. So the same Point is now referenced by two entities: a Place and a Route. And here we move on to describing Routes:</p>
+<h3 id="route">Route</h3>
+<p><strong>An ordered sequence of Points</strong>.</p>
+<p>Features:</p>
+<ul>
+<li>the same Point can appear in a Route multiple times;</li>
+<li>a Route doesn’t copy coordinates but stores references to existing Points;</li>
+<li>the order of Points matters.</li>
+</ul>
+<p>This makes it possible to build both linear routes and repeating movement scenarios.</p>
+<p><strong>Example</strong>:
+“A Friday evening walk.”
+You start from home (a Point to which, say, the Place “My Home” with photos of cats and torn wallpaper is also tied), stop by a shop to buy some water (a Point), drop into the library (a Point), wander around the park (a Point, a Point, a Point…), on the way back you drop into that same library again (<strong>the very same library Point</strong>, just a reference to it) and return home (again the very same first Point, to which the Place “My Home” is also tied). Well, that’s how you spent your Friday evening.</p>
+<h3 id="folder">Folder</h3>
+<p><strong>A hierarchical structure for organizing Places and Routes</strong>.</p>
+<p>Each Folder can contain:</p>
+<ul>
+<li>several Places or Routes (depending on which tree the Folder belongs to),</li>
+<li>nested Folders of the same kind.</li>
+</ul>
+<p>A tree model is supported, with the order of elements preserved. Places has several different trees made of Folders — in particular, there is a tree for Places and a tree for Routes.</p>
+<p>In fact, technically, a <strong>Folder doesn’t contain other Folders, Places, or Routes</strong>. The whole hierarchy of the different trees is, again, built on the “reference to the parent” principle. Every Folder holds information about which other Folder it belongs to (simply the unique identifier, the ID, of that other Folder). A Place or a Route has the same information about which Folder it belongs to. But an ordinary user doesn’t need to think about these technical nuances.</p>
+<h3 id="images">Images</h3>
+<p><strong>A photo album of a Place or a Route</strong>.</p>
+<p>An ordered list of pictures — photos, for example — that you’ve uploaded to a particular Place or Route. For the same Place “My Home” — torn wallpaper, cats, the “order” in the kitchen sink.</p>
+<p>Drag &amp; Drop is supported for changing the order.</p>
+<p>The order of images is stored as a sequence index of each image, but the user simply sees a ready, sorted list of thumbnails of these images in the album of the Place or Route.</p>
+<p>Clicking a thumbnail opens the image across the whole browser window. When you hover the mouse over the left or right part of the image, arrows appear — you can flip to the previous or next photo.</p>
+<h3 id="temporary-points">Temporary Points</h3>
+<p>Think of temporary sticky notes pinned to a map on the wall. It’s simply a way to quickly mark something on the map without creating a separate Place with a name, a position in the tree, and so on.</p>
+<p>They:</p>
+<ul>
+<li>aren’t saved to the database;</li>
+<li>exist only within the current session;</li>
+<li>can be used to build routes;</li>
+<li>can be converted into permanent entities.</li>
+</ul>
+<h3 id="active-points">Active Points</h3>
+<p>The system has active (current) entities:</p>
+<ul>
+<li>the current Place</li>
+<li>the current Route</li>
+<li>the current Point</li>
+</ul>
+<p>Active markers are shown in green.
+For Places and for Routes, activity is independent.</p>
+<h2 id="3-operating-modes">3. Operating Modes</h2>
+<p>The system has three modes:</p>
+<ul>
+<li>Normal</li>
+<li>Routes</li>
+<li>Ruler</li>
+</ul>
+<p>The mode determines the behavior of the map and of the right mouse button.</p>
+<h3 id="normal-mode">Normal Mode</h3>
+<p><strong>Working with Places and temporary Points</strong>.</p>
+<ul>
+<li>RMB (Right Mouse Button) on an empty spot on the map — a new Place is created.</li>
+<li>RMB on an existing Place or Point on the map — a pop-up with its coordinates, with the option to copy them to the clipboard.</li>
+<li>RMB on an empty spot on the map with the <code>Shift</code> key held down — a temporary Point is created.</li>
+</ul>
+<h3 id="routes-mode">Routes Mode</h3>
+<p><strong>Working with the current Route</strong>.</p>
+<ul>
+<li>RMB on an empty spot on the map or on any existing Point (of a Place, a Route, or a temporary one) with the <code>Shift</code> key held down — creates a new Point and adds it to the current route.</li>
+<li>RMB on any existing Point (of a Place, a Route, or a temporary one) — a pop-up with its coordinates, with the option to copy them to the clipboard.</li>
+<li>Double-clicking a segment of the route line — adds a new Point there.</li>
+</ul>
+<p>A Point is added to the end of the list.</p>
+<h3 id="ruler-mode">Ruler Mode</h3>
+<p>The Ruler is a service route for measuring distances.</p>
+<p>Like temporary Points (which it, by the way, uses), it:</p>
+<ul>
+<li>isn’t saved to the database,</li>
+<li>lives only within the session.</li>
+</ul>
+<p>The mouse works the same way as in Routes mode, but the data isn’t saved.</p>
+<p>You need this mode if you simply want to find out the distance from, say, one spot on the map (be it an arbitrary spot, or an existing Place or Route Point) to another. And from there, for example, all the way to Saint Petersburg.</p>
+<p>In short, to just see the length of some path without having to create a dedicated Route.</p>
+<h2 id="4-interface">4. Interface</h2>
+<p>The screen is divided into three columns and three rows:</p>
+<h3 id="top-panel-header">Top Panel (Header)</h3>
+<p>It contains:</p>
+<h4 id="upper-left-area--toggle-buttons">Upper Left Area — Toggle Buttons</h4>
+<ul>
+<li><strong>Places</strong>, <strong>Routes</strong>, <strong>Points</strong> — clicking these buttons shows or hides on the map all the markers of Places, Routes, or standalone temporary Points, respectively;</li>
+<li><strong>Radius</strong> — clicking this button shows or hides the corresponding “utility” panel in the left column of the main area below; there you can enter a number of kilometers around the active selected point (be it a Place Point, a Route Point, or a temporary Point), and the map shows only the markers located within that radius;</li>
+<li><strong>Folders</strong> — toggles the display mode of Folders in the Places and Routes trees; when the “Folders” button is pressed, instead of plain Folder names you see input fields for those names, as well as fields for their descriptions;</li>
+<li><strong>Normal</strong>, <strong>Routes</strong>, <strong>Ruler</strong> — buttons for switching between the three main operating modes of the service, described above.</li>
+</ul>
+<h4 id="upper-right-area--global-action-buttons">Upper Right Area — Global Action Buttons</h4>
+<ul>
+<li><strong>Undo</strong>, <strong>Redo</strong> — GeoOrganizer supports an “undo/redo” system for reverting and restoring changes;</li>
+<li><strong>Save</strong> — the button for saving your changes to the database. Changes are saved <strong>only manually</strong> and <strong>only with this button</strong>. If there are unsaved changes, the “Save” button becomes active. If you try to leave without saving, a pop-up window will ask for confirmation;</li>
+<li><strong>App</strong> — clicking this button lets you install The Places GeoOrganizer app on your mobile device or PC/laptop;</li>
+<li><strong>Export</strong>, <strong>Import</strong> — the system supports importing and exporting points in GPX and JSON formats; you can, for example, import points from your navigator, or export places from GeoOrganizer to a file in one of these formats to send to a friend by email;</li>
+<li><strong>Help</strong> — this manual;</li>
+<li><strong>Exit</strong> — end the working session, i.e. log out; all your personal information is removed from the browser’s memory (localStorage); only from the browser’s memory, don’t worry, not from the database.</li>
+</ul>
+<h4 id="upper-middle-area">Upper Middle Area</h4>
+<p>It contains:</p>
+<ul>
+<li>A link with your name (or your login, if you didn’t give a name when registering). Clicking it opens a context menu with the items <strong>Profile</strong> and <strong>Exit</strong>. The “Profile” link takes you to your account page, where you can change your information: change your password, add an email or phone number, and so on. And also delete your account from the system :(.</li>
+<li>A drop-down list of the current interface language. 7 languages are currently supported — English, Russian, Chinese, Spanish, French, German, and Hindi.</li>
+<li>A drop-down list of interface color themes.</li>
+</ul>
+<h3 id="main-area">Main Area</h3>
+<h4 id="left-panel--structure">Left Panel — Structure</h4>
+<p>It displays:</p>
+<ul>
+<li>An instant-search field for the name (or part of the name) of a Place or a Route. As you type, only the Places or Routes whose names match are left showing in the corresponding trees.</li>
+<li>An input field for the number of kilometers within which markers around the current active Point are shown on the map (with the corresponding toggle button, described above, pressed).</li>
+<li>A panel with a list of the Ruler’s Point buttons (if you’re in that mode) and, in fact, the distance between them. The buttons in the list can be rearranged by dragging (Drag &amp; Drop). The distance value of this “path” and its display on the map change immediately.</li>
+<li>The list of temporary Points.</li>
+<li>The Places and Routes trees, in the form of Folders nested inside one another.</li>
+</ul>
+<p>In the Places and Routes trees:</p>
+<p>When you hover over a Folder, icon buttons appear:</p>
+<ul>
+<li>show/hide markers,</li>
+<li>add a place/route,</li>
+<li>add a subfolder,</li>
+<li>delete the Folder.</li>
+</ul>
+<p>When deleting a Folder, you can (you’ll be asked in a pop-up window):</p>
+<ul>
+<li>delete all of its contents</li>
+<li>or move it to the root folder.</li>
+</ul>
+<p>When you hover over a Place or a Route, icon buttons appear:</p>
+<ul>
+<li>show/hide the marker(s),</li>
+<li>add an item after the current one,</li>
+<li>delete.</li>
+</ul>
+<h4 id="right-panel--viewedit">Right Panel — View/Edit</h4>
+<p>Detailed information about the currently selected Place and the currently selected Route is located here. For the most part it’s presented right in the corresponding input fields, so you can not only see it but also edit it on the spot.</p>
+<p>Main fields:</p>
+<ul>
+<li>Name</li>
+<li>Description</li>
+<li>Coordinates — remember that Places and Routes themselves don’t store coordinates; what’s shown are the coordinates of the Point linked to the Place, or of the Route’s currently active, selected Point from its list</li>
+<li>Link — well, you never know, maybe a Wikipedia article about this “library”</li>
+<li>Sorting — a number by which Places and Routes are ordered in their trees in the left column</li>
+<li>Visibility of the Place or Route to others — GeoOrganizer supports “making public” Places or Routes. If you tick this box, other users will be able to see this Place or Route on the map and view (but not change, naturally!) the information about it</li>
+<li>Photos — thumbnails of the photo album of the Place or Route</li>
+<li>Home place — this checkbox decides which place will be selected and active when you log into GeoOrganizer; usually it’s some main place of yours, your home, for instance; just for convenience</li>
+</ul>
+<p>Changes are applied immediately in the interface but are saved to the database only after you press the “Save” button.</p>
+<h4 id="center-area--map">Center Area — Map</h4>
+<p>OpenStreetMap and Yandex.Maps are supported.</p>
+<h3 id="bottom-panel-footer">Bottom Panel (Footer)</h3>
+<p>It contains:</p>
+<h4 id="lower-left-area--toggle-buttons">Lower Left Area — Toggle Buttons</h4>
+<ul>
+<li><strong>Show / hide all your markers</strong> — all the markers of Places, temporary Points, and Route Points on the map; sometimes you just want to look at the bare map</li>
+<li><strong>Show / hide all others’ places</strong> — all the markers on the map of other users’ Places that they’ve made “public”, as well as their list in the left column</li>
+<li><strong>Show / hide all others’ markers</strong> — all the markers on the map of other users’ Places that they’ve made “public”, while keeping their list in the left column</li>
+<li><strong>Show / hide all others’ routes</strong> — all the markers on the map of other users’ Routes that they’ve made “public”</li>
+<li><strong>Show / hide the map center mark</strong> — the crosshair in the center of the map; it can also be dragged with the mouse, and if you “drag” the map itself, it follows the map’s current center and “jumps” to it; you can also type the center’s coordinates by hand as numbers in this same footer, further to the right.</li>
+</ul>
+<h4 id="main-lower-area">Main Lower Area</h4>
+<p>Here you’ll find the drop-down list for choosing the map — OpenStreetMap or Yandex.Maps — and the coordinates of the map center.</p>
+<h3 id="current-location">Current Location</h3>
+<p>In the lower left corner of the map there are buttons:</p>
+<ul>
+<li><strong>Determine current location</strong>. Centers the map on the device’s current location (using the GPS module).</li>
+<li><strong>Determine current location. Add a place/point.</strong> Likewise centers the map on the device’s current location and, depending on the current <a href="#3-operating-modes">operating mode</a>:<ul>
+<li><em>Normal</em> — adds a new Place there.</li>
+<li><em>Routes</em> — adds a new Route Point there (only if a Route exists and is active).</li>
+<li><em>Ruler</em> — adds a new Ruler Point there.</li>
+</ul>
+</li>
+</ul>
+<h3 id="hotkeys">Hotkeys</h3>
+<p>Hotkey control is implemented in Vim style — you press one “leader key” (the activator), the app switches to hotkey-waiting mode, and the next key you press triggers the action. By default the “leader key” is the backtick (the one to the left of <code>1</code>, under <code>Esc</code>).</p>
+<p>For example: you press the “leader key” → a blinking indicator lights up in the upper left corner of the window (we’re in hotkey-waiting mode) → the next press of <code>A</code> adds a new place and exits hotkey-waiting mode.</p>
+<p>If the user changes their mind, pressing the “leader key” again or <code>Esc</code> turns hotkey-waiting mode off.</p>
+<h4 id="hotkey-list">Hotkey list</h4>
+<ul>
+<li><code>1</code> — normal mode</li>
+<li><code>2</code> — routes mode</li>
+<li><code>3</code> — ruler mode</li>
+<li><code>p</code> — show / hide places</li>
+<li><code>r</code> — show / hide routes</li>
+<li><code>t</code> — show / hide temporary points</li>
+<li><code>a</code> — add a new place after the current one</li>
+<li><code>f</code> — add a new folder inside the current one</li>
+<li><code>i</code> — import from a file</li>
+<li><code>e</code> — export to a file</li>
+<li><code>s</code> — save changes</li>
+<li><code>h</code> — show this user manual</li>
+<li><code>q</code> — exit (log out)</li>
+<li><code>m</code> — show / hide markers on the map</li>
+<li><code>c</code> — show / hide the map center crosshair</li>
+<li><code>z</code> — undo the last action</li>
+<li><code>y</code> — redo the undone action</li>
+</ul>
+<h2 id="5-settings">5. Settings</h2>
+<p>The Places has a centralized settings system that lets you change the app’s behavior and appearance, while the administrator manages the catalog of settings and their default values.</p>
+<p>Settings are grouped by purpose. Depending on their type, you can pick values from the offered options, turn individual features on and off, or set your own parameters.</p>
+<p>If a user hasn’t changed a setting, its default value is used. If needed, you can reset your own value — then the default one is applied again.</p>
+<p>There are two sections for settings, available in the menu that opens when you click the user’s name in the header:</p>
+<ul>
+<li><p><strong>Settings</strong>. The settings of the current account proper. They’re grouped as a tree with group folders.</p>
+<p>Each setting can be one of three types:</p>
+<ol>
+<li><em>Boolean</em> — a Yes/No toggle</li>
+<li><em>Number</em></li>
+<li><em>String</em></li>
+</ol>
+<p>For numeric and string settings, a list of allowed values may be provided. If there’s no such list, you can set the value yourself.</p>
+</li>
+<li><p><strong>Admin</strong>. This section is available to administrators only. There you can add, change, and delete settings, set default values and other properties for them, and create and edit lists of allowed values. Settings can be sorted, distributed across group folders, and much more.</p>
+</li>
+</ul>
+<h2 id="6-storage-and-ordering-principles">6. Storage and Ordering Principles</h2>
+<h3 id="separation-of-data-and-order">Separation of Data and Order</h3>
+<p>Elements are stored as objects accessed by ID.<br>
+The display order is determined not by the storage order but by a separate <code>srt</code> field.<br>
+In the UI the order is changed by dragging everywhere; the number in the card is only needed for manual fine-tuning.</p>
+<p>This ensures:</p>
+<ul>
+<li>predictability,</li>
+<li>resilience during synchronization,</li>
+<li>correct behavior after a reload,</li>
+<li>independence from the quirks of JavaScript objects.</li>
+</ul>
+<h3 id="explicit-saving-of-changes">Explicit Saving of Changes</h3>
+<p>The system uses a “deferred saving” model.</p>
+<p>Changes are marked as modified (dirty) but aren’t sent to the server automatically.<br>
+The user confirms saving manually with <strong>the one and only “Save” button</strong> in the upper right corner of the window. And only that way!</p>
+<p>This gives you:</p>
+<ul>
+<li>control over the transaction,</li>
+<li>the possibility of batch changes,</li>
+<li>predictable interface behavior.</li>
+</ul>
+<h2 id="7-basic-workflow">7. Basic Workflow</h2>
+<h3 id="creating-a-place">Creating a Place</h3>
+<ol>
+<li>Create a Place. If you click “Add” on a Folder, the Place is created at the end of that Folder’s list. If you click “Add” on a specific Place, the new one is created right after it. The Point is created automatically at the current center of the map.</li>
+<li>Enter the name, description, and other information in the right column.</li>
+<li>Add photos.</li>
+<li>Click “Save” to save your changes.</li>
+</ol>
+<h3 id="creating-a-route">Creating a Route</h3>
+<ol>
+<li>Create a Route by clicking the plus icon button in the header of the Routes tree in the left column.</li>
+<li>Enter the name, description, and other information in the right column, and add photos.</li>
+<li>Add Points (with the button in the Route’s Point list in the right column, or by RMB-clicking an empty spot on the map).</li>
+<li>If necessary, adjust the positions of the Points by dragging the markers on the map.</li>
+<li>If necessary, change the order of the Points by dragging the Point buttons in their list in the right column.</li>
+<li>Save your changes.</li>
+</ol>
+<p>A Point can be added again — the system doesn’t create a duplicate of it.</p>
+<h3 id="working-with-images">Working with Images</h3>
+<ul>
+<li>Upload new images with the “Add photos” button.</li>
+<li>Drag &amp; Drop is supported for changing the order in which thumbnails are displayed.</li>
+<li>The display order is also saved in the database.</li>
+</ul>
+<h2 id="8-offline-mode">8. Offline Mode</h2>
+<p>You can work with The Places completely autonomously, with no access to the network. For this there’s a dedicated “<strong>Offline mode</strong>”, which you switch to yourself, explicitly. Something like “Airplane mode” on mobile devices.</p>
+<p>Also, technically independent of Offline mode itself, you have a current <strong>network status</strong> — Online / Offline.</p>
+<p><strong>Offline mode</strong> is turned on with a dedicated button in the header. Press it — it lights up — and you’re fully autonomous. Press it again — the highlight goes away — and you’re either Online or Offline, depending on whether the network itself is available.</p>
+<p>On this button there’s a colored dot in the corner that shows the <strong>network status</strong>:<br>
+<strong>Gray</strong> — <strong>Offline mode</strong> is on (so the <strong>network status</strong>, obviously, is Offline).<br>
+<strong>Red</strong> — <strong>Offline mode</strong> is off, but the network itself is unavailable; the <strong>network status</strong> is Offline.<br>
+<strong>Green</strong> — <strong>Offline mode</strong> is off, the network is available; the <strong>network status</strong> is Online. This is the normal default mode of operation.</p>
+<p>If your manual Offline mode is <strong>off</strong>, the app periodically pings its server on the network, where the backend and the database run. If a ping fails, the network status changes to <strong>Offline</strong> and the dot turns red (a pop-up message also appears, and so on). The pings continue until they get through. As soon as they start succeeding, the network status switches back to <strong>Online</strong> and the dot turns green.</p>
+<p>If you <strong>turn on</strong> Offline mode, the network status changes to <strong>Offline</strong>, nobody pings anybody, and any requests to the network — and hence to the backend and the database on the server — stop. You’re fully autonomous, and the dot is gray. When you <strong>turn</strong> Offline mode back <strong>off</strong>, a corresponding message appears, the pings begin, and as soon as they start succeeding, your network status becomes <strong>Online</strong> and the dot turns green.</p>
+<p>Now, about the mechanics. As written earlier in this manual, The Places follows the principle of explicit saving of changes, “batch saving” — any requests to change anything in the database on the server through the backend happen only when you explicitly press the “Save” button.</p>
+<p>If the <strong>network status</strong> is Online, all the changes you’ve made are sent to the server when you press “Save” and are written there to the database.</p>
+<p>If the <strong>network status</strong> is Offline, everything is written only to your device’s disk and nowhere else. As soon as the <strong>network status</strong> becomes Online, you can press the “Save” button once more — and only then will all the changes accumulated on your device’s disk fly off to the server’s database.</p>
+<h3 id="offline-openstreetmap-maps">Offline OpenStreetMap Maps</h3>
+<p>Specially for <strong>Offline mode</strong> (or simply when the network is unavailable and the <strong>network status</strong> is Offline), The Places lets you import OpenStreetMap map tiles from a ZIP archive that you’ve obtained somewhere in advance. The button for this is located right next to the map selection drop-down list — OpenStreetMap / Yandex.Maps. But only when OpenStreetMap is selected.</p>
+<p>This way, after importing maps onto your device from a ZIP archive and switching to <strong>Offline mode</strong>, you can work completely autonomously, without access to the network.</p>
+<h2 id="9-architectural-features">9. Architectural Features</h2>
+<ul>
+<li>Frontend: Vue 3, Pinia, Axios.</li>
+<li>State is centralized.</li>
+<li>The frontend data model mirrors the database structure.</li>
+<li>Batch synchronization of changes is used.</li>
+</ul>
+<p>The system is designed with scalability and data consistency in mind.</p>
+<h3 id="deletion-and-data-safety">Deletion and Data Safety</h3>
+<p>If you delete a Place or a Point from a Route:</p>
+<ul>
+<li>If the corresponding Point isn’t used anywhere else, it is deleted.</li>
+<li>If it is used, it stays.</li>
+</ul>
+<h3 id="saving-principle">Saving Principle</h3>
+<p>All changes:</p>
+<ul>
+<li>additions</li>
+<li>modifications</li>
+<li>deletions</li>
+</ul>
+<p>are first accumulated in memory.</p>
+<p>Only when you press the “Save” button in the upper right area are they written to the database.</p>
+<p>This allows you to:</p>
+<ul>
+<li>work fast,</li>
+<li>undo actions,</li>
+<li>control the moment when data is committed.</li>
+</ul>
