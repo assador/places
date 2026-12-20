@@ -96,7 +96,10 @@ export function useGettersSettings(
 	const getOptionsForEnumId = (id: unknown): SettingsOption[] | undefined => {
 		if (typeof id !== 'string') return undefined;
 		const options = getArrayOfRecordsSortedByKey(
-			Object.values(state.settings.value.options).filter(o => o.enumid === id),
+			Object.values(state.settings.value.options).filter(o =>
+				o.enumid === id &&
+				o.enabled
+			),
 			'srt',
 		);
 		return options.length ? options : undefined;

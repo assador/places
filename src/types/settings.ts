@@ -179,12 +179,16 @@ export const vocLangs = [
 	{ val: 'hi' , extra: 'langHi' },
 ];
 export const vocColorThemes = [
+	{ val: 'dark'         , extra: 'colorthemeDark'        },
+	{ val: 'light'        , extra: 'colorthemeLight'       },
+//	{ val: 'darker'       , extra: 'colorthemeDarker'      },
+//	{ val: 'lighter'      , extra: 'colorthemeLighter'     },
 	{ val: 'brown'        , extra: 'colorthemeBrown'       },
-	{ val: 'blue'         , extra: 'colorthemeBlue'        },
 	{ val: 'purple'       , extra: 'colorthemePurple'      },
+	{ val: 'blue'         , extra: 'colorthemeBlue'        },
 	{ val: 'green'        , extra: 'colorthemeGreen'       },
-	{ val: 'pink-light'   , extra: 'colorthemePinkLight'   },
-	{ val: 'blue-light'   , extra: 'colorthemeBlueLight'   },
 	{ val: 'purple-light' , extra: 'colorthemePurpleLight' },
+	{ val: 'blue-light'   , extra: 'colorthemeBlueLight'   },
 	{ val: 'green-light'  , extra: 'colorthemeGreenLight'  },
+	{ val: 'pink-light'   , extra: 'colorthemePinkLight'   },
 ];

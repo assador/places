@@ -1,13 +1,19 @@
 @use "reset" as *;
 
+@use "colors-dark";
+@use "colors-light";
+/*
+@use "colors-darker";
+@use "colors-lighter";
+*/
 @use "colors-brown";
-@use "colors-blue";
 @use "colors-purple";
+@use "colors-blue";
 @use "colors-green";
-@use "colors-pink-light";
-@use "colors-blue-light";
 @use "colors-purple-light";
+@use "colors-blue-light";
 @use "colors-green-light";
+@use "colors-pink-light";
 
 @use "style-common";
 
