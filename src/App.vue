@@ -2,7 +2,10 @@
 	<div
 		ref="container"
 		id="container"
-		:class="[`colortheme-${mainStore.colorTheme}`]"
+		:class="[
+			`app-container`,
+			`colortheme-${mainStore.colorTheme}`,
+		]"
 	>
 		<div id="popup-root" />
 		<PopupConfirm />

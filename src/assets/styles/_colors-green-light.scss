@@ -1,52 +1,48 @@
-@use "style-main" as s;
-
-s.$col-01: rgb(255, 255, 255);  /* Highlighting */
-s.$col-02: rgb(72, 86, 63);     /* Basic text color */
-s.$col-03: rgb(245, 249, 241);  /* Basic left and right cells shading */
-s.$col-04: rgb(201, 219, 181);  /* Basic background */
-s.$col-05: rgb(105, 153, 0);    /* Headers */
-s.$col-06: rgb(253, 255, 250);  /* Button pressed */
-s.$col-07: rgb(116, 168, 0);    /* Links */
-s.$col-08: rgb(66, 107, 0);     /* Links hover */
-s.$col-09: rgb(107, 160, 64);   /* Inputs and place buttons hover shading */
-s.$col-10: rgb(112, 144, 96);   /* Active place button border-top */
-s.$col-11: rgb(201, 227, 176);  /* Active place button border-right */
-s.$col-12: rgb(201, 227, 176);  /* Active place buttons and buttons border-bottom */
-s.$col-13: rgb(138, 167, 123);  /* Active place buttons and buttons border-left */
-s.$col-14: rgb(201, 225, 173);  /* Active place buttons shadow */
-s.$col-15: rgb(180, 198, 161);  /* Select options background */
-s.$col-16: rgb(158, 182, 137);  /* Buttons background */
-s.$col-17: rgb(145, 167, 135);  /* Buttons border-top */
-s.$col-18: rgb(202, 221, 183);  /* Buttons border-right */
-s.$col-19: rgb(202, 221, 183);  /* Buttons border-bottom */
-s.$col-20: rgb(151, 171, 142);  /* Buttons border-left */
-s.$col-21: rgb(123, 156, 97);   /* Submit and reset background */
-s.$col-22: rgb(109, 136, 97);   /* Submit and reset border-top */
-s.$col-23: rgb(202, 221, 183);  /* Submit and reset border-right */
-s.$col-24: rgb(202, 221, 183);  /* Submit and reset border-bottom */
-s.$col-25: rgb(109, 136, 97);   /* Submit and reset border-left */
-s.$col-26: rgb(139, 170, 125);  /* Place buttons and block_01 box-shadow */
-s.$col-27: rgb(250, 254, 246);  /* Top cells border-bottom and top, basic, bottom center border-left */
-s.$col-28: rgb(201, 218, 182);  /* Angular cells background */
-s.$col-29: rgb(183, 205, 160);  /* Top and bottom basic cells background */
-s.$col-30: rgb(250, 254, 246);  /* Highlighted border-color */
-s.$col-31: rgb(255, 255, 255);  /* Highlighted text */
-s.$col-32: rgb(180, 203, 154);  /* Correct */
-s.$col-33: rgb(203, 154, 180);  /* Wrong */
-s.$col-34: rgb(250, 254, 246);  /* Buttons text color */
-s.$col-35: rgb(129, 141, 120);  /* Buttons border-color */
-s.$col-36: rgb(246, 250, 254);   /* Popups */
-
-s.$filter-hue-rotate-01: hue-rotate(78deg);
-
-s.$filter-saturate-01: saturate(40%);
-s.$filter-saturate-02: saturate(40%);
-s.$filter-saturate-03: saturate(40%);
-
-s.$filter-brightness-01: brightness(125%);
-s.$filter-brightness-02: brightness(125%);
-s.$filter-brightness-03: brightness(140%);
-
 .colortheme-green-light {
-	@include s.theme;
+	--col-01: 0 0% 100%;                /* Highlighting */
+	--col-02: 96.522 15.436% 29.216%;   /* Basic text color */
+	--col-03: 90 40% 96.078%;           /* Basic left and right cells shading */
+	--col-04: 88.421 34.545% 78.431%;   /* Basic background */
+	--col-05: 78.824 100% 30%;          /* Headers */
+	--col-06: 84 100% 99.02%;           /* Button pressed */
+	--col-07: 78.571 100% 32.941%;      /* Links */
+	--col-08: 82.991 100% 20.98%;       /* Links hover */
+	--col-09: 93.125 42.857% 43.922%;   /* Inputs and place buttons hover shading */
+	--col-10: 100 20% 47.059%;          /* Active place button border-top */
+	--col-11: 90.588 47.664% 79.02%;    /* Active place button border-right */
+	--col-12: 90.588 47.664% 79.02%;    /* Active place buttons and buttons border-bottom */
+	--col-13: 99.545 20% 56.863%;       /* Active place buttons and buttons border-left */
+	--col-14: 87.692 46.429% 78.039%;   /* Active place buttons shadow */
+	--col-15: 89.189 24.503% 70.392%;   /* Select options background */
+	--col-16: 92 23.56% 62.549%;        /* Buttons background */
+	--col-17: 101.25 15.385% 59.216%;   /* Buttons border-top */
+	--col-18: 90 35.849% 79.216%;       /* Buttons border-right */
+	--col-19: 90 35.849% 79.216%;       /* Buttons border-bottom */
+	--col-20: 101.379 14.721% 61.373%;  /* Buttons border-left */
+	--col-21: 93.559 23.32% 49.608%;    /* Submit and reset background */
+	--col-22: 101.538 16.738% 45.686%;  /* Submit and reset border-top */
+	--col-23: 90 35.849% 79.216%;       /* Submit and reset border-right */
+	--col-24: 90 35.849% 79.216%;       /* Submit and reset border-bottom */
+	--col-25: 101.538 16.738% 45.686%;  /* Submit and reset border-left */
+	--col-26: 101.333 20.93% 57.843%;   /* Place buttons and block_01 box-shadow */
+	--col-27: 90 80% 98.039%;           /* Top cells border-bottom and top, basic, bottom center border-left */
+	--col-28: 88.333 32.727% 78.431%;   /* Angular cells background */
+	--col-29: 89.333 31.034% 71.569%;   /* Top and bottom basic cells background */
+	--col-30: 90 80% 98.039%;           /* Highlighted border-color */
+	--col-31: 0 0% 100%;                /* Highlighted text */
+	--col-32: 88.163 32.026% 70%;       /* Correct */
+	--col-33: 328.163 32.026% 70%;      /* Wrong */
+	--col-34: 90 80% 98.039%;           /* Buttons text color */
+	--col-35: 94.286 8.434% 51.176%;    /* Buttons border-color */
+	--col-36: 210 80% 98.039%;          /* Popups */
+
+	--filter-hue-rotate-01: hue-rotate(78deg);
+
+	--filter-saturate-01: saturate(40%);
+	--filter-saturate-02: saturate(40%);
+	--filter-saturate-03: saturate(40%);
+
+	--filter-brightness-01: brightness(125%);
+	--filter-brightness-02: brightness(125%);
+	--filter-brightness-03: brightness(140%);
 }

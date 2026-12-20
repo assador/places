@@ -1,4 +1,5 @@
 @use "reset" as *;
+
 @use "colors-brown";
 @use "colors-blue";
 @use "colors-purple";
@@ -7,4 +8,7 @@
 @use "colors-blue-light";
 @use "colors-purple-light";
 @use "colors-green-light";
+
+@use "style-common";
+
 @use "@/assets/fonts/PT";

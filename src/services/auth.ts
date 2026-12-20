@@ -65,6 +65,9 @@ export const startSession = async ({
 		ping.activate();
 		buffer.init();
 	} catch (error) {
+	// If there's something strange in this piece of shit
+	// Who you gonna call?
+	// Exception!
 		killSession();
 		throw error;
 	}
